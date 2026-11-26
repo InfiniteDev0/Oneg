@@ -940,8 +940,16 @@
       "daysAgo": "{n} days ago",
       "open": "Open",
       "remindersEmpty": "No reminders yet",
-      "remindersBody": "Medicine times, appointments and check-ups you set show up here.",
-      "remindersCta": "Set a medicine reminder"
+      "remindersBody": "Appointments, therapy, medicines and meetings you plan with a reminder show up here.",
+      "remindersCta": "Open Planner",
+      "plan": {
+        "tomorrow": "Tomorrow",
+        "when": "When",
+        "where": "Where",
+        "who": "For",
+        "open": "Open in Planner",
+        "online": "Online"
+      }
     },
     "emergency": {
       "title": "Emergency",

@@ -30,6 +30,20 @@ import { MorphPopover, MorphPopoverContent, MorphPopoverTrigger } from "@/compon
 import { OPEN_LARA } from "@/components/lara/lara-chat";
 import { useTabBadge } from "@/lib/tab-badge";
 import { ALERTS, MUTED, TAB_COUNT, usePref } from "@/lib/account";
+import {
+  REMINDERS,
+  dueReminders,
+  firedReminders,
+  fromDayKey,
+  markFired,
+  readEvents,
+  reminderSig,
+  timeLabel,
+  upcoming,
+  useEvents,
+  useFamily,
+  useFired,
+} from "@/lib/planner";
 import { cn } from "@/lib/utils";
 import { TOPICS } from "./feed-sidebar";
 import { SwipeNotification, SwipeReveal } from "./notification-swipe";
@@ -47,7 +61,19 @@ const KINDS = {
   welcome: { icon: PartyPopper, tone: "text-cyan-600 dark:text-cyan-400", cta: "bg-cyan-100 text-cyan-700 hover:bg-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:hover:bg-cyan-500/25" },
   profile: { icon: ClipboardList, tone: "text-blue-600 dark:text-blue-400", cta: "bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25" },
   alert: { icon: Siren, tone: "text-red-600 dark:text-red-400", cta: "bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25" },
+  reminder: { icon: AlarmClock, tone: "text-amber-600 dark:text-amber-400", cta: "bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25" },
 };
+
+// a plan's time in words: "Today 9:00 AM", "Tomorrow 2:00 PM", "Tue 3 Dec, 10:00 AM"
+function planWhen(ev, lang, n) {
+  const day = fromDayKey(ev.date);
+  const time = timeLabel(ev.startHour, ev.startMin, lang);
+  const today = isoDay();
+  const diff = daysBetween(today, ev.date);
+  if (diff === 0) return `${n.today} ${time}`;
+  if (diff === 1) return `${n.plan.tomorrow} ${time}`;
+  return `${day.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })}, ${time}`;
+}
 
 // Barista's bell, ringing (Glyphs.tsx BellRingGlyph)
 function BellRingGlyph({ className }) {
@@ -219,8 +245,48 @@ export function NotificationsButton({ t, lang }) {
   const tabCount = usePref(TAB_COUNT) === "on";
   const alertsOn = usePref(ALERTS) === "on";
 
+  // the Planner's reminders: each goes off once, as a toast (unless muted) and into the list
+  const events = useEvents();
+  const fired = useFired();
+  const family = useFamily();
+  useEffect(() => {
+    const check = () => {
+      const due = dueReminders(readEvents());
+      if (due.length === 0) return;
+      markFired(due);
+      if (MUTED.get() === "muted") return;
+      for (const ev of due) {
+        gooeyToast(ev.title, {
+          description: [planWhen(ev, lang, n), ev.place || (ev.link ? n.plan.online : "")].filter(Boolean).join(" · "),
+          action: { label: n.plan.open, successLabel: n.plan.open, onClick: () => router.push(`/${lang}/app/planner?date=${ev.date}`) },
+        });
+      }
+    };
+    check();
+    const id = setInterval(check, 30_000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+  const whoName = (ev) => (ev.who && ev.who !== "me" ? family.find((m) => m.id === ev.who)?.name : null);
+  const reminderItems = firedReminders(events, fired).map(({ ev, day }) => ({
+    id: `plan:${reminderSig(ev)}`,
+    kind: "reminder",
+    date: day,
+    title: ev.title,
+    details: [
+      { label: n.plan.when, value: planWhen(ev, lang, n) },
+      ...(ev.place ? [{ label: n.plan.where, value: ev.place }] : ev.link ? [{ label: n.plan.where, value: n.plan.online }] : []),
+      ...(whoName(ev) ? [{ label: n.plan.who, value: whoName(ev) }] : []),
+    ],
+    action: n.plan.open,
+    href: `/planner?date=${ev.date}`,
+  }));
+  // the Reminders view: plans still to come that have a reminder, soonest first
+  const withReminders = upcoming(events).filter((ev) => typeof ev.remind === "number").slice(0, 20);
+
   const today = isoDay();
   const all = [
+    ...reminderItems,
     ...(alertsOn ? healthAlerts(posts, n, t.home?.side?.topics) : []),
     { id: "welcome", kind: "welcome", date: since, title: n.welcome.title, details: [{ label: n.welcome.label, value: n.welcome.value }], action: n.welcome.action, ask: "" },
     { id: "profile", kind: "profile", date: since, title: n.profile.title, details: [{ label: n.profile.label, value: n.profile.value }], action: n.profile.action, href: "/records" },
@@ -278,7 +344,7 @@ export function NotificationsButton({ t, lang }) {
   };
   const toReminders = () => {
     setOpen(false);
-    window.setTimeout(() => router.push(`/${lang}/app/reminders`), SHEET_CLOSE_MS);
+    window.setTimeout(() => router.push(`/${lang}/app/planner`), SHEET_CLOSE_MS);
   };
 
   const card = (item, selected) => <NotificationCard item={item} read={read.has(item.id)} selected={selected} today={today} n={n} onOpen={() => openItem(item)} />;
@@ -381,7 +447,44 @@ export function NotificationsButton({ t, lang }) {
             </div>
           </div>
 
-          {view === "reminders" ? (
+          {view === "reminders" && withReminders.length > 0 ? (
+            // plans to come with a reminder: what, when, and when it'll remind you
+            <div className="scrollbar-pill flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pt-2 pb-8">
+              {withReminders.map((ev) => {
+                const key = REMINDERS.find(([, mins]) => mins === ev.remind)?.[0] ?? "none";
+                return (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      window.setTimeout(() => router.push(`/${lang}/app/planner?date=${ev.date}`), SHEET_CLOSE_MS);
+                    }}
+                    className="flex cursor-pointer items-start gap-3 rounded-2xl bg-card px-3.5 py-3 text-start transition-colors hover:bg-card/80"
+                  >
+                    <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                      <AlarmClock className="size-4" />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="truncate text-[0.875rem] font-semibold text-foreground">{ev.title}</span>
+                      <span className="truncate text-[0.8125rem] text-muted-foreground">
+                        {planWhen(ev, lang, n)}
+                        {whoName(ev) ? ` · ${whoName(ev)}` : ""}
+                      </span>
+                      <span className="text-[0.75rem] text-amber-700 dark:text-amber-300">{t.planner?.remind?.[key]}</span>
+                    </span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={toReminders}
+                className="mt-2 h-9 w-fit cursor-pointer self-center rounded-full bg-foreground px-4 text-sm font-semibold text-background outline-none transition-opacity hover:opacity-90 focus-visible:ring-3 focus-visible:ring-ring/30"
+              >
+                {n.remindersCta}
+              </button>
+            </div>
+          ) : view === "reminders" ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-16 text-center">
               <span className="flex size-12 items-center justify-center rounded-full bg-card">
                 <AlarmClock className="size-5 text-muted-foreground" />

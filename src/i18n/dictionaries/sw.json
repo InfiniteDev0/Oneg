@@ -939,9 +939,17 @@
       "yesterday": "Jana",
       "daysAgo": "Siku {n} zilizopita",
       "open": "Fungua",
-      "remindersEmpty": "Bado hakuna vikumbusho",
-      "remindersBody": "Saa za dawa, miadi na uchunguzi unaoweka zitaonekana hapa.",
-      "remindersCta": "Weka kikumbusho cha dawa"
+      "remindersEmpty": "Hakuna vikumbusho bado",
+      "remindersBody": "Miadi, tiba, dawa na mikutano unayopanga na kikumbusho huonekana hapa.",
+      "remindersCta": "Fungua Mpangaji",
+      "plan": {
+        "tomorrow": "Kesho",
+        "when": "Lini",
+        "where": "Wapi",
+        "who": "Kwa",
+        "open": "Fungua kwenye Mpangaji",
+        "online": "Mtandaoni"
+      }
     },
     "emergency": {
       "title": "Dharura",

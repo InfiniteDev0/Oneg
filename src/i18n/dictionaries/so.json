@@ -939,9 +939,17 @@
       "yesterday": "Shalay",
       "daysAgo": "{n} maalmood ka hor",
       "open": "Fur",
-      "remindersEmpty": "Weli xasuusin ma jirto",
-      "remindersBody": "Waqtiyada daawada, ballamaha iyo baaritaannada aad dejiso halkan ayay ka muuqan doonaan.",
-      "remindersCta": "Deji xasuusin daawo"
+      "remindersEmpty": "Weli xusuusin ma jiraan",
+      "remindersBody": "Ballamaha, daaweynta, daawooyinka iyo kulamada aad xusuusin ku qorsheyso halkan ayay ka muuqdaan.",
+      "remindersCta": "Fur Qorshaha",
+      "plan": {
+        "tomorrow": "Berri",
+        "when": "Goorma",
+        "where": "Halkee",
+        "who": "Loogu talagalay",
+        "open": "Ka fur Qorshaha",
+        "online": "Online"
+      }
     },
     "emergency": {
       "title": "Degdeg",
