@@ -228,7 +228,11 @@
       "step": {
         "web": "Nimetafuta mtandaoni “{label}”",
         "read": "Nimesoma {label}",
-        "oneg": "Nimetafuta Oneg “{label}”"
+        "oneg": "Nimetafuta Oneg “{label}”",
+        "planRead": "Ameangalia mpangaji wako",
+        "planAdd": "Ameongeza kwenye mpangaji wako: {label}",
+        "planChange": "Amebadilisha kwenye mpangaji wako: {label}",
+        "planRemove": "Ameondoa kwenye mpangaji wako: {label}"
       },
       "attach": {
         "add": "Ongeza kwenye ujumbe",
@@ -1243,7 +1247,23 @@
           "remove": "Ondoa",
           "find": "Tafuta kwenye Oneg",
           "own": "Ongeza wangu",
-          "findPh": "Jina la daktari au anachofanya"
+          "findPh": "Jina la daktari au anachofanya",
+          "specialtyPick": "Chagua anachofanya",
+          "specialtyFind": "Tafuta…",
+          "specialtyOther": "Kitu kingine…",
+          "specialtyOwn": "Andika, kisha Enter",
+          "specialtyUse": "Tumia \"{text}\"",
+          "specialtyNone": "Haijawekwa",
+          "roles": {
+            "physio": "Mtaalamu wa tiba ya viungo",
+            "counselling": "Mshauri nasaha",
+            "psychology": "Mwanasaikolojia",
+            "nutrition": "Mtaalamu wa lishe",
+            "speech": "Mtaalamu wa tiba ya usemi",
+            "occupational": "Mtaalamu wa tiba ya kazi",
+            "nursing": "Muuguzi",
+            "pharmacist": "Mfamasia"
+          }
         }
       }
     },

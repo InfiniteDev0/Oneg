@@ -10,6 +10,9 @@
 // exist. Photos and PDFs are not saved, only a note that one was shared.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { applyPlanOp, plannerSnapshot } from "@/lib/planner";
+import { readDoctors } from "@/lib/my-doctors";
+import { currentProfile } from "@/lib/account";
 
 const STORAGE_KEY = "oneg.lara.chats.v1";
 const MAX_SAVED_CHATS = 30;
@@ -119,7 +122,8 @@ export function useLaraChat({ lang, signedIn = false }) {
         const res = await fetch("/api/lara", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lang, messages: api }),
+          // the Planner goes with each question, so Lara can read and manage it
+          body: JSON.stringify({ lang, messages: api, planner: plannerSnapshot(currentProfile().name, readDoctors()) }),
           signal: controller.signal,
         });
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
@@ -140,6 +144,7 @@ export function useLaraChat({ lang, signedIn = false }) {
             else if (event.type === "step") patch((m) => ({ steps: [...(m.steps ?? []), { kind: event.kind, label: event.label }] }));
             else if (event.type === "ask") patch(() => ({ ask: { id: event.id, question: event.question, options: event.options, pending: event.pending } }));
             else if (event.type === "sources") patch(() => ({ sources: event.items }));
+            else if (event.type === "plan") applyPlanOp(event);
             else if (event.type === "error") patch(() => ({ error: event.code }));
             else if (event.type === "turn") updateChat(chatId, (c) => ({ ...c, api: [...api, ...event.messages] }));
           }

@@ -63,6 +63,9 @@ function subscribeProfile(onChange) {
   };
 }
 
+/** the profile as kept now (outside React, e.g. for a request) */
+export const currentProfile = () => readProfile();
+
 export function useProfile() {
   return useSyncExternalStore(subscribeProfile, readProfile, () => BLANK_PROFILE);
 }

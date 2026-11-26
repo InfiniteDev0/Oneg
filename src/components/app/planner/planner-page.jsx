@@ -378,6 +378,7 @@ function Planner({ t, search, lang }) {
         onClose={() => setEditing(null)}
         onSave={save}
         onDelete={remove}
+        onAddDoctor={() => setDoctorEditing({})}
       />
     </div>
   );

@@ -9,7 +9,8 @@
 
 import { useEffect, useState } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { Search as SearchIcon, Stethoscope, X } from "lucide-react";
+import { Check, ChevronDown, Plus, Search as SearchIcon, Stethoscope, X } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { DEFAULT_HOURS } from "@/lib/my-doctors";
 import { OPEN_LARA } from "@/components/lara/lara-chat";
@@ -20,6 +21,89 @@ const FIELD = "h-10 w-full rounded-lg bg-foreground/[0.05] px-3 text-sm outline-
 // Monday first, as surgeries list them
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const weekday = (d, lang) => new Date(2026, 10, 1 + d).toLocaleDateString(lang, { weekday: "long" }); // 1 Nov 2026 is a Sunday
+
+// What they do, picked from a list: the search page's specialties, then therapists and other
+// carers; a word to narrow it; "Something else…" to type one that isn't there
+const THERAPISTS = ["physio", "counselling", "psychology", "nutrition", "speech", "occupational", "nursing", "pharmacist"];
+function SpecialtyPick({ value, onPick, d, specialties = {} }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [typing, setTyping] = useState(false);
+  const choices = [...Object.values(specialties), ...THERAPISTS.map((k) => d.roles[k])];
+  const q = query.trim().toLowerCase();
+  const shown = q ? choices.filter((c) => c.toLowerCase().includes(q)) : choices;
+  const close = (next) => {
+    setOpen(next);
+    if (!next) {
+      setQuery("");
+      setTyping(false);
+    }
+  };
+  const pick = (v) => {
+    onPick(v);
+    close(false);
+  };
+  return (
+    <Popover open={open} onOpenChange={close}>
+      <PopoverTrigger
+        render={
+          <button type="button" className={cn(FIELD, "flex cursor-pointer items-center gap-2 text-start")}>
+            <span className={cn("min-w-0 flex-1 truncate", !value && "text-muted-foreground/60")}>{value || d.specialtyPick}</span>
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+          </button>
+        }
+      />
+      <PopoverContent align="start" sideOffset={6} className="w-(--anchor-width) min-w-60 gap-1 p-1.5">
+        {typing ? (
+          // something not in the list, typed
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && query.trim()) {
+                e.preventDefault();
+                pick(query.trim().slice(0, 80));
+              }
+              if (e.key === "Escape") setTyping(false);
+            }}
+            placeholder={d.specialtyOwn}
+            className="h-9 rounded-md bg-foreground/[0.05] px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        ) : (
+          <>
+            <label className="flex h-9 items-center gap-2 rounded-md bg-foreground/[0.05] px-2.5">
+              <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" />
+              <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={d.specialtyFind} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60" />
+            </label>
+            <div className="scrollbar-pill flex max-h-60 flex-col gap-0.5 overflow-y-auto">
+              {value && (
+                <button type="button" onClick={() => pick("")} className="flex cursor-pointer items-center rounded-md px-2.5 py-1.5 text-start text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.06]">
+                  {d.specialtyNone}
+                </button>
+              )}
+              {shown.map((c) => (
+                <button key={c} type="button" onClick={() => pick(c)} className={cn("flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-sm transition-colors hover:bg-foreground/[0.06]", c === value && "bg-foreground/[0.06] font-medium")}>
+                  <span className="min-w-0 flex-1 truncate">{c}</span>
+                  {c === value && <Check className="size-3.5 shrink-0" />}
+                </button>
+              ))}
+            </div>
+            <div className="h-px bg-border" />
+            <button
+              type="button"
+              onClick={() => (q && shown.length === 0 ? pick(query.trim().slice(0, 80)) : setTyping(true))}
+              className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
+            >
+              <Plus className="size-3.5" />
+              {q && shown.length === 0 ? d.specialtyUse.replace("{text}", query.trim()) : d.specialtyOther}
+            </button>
+          </>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 // Find on Oneg: the search page's doctor search (name or specialty, its filters, and Lara while
 // Oneg's doctors join), in the dialog
@@ -133,10 +217,10 @@ export function DoctorDialog({ open, initial, lang, t, search, onClose, onSave, 
                 <input autoFocus value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder={d.namePh} className={FIELD} />
               </label>
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-1.5">
                   <span className="text-[13px] font-medium text-foreground/80">{d.specialty}</span>
-                  <input value={form.specialty} onChange={(e) => set({ specialty: e.target.value })} placeholder={d.specialtyPh} className={FIELD} />
-                </label>
+                  <SpecialtyPick value={form.specialty} onPick={(specialty) => set({ specialty })} d={d} specialties={search?.providers?.specialties} />
+                </div>
                 <label className="flex flex-col gap-1.5">
                   <span className="text-[13px] font-medium text-foreground/80">{d.place}</span>
                   <input value={form.place} onChange={(e) => set({ place: e.target.value })} placeholder={d.placePh} className={FIELD} />

@@ -228,7 +228,11 @@
       "step": {
         "web": "Waxaan internetka ka raadiyay “{label}”",
         "read": "Waxaan akhriyay {label}",
-        "oneg": "Waxaan Oneg ka raadiyay “{label}”"
+        "oneg": "Waxaan Oneg ka raadiyay “{label}”",
+        "planRead": "Waxay eegtay qorshahaaga",
+        "planAdd": "Waxay ku dartay qorshahaaga: {label}",
+        "planChange": "Waxay wax ka beddeshay qorshahaaga: {label}",
+        "planRemove": "Waxay ka saartay qorshahaaga: {label}"
       },
       "attach": {
         "add": "Ku dar fariinta",
@@ -1243,7 +1247,23 @@
           "remove": "Ka saar",
           "find": "Ka raadi Oneg",
           "own": "Ku dar kayga",
-          "findPh": "Magaca dhakhtarka ama waxa uu qabto"
+          "findPh": "Magaca dhakhtarka ama waxa uu qabto",
+          "specialtyPick": "Dooro waxa uu qabto",
+          "specialtyFind": "Raadi…",
+          "specialtyOther": "Wax kale…",
+          "specialtyOwn": "Qor, kadib Enter",
+          "specialtyUse": "Isticmaal \"{text}\"",
+          "specialtyNone": "Lama dejin",
+          "roles": {
+            "physio": "Daaweeyaha jirka (physio)",
+            "counselling": "La-taliye",
+            "psychology": "Cilmi-nafsi yaqaan",
+            "nutrition": "Khabiirka nafaqada",
+            "speech": "Daaweeyaha hadalka",
+            "occupational": "Daaweeyaha shaqada",
+            "nursing": "Kalkaaliye",
+            "pharmacist": "Farmashiiste"
+          }
         }
       }
     },

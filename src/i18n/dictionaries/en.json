@@ -228,7 +228,11 @@
       "step": {
         "web": "Searched the web for “{label}”",
         "read": "Read {label}",
-        "oneg": "Searched Oneg for “{label}”"
+        "oneg": "Searched Oneg for “{label}”",
+        "planRead": "Looked at your planner",
+        "planAdd": "Added to your planner: {label}",
+        "planChange": "Changed in your planner: {label}",
+        "planRemove": "Removed from your planner: {label}"
       },
       "attach": {
         "add": "Add to message",
@@ -1243,7 +1247,23 @@
           "remove": "Remove",
           "find": "Find on Oneg",
           "own": "Add my own",
-          "findPh": "A doctor's name or what they do"
+          "findPh": "A doctor's name or what they do",
+          "specialtyPick": "Choose what they do",
+          "specialtyFind": "Find…",
+          "specialtyOther": "Something else…",
+          "specialtyOwn": "Type it, then Enter",
+          "specialtyUse": "Use \"{text}\"",
+          "specialtyNone": "Not set",
+          "roles": {
+            "physio": "Physiotherapist",
+            "counselling": "Counsellor",
+            "psychology": "Psychologist",
+            "nutrition": "Nutritionist",
+            "speech": "Speech therapist",
+            "occupational": "Occupational therapist",
+            "nursing": "Nurse",
+            "pharmacist": "Pharmacist"
+          }
         }
       }
     },

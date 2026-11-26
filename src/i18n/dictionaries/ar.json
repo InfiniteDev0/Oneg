@@ -228,7 +228,11 @@
       "step": {
         "web": "بحثتُ في الويب عن “{label}”",
         "read": "قرأتُ {label}",
-        "oneg": "بحثتُ في Oneg عن “{label}”"
+        "oneg": "بحثتُ في Oneg عن “{label}”",
+        "planRead": "اطّلعت على مخطِّطك",
+        "planAdd": "أُضيف إلى مخطِّطك: {label}",
+        "planChange": "عُدِّل في مخطِّطك: {label}",
+        "planRemove": "أُزيل من مخطِّطك: {label}"
       },
       "attach": {
         "add": "أضف إلى الرسالة",
@@ -1243,7 +1247,23 @@
           "remove": "إزالة",
           "find": "ابحث في Oneg",
           "own": "أضف طبيبي",
-          "findPh": "اسم الطبيب أو تخصصه"
+          "findPh": "اسم الطبيب أو تخصصه",
+          "specialtyPick": "اختر التخصص",
+          "specialtyFind": "ابحث…",
+          "specialtyOther": "شيء آخر…",
+          "specialtyOwn": "اكتبه، ثم Enter",
+          "specialtyUse": "استخدم «{text}»",
+          "specialtyNone": "غير محدد",
+          "roles": {
+            "physio": "أخصائي علاج طبيعي",
+            "counselling": "مرشد نفسي",
+            "psychology": "أخصائي نفسي",
+            "nutrition": "أخصائي تغذية",
+            "speech": "أخصائي نطق",
+            "occupational": "أخصائي علاج وظيفي",
+            "nursing": "ممرض",
+            "pharmacist": "صيدلي"
+          }
         }
       }
     },

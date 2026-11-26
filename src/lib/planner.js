@@ -184,18 +184,34 @@ export function upcoming(events, now = new Date()) {
   return events.filter((e) => endOf(e) >= now).sort((a, b) => startOf(a) - startOf(b));
 }
 
-/** the planner for Lara: who's who, and every plan from yesterday on (with its id) */
-export function plannerSnapshot(myName) {
+/**
+ * The planner for Lara (sent with each question): now and today where you are, who's who, your
+ * doctors and their hours ("Mon 09:00-17:00; Sat 08:00-13:00"), and every plan from yesterday on.
+ */
+export function plannerSnapshot(myName, doctors = []) {
   const family = people(myName, readFamily());
   const since = addDays(new Date(), -1);
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const hm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
   return {
     now: new Date().toString(),
+    today: dayKey(new Date()),
     people: family.map(({ id, name }) => ({ id, name })),
+    doctors: doctors.map((d) => ({
+      id: d.id,
+      name: d.name,
+      specialty: d.specialty,
+      place: d.place,
+      hours: [1, 2, 3, 4, 5, 6, 0]
+        .filter((day) => d.hours?.[day]?.length)
+        .map((day) => `${days[day]} ${d.hours[day].map(([a, b]) => `${hm(a)}-${hm(b)}`).join(",")}`)
+        .join("; "),
+    })),
     plans: readEvents()
       .filter((e) => endOf(e) >= since)
       .sort((a, b) => startOf(a) - startOf(b))
       .slice(0, 100)
-      .map(({ id, title, kind, who, date, startHour, startMin, endHour, endMin, place, note, link, guests }) => ({
+      .map(({ id, title, kind, who, date, startHour, startMin, endHour, endMin, place, note, link, doctorId }) => ({
         id,
         title,
         kind,
@@ -206,9 +222,18 @@ export function plannerSnapshot(myName) {
         place: place || undefined,
         note: note || undefined,
         link: link || undefined,
-        guests: guests?.length ? guests : undefined,
+        doctor_id: doctorId || undefined,
       })),
   };
+}
+
+/** what Lara did to the planner (from her reply's stream): add, change or remove a plan */
+export function applyPlanOp(op) {
+  if (op.op === "add" && op.plan?.id) saveEvent(op.plan);
+  else if (op.op === "change" && op.plan?.id) {
+    const existing = readEvents().find((e) => e.id === op.plan.id);
+    if (existing) saveEvent({ ...existing, ...op.plan });
+  } else if (op.op === "remove" && op.id) removeEvent(op.id);
 }
 
 // ---- reminders

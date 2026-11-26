@@ -66,7 +66,191 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: "read_planner",
+    description:
+      "Read the person's Oneg Planner: today's date and time where they are, the people whose plans they keep (id \"me\" is them; the others are family), their own doctors with the hours each sees patients, and their plans from yesterday on (each with its id, title, kind, who it's for, date, start and end time, place or meeting link, and doctor). Call it before answering anything about their schedule, and before adding, changing or removing a plan.",
+    input_schema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "add_plan",
+    description:
+      "Add one plan to the person's Planner, when they ask you to. Use local dates and 24-hour times. Check read_planner first: with one of their doctors, keep inside that doctor's hours and off their other plans with that doctor. For something repeated (a medicine twice a day for a week), add each one separately, at most 14.",
+    eager_input_streaming: true,
+    input_schema: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "What it is, short, in the person's language, e.g. 'Dentist check-up'." },
+        kind: { type: "string", enum: ["appointment", "checkup", "therapy", "programme", "medicine", "meeting", "other"] },
+        date: { type: "string", description: "YYYY-MM-DD" },
+        start: { type: "string", description: "HH:MM, 24-hour" },
+        end: { type: "string", description: "HH:MM, 24-hour, after start" },
+        who: { type: "string", description: "The id of who it's for, from read_planner (\"me\" for the person)." },
+        doctor_id: { type: "string", description: "One of their doctors' ids from read_planner, if it's with one of them." },
+        place: { type: "string", description: "Hospital, clinic or address." },
+        link: { type: "string", description: "A meeting's https link (Zoom, Google Meet…), only if the person gave one." },
+        guests: { type: "array", items: { type: "string" }, description: "Meeting guests' email addresses, only ones the person gave." },
+        note: { type: "string" },
+        remind_minutes: { type: ["integer", "null"], enum: [null, 0, 10, 60, 1440], description: "Remind this many minutes before (null for none). 60 if they don't say." },
+      },
+      required: ["title", "kind", "date", "start", "end"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "change_plan",
+    description: "Change a plan in the person's Planner, by its id from read_planner, when they ask. Send only what changes.",
+    eager_input_streaming: true,
+    input_schema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        title: { type: "string" },
+        kind: { type: "string", enum: ["appointment", "checkup", "therapy", "programme", "medicine", "meeting", "other"] },
+        date: { type: "string", description: "YYYY-MM-DD" },
+        start: { type: "string", description: "HH:MM, 24-hour" },
+        end: { type: "string", description: "HH:MM, 24-hour" },
+        who: { type: "string" },
+        doctor_id: { type: ["string", "null"] },
+        place: { type: "string" },
+        link: { type: "string" },
+        guests: { type: "array", items: { type: "string" } },
+        note: { type: "string" },
+        remind_minutes: { type: ["integer", "null"], enum: [null, 0, 10, 60, 1440] },
+      },
+      required: ["id"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "remove_plan",
+    description: "Remove a plan from the person's Planner, by its id from read_planner. Only when they clearly ask; if more than one plan could be the one they mean, ask which first.",
+    eager_input_streaming: true,
+    input_schema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false },
+  },
 ];
+
+// ── The Planner, as the browser sent it, and the plans Lara adds, changes or removes ──
+const PLAN_KINDS = ["appointment", "checkup", "therapy", "programme", "medicine", "meeting", "other"];
+const REMIND = [null, 0, 10, 60, 1440];
+const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const isTime = (s) => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+const minutesOf = (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+function isDate(s) {
+  const m = typeof s === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+}
+const isHttps = (s) => typeof s === "string" && /^https:\/\/[^\s]+$/i.test(s) && s.length <= 500;
+const isEmail = (s) => typeof s === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 200;
+
+// what the browser sent, kept to its expected shape (it's the person's own data, but still checked)
+function cleanPlanner(raw) {
+  if (!raw || typeof raw !== "object" || JSON.stringify(raw).length > 80000) return null;
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  return {
+    now: str(raw.now, 120),
+    today: isDate(raw.today) ? raw.today : "",
+    people: arr(raw.people).slice(0, 20).map((p) => ({ id: str(p?.id, 64), name: str(p?.name, 60) })).filter((p) => p.id),
+    doctors: arr(raw.doctors)
+      .slice(0, 50)
+      .map((d) => ({ id: str(d?.id, 64), name: str(d?.name, 80), specialty: str(d?.specialty, 80), place: str(d?.place, 120), hours: str(d?.hours, 300) }))
+      .filter((d) => d.id),
+    plans: arr(raw.plans)
+      .slice(0, 100)
+      .map((p) => ({
+        id: str(p?.id, 64),
+        title: str(p?.title, 120),
+        kind: PLAN_KINDS.includes(p?.kind) ? p.kind : "other",
+        who: str(p?.who, 64) || "me",
+        date: isDate(p?.date) ? p.date : "",
+        start: isTime(p?.start) ? p.start : "",
+        end: isTime(p?.end) ? p.end : "",
+        place: str(p?.place, 200) || undefined,
+        link: isHttps(p?.link) ? p.link : undefined,
+        doctor_id: str(p?.doctor_id, 64) || undefined,
+        note: str(p?.note, 500) || undefined,
+      }))
+      .filter((p) => p.id && p.date),
+  };
+}
+
+// a plan from Lara's input → { plan } in the browser's shape, or { error }
+function planFrom(input, planner, base = null) {
+  const merged = { ...(base ?? {}), ...input };
+  const title = str(merged.title, 120);
+  if (!title) return { error: "title is required" };
+  const kind = merged.kind ?? "appointment";
+  if (!PLAN_KINDS.includes(kind)) return { error: "unknown kind" };
+  if (!isDate(merged.date)) return { error: "date must be YYYY-MM-DD" };
+  if (!isTime(merged.start) || !isTime(merged.end)) return { error: "start and end must be HH:MM" };
+  if (minutesOf(merged.end) <= minutesOf(merged.start)) return { error: "end must be after start" };
+  const who = merged.who ?? "me";
+  if (who !== "me" && !planner.people.some((p) => p.id === who)) return { error: `no one with id ${who}` };
+  const doctorId = merged.doctor_id ?? null;
+  if (doctorId && !planner.doctors.some((d) => d.id === doctorId)) return { error: `no doctor with id ${doctorId}` };
+  if (merged.link && !isHttps(merged.link)) return { error: "link must start with https://" };
+  const guests = Array.isArray(merged.guests) ? merged.guests : [];
+  if (guests.some((g) => !isEmail(g)) || guests.length > 20) return { error: "guests must be up to 20 email addresses" };
+  const remind = merged.remind_minutes === undefined ? 60 : merged.remind_minutes;
+  if (!REMIND.includes(remind)) return { error: "remind_minutes must be null, 0, 10, 60 or 1440" };
+  const meeting = kind === "meeting";
+  return {
+    plan: {
+      title,
+      kind,
+      who,
+      date: merged.date,
+      startHour: Math.floor(minutesOf(merged.start) / 60),
+      startMin: minutesOf(merged.start) % 60,
+      endHour: Math.floor(minutesOf(merged.end) / 60),
+      endMin: minutesOf(merged.end) % 60,
+      place: str(merged.place, 200),
+      note: str(merged.note, 1000),
+      link: meeting && merged.link ? merged.link : "",
+      guests: meeting ? guests : [],
+      doctorId: meeting || !["programme", "medicine"].includes(kind) ? doctorId : null,
+      remind,
+    },
+  };
+}
+// for a change, only the fields Lara sent (so a plan's reminder or guests stay as they were)
+const CHANGED_FIELDS = {
+  title: ["title"],
+  kind: ["kind", "doctorId", "link", "guests"],
+  date: ["date"],
+  start: ["startHour", "startMin"],
+  end: ["endHour", "endMin"],
+  who: ["who"],
+  doctor_id: ["doctorId"],
+  place: ["place"],
+  link: ["link"],
+  guests: ["guests"],
+  note: ["note"],
+  remind_minutes: ["remind"],
+};
+function changedOnly(input, plan) {
+  const out = {};
+  for (const key of Object.keys(input)) for (const field of CHANGED_FIELDS[key] ?? []) out[field] = plan[field];
+  return out;
+}
+
+// the browser's plan → the shape read_planner shows, so later calls in the same reply see it
+const pad2 = (n) => String(n).padStart(2, "0");
+const asListed = (id, p) => ({
+  id,
+  title: p.title,
+  kind: p.kind,
+  who: p.who,
+  date: p.date,
+  start: `${pad2(p.startHour)}:${pad2(p.startMin)}`,
+  end: `${pad2(p.endHour)}:${pad2(p.endMin)}`,
+  place: p.place || undefined,
+  link: p.link || undefined,
+  doctor_id: p.doctorId || undefined,
+  note: p.note || undefined,
+});
 
 // ── Light abuse protection until sign-in exists: requests per IP per 10 minutes ──
 const WINDOW_MS = 10 * 60 * 1000;
@@ -118,6 +302,8 @@ export async function POST(request) {
   }
   const lang = hasLocale(body?.lang) ? body.lang : "en";
   const history = body?.messages;
+  // the person's Planner, from their browser (null if it didn't send one)
+  const planner = cleanPlanner(body?.planner);
   if (!validHistory(history)) return Response.json({ error: "bad_request" }, { status: 400 });
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
@@ -195,6 +381,8 @@ export async function POST(request) {
               send({ type: "step", kind: "read", label: hostOf(block.input.url) });
             } else if (block.type === "tool_use" && block.name === "search_oneg" && isQuery(block.input)) {
               send({ type: "step", kind: "oneg", label: block.input.query });
+            } else if (block.type === "tool_use" && block.name === "read_planner") {
+              send({ type: "step", kind: "planRead", label: "" });
             }
           });
 
@@ -233,6 +421,46 @@ export async function POST(request) {
               ask = use;
             } else if (use.name === "search_oneg" && isQuery(use.input)) {
               results.push({ type: "tool_result", tool_use_id: use.id, content: JSON.stringify(await searchOneg(lang, use.input.query)) });
+            } else if (["read_planner", "add_plan", "change_plan", "remove_plan"].includes(use.name)) {
+              // the Planner lives in the browser: read what it sent; changes go back to it to keep
+              const reply = (content, isError) => results.push({ type: "tool_result", tool_use_id: use.id, content: JSON.stringify(content), ...(isError ? { is_error: true } : {}) });
+              const input = use.input && typeof use.input === "object" ? use.input : {};
+              if (!planner) reply({ error: "The Planner isn't available here. Ask the person to open Oneg's Planner." }, true);
+              else if (use.name === "read_planner") reply(planner);
+              else if (use.name === "add_plan") {
+                const { plan, error } = planFrom(input, planner);
+                if (error) reply({ error }, true);
+                else {
+                  const id = crypto.randomUUID();
+                  planner.plans.push(asListed(id, plan));
+                  send({ type: "plan", op: "add", plan: { ...plan, id } });
+                  send({ type: "step", kind: "planAdd", label: plan.title });
+                  reply({ added: asListed(id, plan) });
+                }
+              } else if (use.name === "change_plan") {
+                const at = planner.plans.findIndex((p) => p.id === input.id);
+                if (at < 0) reply({ error: `no plan with id ${input.id}` }, true);
+                else {
+                  const { id, ...changes } = input;
+                  const { plan, error } = planFrom(changes, planner, planner.plans[at]);
+                  if (error) reply({ error }, true);
+                  else {
+                    planner.plans[at] = asListed(id, plan);
+                    send({ type: "plan", op: "change", plan: { id, ...changedOnly(changes, plan) } });
+                    send({ type: "step", kind: "planChange", label: plan.title });
+                    reply({ changed: planner.plans[at] });
+                  }
+                }
+              } else {
+                const at = planner.plans.findIndex((p) => p.id === input.id);
+                if (at < 0) reply({ error: `no plan with id ${input.id}` }, true);
+                else {
+                  const [gone] = planner.plans.splice(at, 1);
+                  send({ type: "plan", op: "remove", id: gone.id });
+                  send({ type: "step", kind: "planRemove", label: gone.title });
+                  reply({ removed: gone });
+                }
+              }
             } else {
               results.push({
                 type: "tool_result",

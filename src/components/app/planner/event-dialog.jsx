@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { Bell, CalendarDays, Check, CircleAlert, CircleCheck, Clock, ExternalLink, Link2, MapPin, Send, Stethoscope, Tag, UserRound, Users, Video, X } from "lucide-react";
+import { Bell, CalendarDays, Check, CircleAlert, CircleCheck, Clock, ExternalLink, Link2, MapPin, Plus, Send, Stethoscope, Tag, UserRound, Users, Video, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MiniCalendar } from "@/components/app/notes/mini-calendar";
 import { cn } from "@/lib/utils";
@@ -79,7 +79,8 @@ function Pick({ value, children, items, onPick, width = "w-52" }) {
             {on && <Check className="size-3.5 shrink-0" />}
           </button>
         ))}
-        {children}
+        {/* more at the foot; given as (close) => …, it can shut the list */}
+        {typeof children === "function" ? children(() => setOpen(false)) : children}
       </PopoverContent>
     </Popover>
   );
@@ -122,7 +123,7 @@ export function TimePick({ h, m, lang, onPick, after }) {
   );
 }
 
-export function EventDialog({ open, initial, people, doctors = [], events = [], lang, t, myName, onClose, onSave, onDelete }) {
+export function EventDialog({ open, initial, people, doctors = [], events = [], lang, t, myName, onClose, onSave, onDelete, onAddDoctor }) {
   const d = t.dialog;
   const [form, setForm] = useState(BLANK);
   const [dateOpen, setDateOpen] = useState(false);
@@ -137,6 +138,22 @@ export function EventDialog({ open, initial, people, doctors = [], events = [], 
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const meeting = form.kind === "meeting";
+
+  // + Add a doctor from the Doctor list: once they're saved, they're this plan's doctor
+  const [waitingDoctor, setWaitingDoctor] = useState(false);
+  const knownDoctors = useRef(new Set());
+  useEffect(() => {
+    if (!waitingDoctor) return;
+    const added = doctors.find((x) => !knownDoctors.current.has(x.id));
+    if (!added) return;
+    setWaitingDoctor(false);
+    setForm((f) => ({
+      ...f,
+      doctorId: added.id,
+      place: f.place || added.place,
+      title: f.title.trim() ? f.title : t.doctors.withTitle.replace("{name}", added.name),
+    }));
+  }, [doctors, waitingDoctor, t]);
   const start = form.startHour * 60 + form.startMin;
   const end = form.endHour * 60 + form.endMin;
   const linkBad = form.link && !isLink(form.link);
@@ -276,7 +293,29 @@ export function EventDialog({ open, initial, people, doctors = [], events = [], 
                         });
                       }}
                     >
-                      {doctors.length === 0 && <p className="px-2.5 py-1.5 text-xs text-muted-foreground">{t.doctors.empty}</p>}
+                      {(close) => (
+                        <>
+                          {doctors.length === 0 && <p className="px-2.5 py-1.5 text-xs text-muted-foreground">{t.doctors.empty}</p>}
+                          {onAddDoctor && (
+                            <>
+                              <div className="my-1 h-px bg-border" />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  close();
+                                  knownDoctors.current = new Set(doctors.map((x) => x.id));
+                                  setWaitingDoctor(true);
+                                  onAddDoctor();
+                                }}
+                                className={cn(CHOICE, "text-muted-foreground hover:text-foreground")}
+                              >
+                                <Plus className="size-3.5 shrink-0" />
+                                {t.doctors.add}
+                              </button>
+                            </>
+                          )}
+                        </>
+                      )}
                     </Pick>
                   </Row>
                   {doctor && (
