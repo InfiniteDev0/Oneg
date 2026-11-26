@@ -1375,6 +1375,117 @@
         "title": "Weli waxba kuma jiraan {name}",
         "body": "Halkan ku hay wax kasta oo aad rabto: farmashiye, caymis, xiriir, qoraal."
       }
+    },
+    "wallet": {
+      "title": "Boorsadayda",
+      "balance": "Haraaga",
+      "demo": "Tijaabo",
+      "demoBody": "Boorso tijaabo ah: lacag dhab ah ma dhaqaaqdo ilaa M-Pesa iyo lacag-bixinta kaarka la xiro.",
+      "cardHealth": "Daryeelka Caafimaadka",
+      "card": {
+        "open": "Fur kaarka {title}, ku dhammaada {lastFour}, dhacaya {expiry}",
+        "close": "Xir kaarka {title}, ku dhammaada {lastFour}, dhacaya {expiry}",
+        "showDetails": "Muuji faahfaahinta kaarka",
+        "hideDetails": "Qari faahfaahinta kaarka",
+        "expiry": "Dhicitaan",
+        "cvv": "CVV",
+        "actions": "Doorashooyinka kaarka"
+      },
+      "tiers": {
+        "black": "Madow",
+        "bronze": "Naxaas",
+        "silver": "Lacag",
+        "gold": "Dahab",
+        "platinum": "Bilaatiin"
+      },
+      "tiersTitle": "Heerarka kaarka · Madow waa Caadi",
+      "yourTier": "Kaarkaaga",
+      "upgradeTo": "U kor u qaad {tier}",
+      "tiles": {
+        "topup": "Lacag ku shub",
+        "send": "U dir qoyska",
+        "pay": "Bixi daryeel",
+        "withdraw": "Lacag la bax"
+      },
+      "transactions": "Dhaqdhaqaaqa",
+      "today": "Maanta",
+      "yesterday": "Shalay",
+      "empty": "Weli dhaqdhaqaaq ma jiro",
+      "emptyBody": "Ka shub M-Pesa ama kaar si aad u bilowdo. Waa boorso tijaabo ah: weli lacag dhab ah ma dhaqaaqdo.",
+      "flow": {
+        "back": "Dib",
+        "flowTitle": {
+          "topup": "Lacag ku shub",
+          "send": "Dir lacag",
+          "pay": "Bixi daryeel",
+          "withdraw": "Lacag la bax"
+        },
+        "step1": {
+          "topup": "Xaggee laga keenayaa?",
+          "send": "Yaa loo dirayaa?",
+          "pay": "Yaad bixinaysaa?",
+          "withdraw": "Xaggee loo dirayaa?"
+        },
+        "step2": {
+          "topup": "Imisa ayaad ku shubaysaa (KES)?",
+          "send": "Imisa ayaad diraysaa (KES)?",
+          "pay": "Imisa ayaad bixinaysaa (KES)?",
+          "withdraw": "Imisa ayaad la baxaysaa (KES)?"
+        },
+        "methods": {
+          "mpesaBody": "Lambarkaaga M-Pesa",
+          "card": "Kaar",
+          "cardBody": "Visa ama Mastercard"
+        },
+        "phone": "Lambarka taleefanka",
+        "noFamily": "Weli qoys ma jiro: ku dar Qorshaha, ama u dir lambar.",
+        "orNumber": "Ama u dir lambar M-Pesa",
+        "noPayees": "Weli dhakhaatiir ama isbitaallo lama kaydin: ku dar Ururinta, ama qor magac.",
+        "orName": "Ama qor cidda aad bixinayso",
+        "payeePh": "tusaale Isbitaalka Qaranka Kenyatta",
+        "continue": "Sii wad",
+        "available": "La heli karo",
+        "amount": "Qaddarka",
+        "min": "ugu yar",
+        "max": "ugu badan",
+        "orType": "Ama qor:",
+        "notePh": "Ku dar qoraal (ikhtiyaari)",
+        "note": "Qoraal",
+        "fee": "Khidmadda adeegga",
+        "feeBody": "Had iyo jeer waa la muujiyaa ka hor intaadan bixin.",
+        "noFee": "Ma jirto",
+        "from": "Laga keenay",
+        "to": "Loo diray",
+        "after": "Haraaga kadib",
+        "demoConfirm": "Tijaabo: halkan oo keliya ayaa lagu diiwaangeliyaa. Lacag dhab ah ma dhaqaaqdo ilaa lacag-bixinta la xiro.",
+        "confirm": {
+          "topup": "Ku shub",
+          "send": "Dir",
+          "pay": "Bixi",
+          "withdraw": "La bax"
+        },
+        "done": {
+          "topup": "Waa lagu shubay",
+          "send": "Waa la diray",
+          "pay": "Waa la bixiyay",
+          "withdraw": "Waa lala baxay"
+        },
+        "demoDone": "Waxaa lagu diiwaangeliyay boorsadaada tijaabada. Lacag dhab ah ma dhaqaaqin.",
+        "backToWallet": "Ku noqo boorsada",
+        "demoNote": "Tijaabo",
+        "titles": {
+          "topup": "Laga shubay {name}",
+          "send": "Loo diray {name}",
+          "pay": "La bixiyay {name}",
+          "withdraw": "Loo saaray {name}"
+        },
+        "errors": {
+          "phone": "Geli lambar taleefan Kenya, tusaale 0712 345 678.",
+          "amount": "Dooro qaddar u dhexeeya KES 50 iyo KES 150,000.",
+          "balance": "Taasi way ka badan tahay haraagaaga.",
+          "empty": "Haraagaagu aad buu u yar yahay. Marka hore ku shub ugu yaraan {min}."
+        }
+      }
     }
   }
 }

@@ -1375,6 +1375,117 @@
         "title": "Nothing in {name} yet",
         "body": "Keep anything you want here: a pharmacy, an insurer, a link, a note."
       }
+    },
+    "wallet": {
+      "title": "My wallet",
+      "balance": "Balance",
+      "demo": "Demo",
+      "demoBody": "A demo wallet: no real money moves until M-Pesa and card payments are connected.",
+      "cardHealth": "Health Care",
+      "card": {
+        "open": "Open {title} card, ending in {lastFour}, expires {expiry}",
+        "close": "Close {title} card, ending in {lastFour}, expires {expiry}",
+        "showDetails": "Show card details",
+        "hideDetails": "Hide card details",
+        "expiry": "Expiry",
+        "cvv": "CVV",
+        "actions": "Card options"
+      },
+      "tiers": {
+        "black": "Black",
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum"
+      },
+      "tiersTitle": "Card tiers · Black is Standard",
+      "yourTier": "Your card",
+      "upgradeTo": "Upgrade to {tier}",
+      "tiles": {
+        "topup": "Top up",
+        "send": "Send to family",
+        "pay": "Pay for care",
+        "withdraw": "Withdraw"
+      },
+      "transactions": "Transactions",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "empty": "No movements yet",
+      "emptyBody": "Top up from M-Pesa or a card to start. It's a demo wallet: no real money moves yet.",
+      "flow": {
+        "back": "Back",
+        "flowTitle": {
+          "topup": "Top up",
+          "send": "Send money",
+          "pay": "Pay for care",
+          "withdraw": "Withdraw"
+        },
+        "step1": {
+          "topup": "Where from?",
+          "send": "Who to?",
+          "pay": "Who are you paying?",
+          "withdraw": "Where to?"
+        },
+        "step2": {
+          "topup": "How much to top up (KES)?",
+          "send": "How much to send (KES)?",
+          "pay": "How much to pay (KES)?",
+          "withdraw": "How much to withdraw (KES)?"
+        },
+        "methods": {
+          "mpesaBody": "From your M-Pesa number",
+          "card": "Card",
+          "cardBody": "Visa or Mastercard"
+        },
+        "phone": "Phone number",
+        "noFamily": "No family yet: add them in the Planner, or send to a number.",
+        "orNumber": "Or send to an M-Pesa number",
+        "noPayees": "No doctors or hospitals saved yet: add them in Collections, or type a name.",
+        "orName": "Or type who you're paying",
+        "payeePh": "e.g. Kenyatta National Hospital",
+        "continue": "Continue",
+        "available": "Available",
+        "amount": "Amount",
+        "min": "min",
+        "max": "max",
+        "orType": "Or type it:",
+        "notePh": "Add a note (optional)",
+        "note": "Note",
+        "fee": "Service fee",
+        "feeBody": "Always shown before you pay.",
+        "noFee": "None",
+        "from": "From",
+        "to": "To",
+        "after": "Balance after",
+        "demoConfirm": "Demo: this is recorded here only. No real money moves until payments are connected.",
+        "confirm": {
+          "topup": "Top up",
+          "send": "Send",
+          "pay": "Pay",
+          "withdraw": "Withdraw"
+        },
+        "done": {
+          "topup": "Topped up",
+          "send": "Sent",
+          "pay": "Paid",
+          "withdraw": "Withdrawn"
+        },
+        "demoDone": "Recorded in your demo wallet. No real money moved.",
+        "backToWallet": "Back to wallet",
+        "demoNote": "Demo",
+        "titles": {
+          "topup": "Top up from {name}",
+          "send": "Sent to {name}",
+          "pay": "Paid {name}",
+          "withdraw": "Withdrawn to {name}"
+        },
+        "errors": {
+          "phone": "Enter a Kenyan mobile number, e.g. 0712 345 678.",
+          "amount": "Choose an amount between KES 50 and KES 150,000.",
+          "balance": "That's more than your balance.",
+          "empty": "Your balance is too low. Top up at least {min} first."
+        }
+      }
     }
   }
 }

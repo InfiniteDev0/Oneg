@@ -1,0 +1,214 @@
+"use client";
+
+// The Wallet (the sidebar's Wallet): the Oneg Health Care Wallet, laid out as the reference:
+//   left   your balance, the card in its folder (beui's Card Folder: press to lift it out, the
+//          eye shows the number), the five card tiers (Black is Standard), and four tiles:
+//          Top up, Send to family, Pay for care, Withdraw (each a 1 · 2 · 3 flow, money-flow.jsx)
+//   right  Transactions, by day
+// A demo until payments are connected: it starts at KES 0, kept in this browser, and says so.
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowDownToLine, ArrowUpRight, HeartPulse, Send, TrendingUp } from "lucide-react";
+import { CardFolder } from "@/components/motion/card-folder";
+import { cn } from "@/lib/utils";
+import { useProfile } from "@/lib/account";
+import { useFamily } from "@/lib/planner";
+import { useDoctors } from "@/lib/my-doctors";
+import { useSaved } from "@/lib/collections";
+import { TIERS, kes, useWallet } from "@/lib/wallet";
+import { CardArt, FINISH } from "./card-art";
+import { MoneyFlow } from "./money-flow";
+
+const TILES = [
+  { type: "topup", icon: TrendingUp, bg: "bg-[#3b6cb4]" },
+  { type: "send", icon: Send, bg: "bg-[#6a5acd]" },
+  { type: "pay", icon: HeartPulse, bg: "bg-[#5865c9]" },
+  { type: "withdraw", icon: ArrowDownToLine, bg: "bg-[#8a55b0]" },
+];
+const TX_ICON = { topup: TrendingUp, send: Send, pay: HeartPulse, withdraw: ArrowDownToLine };
+
+export function WalletPage(props) {
+  // drawn in the browser only: the demo wallet lives there
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready ? <Wallet {...props} /> : null;
+}
+
+function Wallet({ w, lang }) {
+  const wallet = useWallet();
+  const profile = useProfile();
+  const family = useFamily();
+  const doctors = useDoctors();
+  const hospitals = useSaved().filter((x) => x.type === "hospital");
+  const [details, setDetails] = useState(false);
+  // the flow open (?flow=topup|send|pay|withdraw), so a refresh stays in it
+  const [flow, setFlow] = useState(() => {
+    const asked = new URLSearchParams(window.location.search).get("flow");
+    return TILES.some((x) => x.type === asked) ? asked : null;
+  });
+  const openFlow = (type) => {
+    setFlow(type);
+    const url = new URL(window.location.href);
+    if (type) url.searchParams.set("flow", type);
+    else url.searchParams.delete("flow");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  };
+
+  // transactions under Today, Yesterday, or their date
+  const dayOf = (iso) => new Date(iso).toDateString();
+  const today = new Date().toDateString();
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  const groups = [];
+  for (const tx of wallet.transactions) {
+    const key = dayOf(tx.at);
+    const group = groups.find((g) => g.key === key);
+    if (group) group.items.push(tx);
+    else groups.push({ key, at: tx.at, items: [tx] });
+  }
+  const groupLabel = (g) =>
+    g.key === today
+      ? `${w.today}, ${new Date(g.at).toLocaleDateString(lang, { day: "numeric", month: "long" })}`
+      : g.key === yesterday
+        ? `${w.yesterday}, ${new Date(g.at).toLocaleDateString(lang, { day: "numeric", month: "long" })}`
+        : new Date(g.at).toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
+
+  const tierLabel = w.tiers[wallet.tier];
+
+  return (
+    <div className="scrollbar-pill absolute inset-0 overflow-y-auto">
+      <div className="grid min-h-full gap-8 p-6 lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:gap-10 lg:p-8">
+        {/* left: balance, card, tiers, tiles */}
+        <section className="flex flex-col gap-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">{w.title}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{w.balance}</p>
+              <p className="text-4xl font-bold tracking-tight tabular-nums">{kes(wallet.balance, lang)}</p>
+            </div>
+            <span className="mt-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300" title={w.demoBody}>
+              {w.demo}
+            </span>
+          </div>
+
+          <div className="flex justify-center">
+            <CardFolder
+              title={tierLabel}
+              cardNumber={wallet.card.number}
+              expiry={wallet.card.expiry}
+              cvv={wallet.card.cvv}
+              detailsVisible={details}
+              onDetailsVisibleChange={setDetails}
+              labels={w.card}
+              className="w-full max-w-[26rem]"
+              card={<CardArt tier={wallet.tier} tierLabel={tierLabel} name={profile.name} number={wallet.card.number} detailsVisible={details} healthLabel={w.cardHealth} />}
+            />
+          </div>
+
+          {/* the tiers: Black is Standard; the others come with Oneg's plans */}
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium">{w.tiersTitle}</p>
+            <div className="grid grid-cols-5 gap-2">
+              {TIERS.map((tier) => {
+                const mine = tier === wallet.tier;
+                const body = (
+                  <>
+                    <span className="h-7 w-full rounded-md border border-foreground/10" style={{ background: FINISH[tier].bg }} />
+                    <span className="truncate text-[11px] font-medium">{w.tiers[tier]}</span>
+                  </>
+                );
+                return mine ? (
+                  <span key={tier} className="flex flex-col items-center gap-1 rounded-lg p-1.5 ring-2 ring-foreground" title={w.yourTier}>
+                    {body}
+                  </span>
+                ) : (
+                  <Link key={tier} href={`/${lang}/app/upgrade`} title={w.upgradeTo.replace("{tier}", w.tiers[tier])} className="flex flex-col items-center gap-1 rounded-lg p-1.5 opacity-70 transition-opacity hover:opacity-100">
+                    {body}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            {TILES.map(({ type, icon: Icon, bg }) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => openFlow(type)}
+                className={cn("flex h-24 cursor-pointer flex-col justify-between rounded-2xl p-3.5 text-start text-white transition-[filter] hover:brightness-110", bg)}
+              >
+                <span className="grid size-8 place-items-center rounded-full bg-white/20">
+                  <Icon className="size-4" />
+                </span>
+                <span className="text-[1.0625rem] font-semibold">{w.tiles[type]}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* right: transactions, by day */}
+        <section className="flex min-w-0 flex-col gap-3">
+          <h2 className="text-xl font-semibold">{w.transactions}</h2>
+          {groups.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border px-6 py-16 text-center">
+              <span className="grid size-12 place-items-center rounded-full bg-muted">
+                <ArrowUpRight className="size-5 text-muted-foreground" />
+              </span>
+              <p className="font-semibold">{w.empty}</p>
+              <p className="max-w-sm text-sm text-muted-foreground">{w.emptyBody}</p>
+              <button type="button" onClick={() => openFlow("topup")} className="h-9 cursor-pointer rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90">
+                {w.tiles.topup}
+              </button>
+            </div>
+          ) : (
+            groups.map((g) => (
+              <div key={g.key} className="flex flex-col">
+                <p className="py-2 text-xs text-muted-foreground">{groupLabel(g)}</p>
+                {g.items.map((tx) => {
+                  const Icon = TX_ICON[tx.type] ?? ArrowUpRight;
+                  return (
+                    <div key={tx.id} className="flex items-center gap-3 border-b border-border py-3 last:border-0">
+                      <span className="w-12 shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {new Date(tx.at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground/[0.08]">
+                        <Icon className="size-4" />
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate font-medium">{tx.title}</span>
+                        <span className="truncate text-xs text-muted-foreground">{tx.sub}</span>
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end">
+                        <span className={cn("font-semibold tabular-nums", tx.amount > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-foreground")}>
+                          {tx.amount > 0 ? "+" : "−"}
+                          {kes(tx.amount, lang)}
+                        </span>
+                        {tx.demo && <span className="text-[10px] text-muted-foreground uppercase">{w.demo}</span>}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ))
+          )}
+        </section>
+      </div>
+
+      {flow && (
+        <MoneyFlow
+          key={flow}
+          type={flow}
+          w={w.flow}
+          lang={lang}
+          balance={wallet.balance}
+          family={family}
+          doctors={doctors}
+          hospitals={hospitals}
+          onDone={() => openFlow(null)}
+          onBack={() => openFlow(null)}
+        />
+      )}
+    </div>
+  );
+}

@@ -1375,6 +1375,117 @@
         "title": "Hakuna kitu kwenye {name} bado",
         "body": "Weka chochote unachotaka hapa: duka la dawa, bima, kiungo, dokezo."
       }
+    },
+    "wallet": {
+      "title": "Pochi yangu",
+      "balance": "Salio",
+      "demo": "Majaribio",
+      "demoBody": "Pochi ya majaribio: hakuna pesa halisi inayohamishwa hadi M-Pesa na malipo ya kadi yaunganishwe.",
+      "cardHealth": "Huduma ya Afya",
+      "card": {
+        "open": "Fungua kadi ya {title}, inayoishia {lastFour}, inaisha {expiry}",
+        "close": "Funga kadi ya {title}, inayoishia {lastFour}, inaisha {expiry}",
+        "showDetails": "Onyesha maelezo ya kadi",
+        "hideDetails": "Ficha maelezo ya kadi",
+        "expiry": "Mwisho",
+        "cvv": "CVV",
+        "actions": "Chaguo za kadi"
+      },
+      "tiers": {
+        "black": "Nyeusi",
+        "bronze": "Shaba",
+        "silver": "Fedha",
+        "gold": "Dhahabu",
+        "platinum": "Platinamu"
+      },
+      "tiersTitle": "Viwango vya kadi · Nyeusi ni Kawaida",
+      "yourTier": "Kadi yako",
+      "upgradeTo": "Panda hadi {tier}",
+      "tiles": {
+        "topup": "Ongeza pesa",
+        "send": "Tuma kwa familia",
+        "pay": "Lipia huduma",
+        "withdraw": "Toa pesa"
+      },
+      "transactions": "Miamala",
+      "today": "Leo",
+      "yesterday": "Jana",
+      "empty": "Hakuna miamala bado",
+      "emptyBody": "Ongeza pesa kutoka M-Pesa au kadi ili kuanza. Ni pochi ya majaribio: hakuna pesa halisi inayohamishwa bado.",
+      "flow": {
+        "back": "Rudi",
+        "flowTitle": {
+          "topup": "Ongeza pesa",
+          "send": "Tuma pesa",
+          "pay": "Lipia huduma",
+          "withdraw": "Toa pesa"
+        },
+        "step1": {
+          "topup": "Kutoka wapi?",
+          "send": "Kwa nani?",
+          "pay": "Unamlipa nani?",
+          "withdraw": "Kwenda wapi?"
+        },
+        "step2": {
+          "topup": "Kiasi gani cha kuongeza (KES)?",
+          "send": "Kiasi gani cha kutuma (KES)?",
+          "pay": "Kiasi gani cha kulipa (KES)?",
+          "withdraw": "Kiasi gani cha kutoa (KES)?"
+        },
+        "methods": {
+          "mpesaBody": "Kutoka nambari yako ya M-Pesa",
+          "card": "Kadi",
+          "cardBody": "Visa au Mastercard"
+        },
+        "phone": "Nambari ya simu",
+        "noFamily": "Hakuna familia bado: waongeze kwenye Mpangaji, au tuma kwa nambari.",
+        "orNumber": "Au tuma kwa nambari ya M-Pesa",
+        "noPayees": "Hakuna madaktari wala hospitali zilizohifadhiwa: waongeze kwenye Mikusanyiko, au andika jina.",
+        "orName": "Au andika unayemlipa",
+        "payeePh": "k.m. Hospitali Kuu ya Kenyatta",
+        "continue": "Endelea",
+        "available": "Kinachopatikana",
+        "amount": "Kiasi",
+        "min": "chini",
+        "max": "juu",
+        "orType": "Au andika:",
+        "notePh": "Ongeza dokezo (si lazima)",
+        "note": "Dokezo",
+        "fee": "Ada ya huduma",
+        "feeBody": "Huonyeshwa kila mara kabla ya kulipa.",
+        "noFee": "Hakuna",
+        "from": "Kutoka",
+        "to": "Kwa",
+        "after": "Salio baadaye",
+        "demoConfirm": "Majaribio: hii inarekodiwa hapa tu. Hakuna pesa halisi inayohamishwa hadi malipo yaunganishwe.",
+        "confirm": {
+          "topup": "Ongeza",
+          "send": "Tuma",
+          "pay": "Lipa",
+          "withdraw": "Toa"
+        },
+        "done": {
+          "topup": "Imeongezwa",
+          "send": "Imetumwa",
+          "pay": "Imelipwa",
+          "withdraw": "Imetolewa"
+        },
+        "demoDone": "Imerekodiwa kwenye pochi yako ya majaribio. Hakuna pesa halisi iliyohamishwa.",
+        "backToWallet": "Rudi kwenye pochi",
+        "demoNote": "Majaribio",
+        "titles": {
+          "topup": "Imeongezwa kutoka {name}",
+          "send": "Imetumwa kwa {name}",
+          "pay": "Imelipwa kwa {name}",
+          "withdraw": "Imetolewa kwenda {name}"
+        },
+        "errors": {
+          "phone": "Weka nambari ya simu ya Kenya, k.m. 0712 345 678.",
+          "amount": "Chagua kiasi kati ya KES 50 na KES 150,000.",
+          "balance": "Hiyo ni zaidi ya salio lako.",
+          "empty": "Salio lako ni dogo sana. Ongeza angalau {min} kwanza."
+        }
+      }
     }
   }
 }
