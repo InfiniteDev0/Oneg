@@ -602,7 +602,9 @@
       "dashboard": "My dashboard",
       "lara": "Lara chat",
       "trash": "Trash",
-      "language": "Language"
+      "language": "Language",
+      "unmute": "Unmute notifications",
+      "mutedTag": "Muted"
     },
     "side": {
       "title": "Home",
@@ -988,6 +990,53 @@
       "noneHere": "No notes on {topic} yet.",
       "allNotes": "All your notes",
       "close": "Close"
+    },
+    "settings": {
+      "title": "Settings",
+      "close": "Close settings",
+      "nav": {
+        "profile": "Profile",
+        "notifications": "Notifications",
+        "language": "Language",
+        "appearance": "Appearance"
+      },
+      "profile": {
+        "heading": "Your profile",
+        "body": "How doctors and hospitals on Oneg see you. Kept on this device for now.",
+        "name": "Full name",
+        "email": "Email",
+        "emailNote": "The email you sign in with",
+        "phone": "Phone number",
+        "phoneHint": "+254 712 345 678",
+        "born": "Date of birth",
+        "country": "Country",
+        "save": "Save changes",
+        "saved": "Profile saved",
+        "savedBody": "Your details are up to date.",
+        "failed": "Couldn't save",
+        "failedBody": "This browser isn't letting Oneg keep it."
+      },
+      "notifications": {
+        "heading": "Notifications",
+        "body": "What reaches you, and how.",
+        "mute": "Mute notifications",
+        "muteBody": "No red counts on the bell or the tab. Everything is still in the list.",
+        "tab": "Count on the browser tab",
+        "tabBody": "Show how many are unread in the tab's title.",
+        "alerts": "Health alerts",
+        "alertsBody": "Outbreaks and health warnings from the news.",
+        "muted": "Notifications muted",
+        "mutedBody": "Unmute them any time from your profile menu.",
+        "unmuted": "Notifications on"
+      },
+      "language": {
+        "heading": "Language",
+        "body": "Oneg in the language you read best."
+      },
+      "appearance": {
+        "heading": "Appearance",
+        "body": "Light or dark, and the colour of the strong buttons."
+      }
     }
   }
 }

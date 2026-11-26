@@ -50,14 +50,73 @@ function ThemePreview({ theme }) {
   );
 }
 
-export function ThemesDialog({ open, onOpenChange, t }) {
+// Appearance and the theme colour: the Themes dialog's body, also Settings → Appearance
+export function ThemesBody({ t }) {
   const { choice, setChoice, colour, setColour } = useTheme();
   const MODES = [
     { value: "light", label: t.light },
     { value: "dark", label: t.dark },
     { value: "system", label: t.auto },
   ];
+  return (
+    <>
+      <section className="flex flex-col gap-2.5">
+        <h3 className={HEAD}>{t.appearance}</h3>
+        <div className="grid grid-cols-3 gap-2.5">
+          {MODES.map((m) => {
+            const on = choice === m.value;
+            return (
+              <button key={m.value} type="button" onClick={() => setChoice(m.value)} aria-pressed={on} className="flex cursor-pointer flex-col items-center gap-2">
+                <span
+                  className={cn(
+                    "block w-full overflow-hidden rounded-xl ring-2 ring-offset-2 ring-offset-background transition-shadow",
+                    on ? "ring-foreground" : "ring-transparent"
+                  )}
+                >
+                  <ThemePreview theme={m.value} />
+                </span>
+                <span className={cn("text-sm", on ? "font-semibold" : "text-muted-foreground")}>{m.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
+      <section className="flex flex-col gap-2.5">
+        <h3 className={HEAD}>{t.colour}</h3>
+        <div className="grid grid-cols-3 gap-2">
+          {THEME_COLOURS.map((c) => {
+            const on = colour === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setColour(c.id)}
+                aria-pressed={on}
+                className={cn(
+                  // Filled, no edge: only the picked one is outlined
+                  "flex h-10 cursor-pointer items-center gap-2.5 rounded-lg bg-foreground/5 px-3 text-sm ring-inset transition-colors",
+                  on ? "font-medium ring-2 ring-foreground/70" : "text-foreground/75 hover:bg-foreground/8 hover:text-foreground"
+                )}
+              >
+                {/* Black is the app's own: dark in light mode, light in dark mode */}
+                <span
+                  className={cn("flex size-4.5 shrink-0 items-center justify-center rounded-md", !c.hex && "bg-foreground")}
+                  style={c.hex ? { background: c.hex } : undefined}
+                >
+                  {on ? <Check className={cn("size-3", c.hex ? "text-white" : "text-background")} strokeWidth={3} /> : null}
+                </span>
+                {t.colours[c.id]}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function ThemesDialog({ open, onOpenChange, t }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -69,58 +128,7 @@ export function ThemesDialog({ open, onOpenChange, t }) {
             <DialogPrimitive.Description className="text-sm text-muted-foreground">{t.description}</DialogPrimitive.Description>
           </div>
 
-          <section className="flex flex-col gap-2.5">
-            <h3 className={HEAD}>{t.appearance}</h3>
-            <div className="grid grid-cols-3 gap-2.5">
-              {MODES.map((m) => {
-                const on = choice === m.value;
-                return (
-                  <button key={m.value} type="button" onClick={() => setChoice(m.value)} aria-pressed={on} className="flex cursor-pointer flex-col items-center gap-2">
-                    <span
-                      className={cn(
-                        "block w-full overflow-hidden rounded-xl ring-2 ring-offset-2 ring-offset-background transition-shadow",
-                        on ? "ring-foreground" : "ring-transparent"
-                      )}
-                    >
-                      <ThemePreview theme={m.value} />
-                    </span>
-                    <span className={cn("text-sm", on ? "font-semibold" : "text-muted-foreground")}>{m.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="flex flex-col gap-2.5">
-            <h3 className={HEAD}>{t.colour}</h3>
-            <div className="grid grid-cols-3 gap-2">
-              {THEME_COLOURS.map((c) => {
-                const on = colour === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setColour(c.id)}
-                    aria-pressed={on}
-                    className={cn(
-                      // Filled, no edge: only the picked one is outlined
-                      "flex h-10 cursor-pointer items-center gap-2.5 rounded-lg bg-foreground/5 px-3 text-sm ring-inset transition-colors",
-                      on ? "font-medium ring-2 ring-foreground/70" : "text-foreground/75 hover:bg-foreground/8 hover:text-foreground"
-                    )}
-                  >
-                    {/* Black is the app's own: dark in light mode, light in dark mode */}
-                    <span
-                      className={cn("flex size-4.5 shrink-0 items-center justify-center rounded-md", !c.hex && "bg-foreground")}
-                      style={c.hex ? { background: c.hex } : undefined}
-                    >
-                      {on ? <Check className={cn("size-3", c.hex ? "text-white" : "text-background")} strokeWidth={3} /> : null}
-                    </span>
-                    {t.colours[c.id]}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          <ThemesBody t={t} />
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

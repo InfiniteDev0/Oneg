@@ -602,7 +602,9 @@
       "dashboard": "Dashibodi yangu",
       "lara": "Mazungumzo na Lara",
       "trash": "Tupio",
-      "language": "Lugha"
+      "language": "Lugha",
+      "unmute": "Washa arifa",
+      "mutedTag": "Kimya"
     },
     "side": {
       "title": "Nyumbani",
@@ -988,6 +990,53 @@
       "noneHere": "Bado hakuna madokezo ya {topic}.",
       "allNotes": "Madokezo yako yote",
       "close": "Funga"
+    },
+    "settings": {
+      "title": "Mipangilio",
+      "close": "Funga mipangilio",
+      "nav": {
+        "profile": "Wasifu",
+        "notifications": "Arifa",
+        "language": "Lugha",
+        "appearance": "Mwonekano"
+      },
+      "profile": {
+        "heading": "Wasifu wako",
+        "body": "Jinsi madaktari na hospitali kwenye Oneg wanavyokuona. Kwa sasa unahifadhiwa kwenye kifaa hiki.",
+        "name": "Jina kamili",
+        "email": "Barua pepe",
+        "emailNote": "Barua pepe unayoingia nayo",
+        "phone": "Nambari ya simu",
+        "phoneHint": "+254 712 345 678",
+        "born": "Tarehe ya kuzaliwa",
+        "country": "Nchi",
+        "save": "Hifadhi mabadiliko",
+        "saved": "Wasifu umehifadhiwa",
+        "savedBody": "Taarifa zako ziko sawa.",
+        "failed": "Imeshindwa kuhifadhi",
+        "failedBody": "Kivinjari hiki hakiruhusu Oneg kuihifadhi."
+      },
+      "notifications": {
+        "heading": "Arifa",
+        "body": "Kinachokufikia, na jinsi gani.",
+        "mute": "Nyamazisha arifa",
+        "muteBody": "Hakuna hesabu nyekundu kwenye kengele wala kichupo. Kila kitu bado kiko kwenye orodha.",
+        "tab": "Hesabu kwenye kichupo cha kivinjari",
+        "tabBody": "Onyesha ngapi hazijasomwa kwenye jina la kichupo.",
+        "alerts": "Tahadhari za afya",
+        "alertsBody": "Milipuko ya magonjwa na tahadhari za afya kutoka kwenye habari.",
+        "muted": "Arifa zimenyamazishwa",
+        "mutedBody": "Ziwashe tena wakati wowote kutoka menyu ya wasifu wako.",
+        "unmuted": "Arifa zimewashwa"
+      },
+      "language": {
+        "heading": "Lugha",
+        "body": "Oneg kwa lugha unayosoma vizuri zaidi."
+      },
+      "appearance": {
+        "heading": "Mwonekano",
+        "body": "Mwanga au giza, na rangi ya vitufe vikuu."
+      }
     }
   }
 }

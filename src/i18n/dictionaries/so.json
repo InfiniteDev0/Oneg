@@ -602,7 +602,9 @@
       "dashboard": "Dashboard-kayga",
       "lara": "Sheekada Lara",
       "trash": "Qashinka",
-      "language": "Luqadda"
+      "language": "Luqadda",
+      "unmute": "Shid ogeysiisyada",
+      "mutedTag": "Aamusan"
     },
     "side": {
       "title": "Hoyga",
@@ -988,6 +990,53 @@
       "noneHere": "Weli qoraallo {topic} ah ma jiraan.",
       "allNotes": "Dhammaan qoraalladaada",
       "close": "Xir"
+    },
+    "settings": {
+      "title": "Dejinta",
+      "close": "Xir dejinta",
+      "nav": {
+        "profile": "Astaanta",
+        "notifications": "Ogeysiisyada",
+        "language": "Luqadda",
+        "appearance": "Muuqaalka"
+      },
+      "profile": {
+        "heading": "Astaantaada",
+        "body": "Sida dhakhaatiirta iyo isbitaalada Oneg ay kuu arkaan. Hadda waxaa lagu kaydiyaa qalabkan.",
+        "name": "Magaca oo buuxa",
+        "email": "Iimayl",
+        "emailNote": "Iimaylka aad ku gasho",
+        "phone": "Lambarka taleefanka",
+        "phoneHint": "+254 712 345 678",
+        "born": "Taariikhda dhalashada",
+        "country": "Dalka",
+        "save": "Kaydi isbeddelada",
+        "saved": "Astaanta waa la kaydiyay",
+        "savedBody": "Xogtaadu waa cusub tahay.",
+        "failed": "Lama kaydin karo",
+        "failedBody": "Daalacahan uma oggola Oneg inuu kaydiyo."
+      },
+      "notifications": {
+        "heading": "Ogeysiisyada",
+        "body": "Waxa ku soo gaara, iyo sida.",
+        "mute": "Aamusii ogeysiisyada",
+        "muteBody": "Tirooyin cas kuma jiraan gambaleelka ama tab-ka. Wax walba weli liiska ayay ku jiraan.",
+        "tab": "Tirada tab-ka daalacaha",
+        "tabBody": "Ku muuji cinwaanka tab-ka inta aan la akhrin.",
+        "alerts": "Digniinaha caafimaadka",
+        "alertsBody": "Faafitaanno iyo digniino caafimaad oo wararka laga helay.",
+        "muted": "Ogeysiisyada waa la aamusiiyay",
+        "mutedBody": "Dib u shid wakhti kasta liiska astaantaada.",
+        "unmuted": "Ogeysiisyada waa shidan yihiin"
+      },
+      "language": {
+        "heading": "Luqadda",
+        "body": "Oneg luqadda aad sida fiican u akhrido."
+      },
+      "appearance": {
+        "heading": "Muuqaalka",
+        "body": "Iftiin ama mugdi, iyo midabka badhamada muhiimka ah."
+      }
     }
   }
 }

@@ -38,8 +38,11 @@ import {
   Users,
   Video,
   Volume2,
+  VolumeX,
   Wallet,
 } from "lucide-react";
+import { MUTED, initialsOf, openSettings, usePref, useProfile } from "@/lib/account";
+import { SettingsDialog } from "./settings-dialog";
 import { MorphPopover, MorphPopoverContent, MorphPopoverTrigger } from "@/components/motion/popover-morph";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { OPEN_LARA } from "@/components/lara/lara-chat";
@@ -206,6 +209,20 @@ function MenuAction({ icon, label, extra, showPin, pinLabel, isActive, onClick }
 function ProfileMenu({ t, lang }) {
   const [open, setOpen] = useState(false);
   const p = t.profile;
+  // you, as Settings → Profile has you; and whether notifications are muted
+  const profile = useProfile();
+  const initials = initialsOf(profile.name);
+  const muted = usePref(MUTED) === "muted";
+  const toggleMute = () => {
+    const s = t.settings.notifications;
+    MUTED.set(muted ? "on" : "muted");
+    if (muted) gooeyToast.success(s.unmuted);
+    else gooeyToast.success(s.muted, { description: s.mutedBody });
+  };
+  const settings = (section) => {
+    setOpen(false);
+    openSettings(section);
+  };
   const [themesOpen, setThemesOpen] = useState(false);
   // the language list, opened under its row
   const [langOpen, setLangOpen] = useState(false);
@@ -230,7 +247,7 @@ function ProfileMenu({ t, lang }) {
           aria-label={t.top.account}
           className="flex h-9 cursor-pointer items-center gap-1 rounded-full ps-0.5 pe-1 transition-colors hover:bg-muted aria-expanded:bg-muted"
         >
-          <AvatarBadge initials={DEMO_ACCOUNT.initials} />
+          <AvatarBadge initials={initials} />
           <ChevronDown className="size-3.5 text-muted-foreground" />
         </button>
       </MorphPopoverTrigger>
@@ -241,16 +258,16 @@ function ProfileMenu({ t, lang }) {
         <div className="mb-2 px-2 pb-2">
           <button
             type="button"
-            onClick={() => go("/profile")}
+            onClick={() => settings("profile")}
             className="group flex w-full cursor-pointer items-center justify-between rounded-xl p-2 transition-all hover:bg-accent"
           >
-            <span className="flex items-center gap-3">
+            <span className="flex min-w-0 items-center gap-3">
               <span className="relative">
-                <AvatarBadge initials={DEMO_ACCOUNT.initials} size="size-10" dot={false} className="text-sm" />
+                <AvatarBadge initials={initials} size="size-10" dot={false} className="text-sm" />
                 <span className="absolute end-0 bottom-0 size-3 rounded-full border-2 border-background bg-emerald-500" />
               </span>
-              <span className="flex flex-col text-start">
-                <span className="text-[12px] leading-tight text-foreground">{DEMO_ACCOUNT.name}</span>
+              <span className="flex min-w-0 flex-col text-start">
+                <span className="truncate text-[12px] leading-tight text-foreground">{profile.name}</span>
                 <span className="text-[12px] text-muted-foreground">{p.online}</span>
               </span>
             </span>
@@ -262,8 +279,14 @@ function ProfileMenu({ t, lang }) {
         <div className="my-1 h-px bg-border" />
 
         <div className="mb-2 space-y-0.5 px-2 pb-2">
-          <MenuAction icon={<Volume2 size={18} />} label={p.mute} />
-          <MenuAction icon={<Settings size={18} />} label={p.settings} onClick={() => go("/settings")} />
+          {/* mute: no red counts on the bell or the tab until it's undone, here or in Settings */}
+          <MenuAction
+            icon={muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+            label={muted ? p.unmute : p.mute}
+            extra={muted ? <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{p.mutedTag}</span> : null}
+            onClick={toggleMute}
+          />
+          <MenuAction icon={<Settings size={18} />} label={p.settings} onClick={() => settings()} />
           <MenuAction icon={<Palette size={18} />} label={p.themes} onClick={() => { setOpen(false); setThemesOpen(true); }} />
           {/* the app's language: the same page in another one, remembered */}
           <MenuAction
@@ -395,6 +418,7 @@ export function TopBar({ t, lang, onSearch, searching = false }) {
         <EmergencyButton t={t} />
         <NotificationsButton t={t} lang={lang} />
         <ProfileMenu t={t} lang={lang} />
+        <SettingsDialog t={t} lang={lang} />
       </div>
     </div>
   );

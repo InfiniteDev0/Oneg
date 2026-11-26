@@ -29,6 +29,7 @@ import { AnimatedList } from "@/components/motion/animated-list";
 import { MorphPopover, MorphPopoverContent, MorphPopoverTrigger } from "@/components/motion/popover-morph";
 import { OPEN_LARA } from "@/components/lara/lara-chat";
 import { useTabBadge } from "@/lib/tab-badge";
+import { ALERTS, MUTED, TAB_COUNT, usePref } from "@/lib/account";
 import { cn } from "@/lib/utils";
 import { TOPICS } from "./feed-sidebar";
 import { SwipeNotification, SwipeReveal } from "./notification-swipe";
@@ -213,16 +214,21 @@ export function NotificationsButton({ t, lang }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Settings → Notifications: muted (no red counts), the tab's count, health alerts
+  const muted = usePref(MUTED) === "muted";
+  const tabCount = usePref(TAB_COUNT) === "on";
+  const alertsOn = usePref(ALERTS) === "on";
+
   const today = isoDay();
   const all = [
-    ...healthAlerts(posts, n, t.home?.side?.topics),
+    ...(alertsOn ? healthAlerts(posts, n, t.home?.side?.topics) : []),
     { id: "welcome", kind: "welcome", date: since, title: n.welcome.title, details: [{ label: n.welcome.label, value: n.welcome.value }], action: n.welcome.action, ask: "" },
     { id: "profile", kind: "profile", date: since, title: n.profile.title, details: [{ label: n.profile.label, value: n.profile.value }], action: n.profile.action, href: "/records" },
   ];
   const visible = all.filter((item) => !cleared.has(item.id));
   const unread = visible.filter((item) => !read.has(item.id));
   // the browser tab says so too
-  useTabBadge(unread.length);
+  useTabBadge(muted || !tabCount ? 0 : unread.length);
   // today's first, then earlier ones — in each, the unread ones on top
   const isToday = (item) => item.date === today;
   const readOnes = visible.filter((item) => read.has(item.id));
@@ -299,8 +305,8 @@ export function NotificationsButton({ t, lang }) {
           aria-label={unread.length ? n.labelUnread.replace("{n}", unread.length) : n.title}
           className={cn(BAR_ICON, "relative")}
         >
-          <BellRingGlyph className="size-4!" />
-          {unread.length > 0 && (
+          {muted ? <BellOff className="size-4!" /> : <BellRingGlyph className="size-4!" />}
+          {!muted && unread.length > 0 && (
             <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[0.625rem] font-semibold text-white tabular-nums ring-2 ring-background">
               {unread.length > 99 ? "99+" : unread.length}
             </span>
