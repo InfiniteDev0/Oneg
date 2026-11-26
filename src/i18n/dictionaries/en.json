@@ -1197,7 +1197,8 @@
         "undo": "Undo",
         "restored": "Put back",
         "added": "Added to your planner",
-        "invite": "Email the invite"
+        "invite": "Email the invite",
+        "past": "That's in the past: pick a later day or time."
       },
       "connect": {
         "title": "Add calendar account",

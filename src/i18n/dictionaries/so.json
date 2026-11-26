@@ -1197,7 +1197,8 @@
         "undo": "Dib u celi",
         "restored": "Dib loo celiyay",
         "added": "Waa lagu daray qorshahaaga",
-        "invite": "Iimayl ku dir martiqaadka"
+        "invite": "Iimayl ku dir martiqaadka",
+        "past": "Taasi waa wakhti tagay: dooro maalin ama saacad dambe."
       },
       "connect": {
         "title": "Ku dar akoon kalandar",

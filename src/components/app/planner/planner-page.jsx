@@ -115,8 +115,24 @@ function Planner({ t, search, lang }) {
       : `${days[0].toLocaleDateString(lang, { month: "short" })} – ${days.at(-1).toLocaleDateString(lang, { month: "short", year: "numeric" })}`;
 
   // a new plan: on a day at an hour, with anything else given (for whom, a meeting…)
-  const openAdd = (date = anchor, hour = 9, extra = {}) =>
-    setEditing({ ...BLANK, date: dayKey(date), startHour: hour, startMin: 0, endHour: Math.min(hour + 1, 23), endMin: hour >= 23 ? 45 : 0, ...extra });
+  // (a time already gone becomes the next quarter hour from now: no plans in the past)
+  const openAdd = (date = anchor, hour = 9, extra = {}) => {
+    const now = new Date();
+    let day = date;
+    let start = hour * 60;
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    if (dayKey(day) < dayKey(now) || (dayKey(day) === dayKey(now) && start < nowMin)) {
+      day = now;
+      start = Math.ceil(nowMin / 15) * 15;
+    }
+    // late at night, the next free hour is tomorrow morning
+    if (start + 60 > 24 * 60 - 15) {
+      day = addDays(day, 1);
+      start = 9 * 60;
+    }
+    const end = start + 60;
+    setEditing({ ...BLANK, date: dayKey(day), startHour: Math.floor(start / 60), startMin: start % 60, endHour: Math.floor(end / 60), endMin: end % 60, ...extra });
+  };
   const addWith = (extra) => openAdd(anchor, 9, extra);
 
   const save = (ev) => {

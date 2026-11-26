@@ -10,7 +10,9 @@ import { cn } from "@/lib/utils";
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const ARROW = "flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground";
 
-export function MiniCalendar({ value, onPick }) {
+// isDisabled(day) (optional): a day that can't be picked, dimmed (the Planner: past days, and
+// days a plan's doctor doesn't see patients)
+export function MiniCalendar({ value, onPick, isDisabled }) {
   const [month, setMonth] = useState(new Date(value.getFullYear(), value.getMonth(), 1));
   const y = month.getFullYear();
   const m = month.getMonth();
@@ -41,8 +43,9 @@ export function MiniCalendar({ value, onPick }) {
               key={i}
               type="button"
               onClick={() => onPick(d)}
+              disabled={isDisabled?.(d) && d.toDateString() !== value.toDateString()}
               className={cn(
-                "flex h-8 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums transition-colors",
+                "flex h-8 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums transition-colors disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent",
                 d.toDateString() === value.toDateString()
                   ? "bg-foreground font-medium text-background"
                   : cn("hover:bg-foreground/8", d.toDateString() === today && "ring-1 ring-inset ring-foreground/30"),

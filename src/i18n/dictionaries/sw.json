@@ -1197,7 +1197,8 @@
         "undo": "Tendua",
         "restored": "Imerudishwa",
         "added": "Imeongezwa kwenye mpangaji wako",
-        "invite": "Tuma mwaliko kwa barua pepe"
+        "invite": "Tuma mwaliko kwa barua pepe",
+        "past": "Hiyo ni zamani: chagua siku au saa ya baadaye."
       },
       "connect": {
         "title": "Ongeza akaunti ya kalenda",

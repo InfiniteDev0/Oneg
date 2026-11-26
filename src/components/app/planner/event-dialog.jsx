@@ -18,7 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MiniCalendar } from "@/components/app/notes/mini-calendar";
 import { cn } from "@/lib/utils";
 import { KINDS, REMINDERS, dayKey, fromDayKey, inviteMail, isEmail, isLink, kindOf, meetingService, timeLabel } from "@/lib/planner";
-import { hoursSummary, isFree, nextFree } from "@/lib/my-doctors";
+import { hoursOn, hoursSummary, isFree, nextFree } from "@/lib/my-doctors";
 
 export const BLANK = {
   id: null,
@@ -87,7 +87,8 @@ function Pick({ value, children, items, onPick, width = "w-52" }) {
 }
 
 // a time, picked from the quarter hours (the list opens at the one picked)
-export function TimePick({ h, m, lang, onPick, after }) {
+// allow(minutes) (optional): which times are on offer (not past ones; a doctor's free ones)
+export function TimePick({ h, m, lang, onPick, after, allow }) {
   const [open, setOpen] = useState(false);
   const listRef = useRef(null);
   useEffect(() => {
@@ -100,7 +101,7 @@ export function TimePick({ h, m, lang, onPick, after }) {
       <PopoverTrigger render={<button type="button" className={cn(VALUE, "tabular-nums")}>{timeLabel(h, m, lang)}</button>} />
       <PopoverContent align="start" sideOffset={4} className="w-36 p-1.5">
         <div ref={listRef} className="scrollbar-pill flex max-h-60 flex-col gap-0.5 overflow-y-auto">
-          {SLOTS.filter(([sh, sm]) => !after || sh * 60 + sm > after).map(([sh, sm]) => {
+          {SLOTS.filter(([sh, sm]) => (!after || sh * 60 + sm > after) && (!allow || allow(sh * 60 + sm))).map(([sh, sm]) => {
             const on = sh === h && sm === m;
             return (
               <button
@@ -156,12 +157,53 @@ export function EventDialog({ open, initial, people, doctors = [], events = [], 
   }, [doctors, waitingDoctor, t]);
   const start = form.startHour * 60 + form.startMin;
   const end = form.endHour * 60 + form.endMin;
+  const length = Math.max(end - start, 15);
   const linkBad = form.link && !isLink(form.link);
-  const canSave = form.title.trim() && end > start && !linkBad;
+
+  // now: a new plan can't be in the past
+  const isNew = !form.id;
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const todayKey = dayKey(now);
+  const past = isNew && (form.date < todayKey || (form.date === todayKey && start < nowMin));
+
+  // the doctor, and whether they're free at the time picked
+  const withDoctor = !["programme", "medicine"].includes(form.kind);
+  const doctor = withDoctor ? doctors.find((x) => x.id === form.doctorId) : null;
+  const day = fromDayKey(form.date);
+  const freeThen = doctor ? isFree(doctor, events, day, start, end, form.id) : true;
+
+  // what's on offer: no past days or times; with a doctor, only their days and their free times
+  const dayDisabled = (d) => (isNew && dayKey(d) < todayKey) || (!!doctor && hoursOn(doctor, d).length === 0);
+  const startAllowed = (m) => !(isNew && form.date === todayKey && m < nowMin) && (!doctor || isFree(doctor, events, day, m, m + length, form.id));
+  const endAllowed = (m) => !doctor || isFree(doctor, events, day, start, m, form.id);
+  const at = (s, len) => ({ startHour: Math.floor(s / 60), startMin: s % 60, endHour: Math.floor((s + len) / 60), endMin: (s + len) % 60 });
+  // the doctor's first free start on a day, that long (not in the past), or null
+  const firstFree = (doc, d, len) => {
+    for (const [a, b] of hoursOn(doc, d))
+      for (let s = a; s + len <= b; s += 15) {
+        if (isNew && dayKey(d) === todayKey && s < nowMin) continue;
+        if (isFree(doc, events, d, s, s + len, form.id)) return s;
+      }
+    return null;
+  };
+  // a new day keeps the time if it still works; else the doctor's first free time that day,
+  // or (today) the next quarter hour
+  const pickDate = (d) => {
+    const patch = { date: dayKey(d) };
+    if (doctor && !isFree(doctor, events, d, start, start + length, form.id)) {
+      const s = firstFree(doctor, d, length);
+      if (s != null) Object.assign(patch, at(s, length));
+    } else if (isNew && dayKey(d) === todayKey && start < nowMin) {
+      const s = Math.ceil(nowMin / 15) * 15;
+      if (s + length < 24 * 60) Object.assign(patch, at(s, length));
+    }
+    set(patch);
+  };
+  const canSave = form.title.trim() && end > start && !linkBad && !past;
 
   // a new start keeps the length; an end before the start moves to an hour after it
   const pickStart = (h, m) => {
-    const length = Math.max(end - start, 15);
     const next = Math.min(h * 60 + m + length, 23 * 60 + 45);
     set({ startHour: h, startMin: m, endHour: Math.floor(next / 60), endMin: next % 60 });
   };
@@ -187,15 +229,6 @@ export function EventDialog({ open, initial, people, doctors = [], events = [], 
   const kind = kindOf(form.kind);
   const person = people.find((p) => p.id === form.who) ?? people[0];
 
-  // the doctor, and whether they're free at the time picked (else their next free time that long)
-  const withDoctor = !["programme", "medicine"].includes(form.kind);
-  const doctor = withDoctor ? doctors.find((x) => x.id === form.doctorId) : null;
-  const day = fromDayKey(form.date);
-  const freeThen = doctor ? isFree(doctor, events, day, start, end, form.id) : true;
-  const suggestion =
-    doctor && !freeThen
-      ? nextFree(doctor, events, (() => { const now = new Date(); return day > now ? day : now; })(), Math.max(end - start, 15), form.id)
-      : null;
   const remindKey = REMINDERS.find(([, mins]) => mins === form.remind)?.[0] ?? "none";
   const service = meetingService(form.link);
 
@@ -286,10 +319,17 @@ export function EventDialog({ open, initial, people, doctors = [], events = [], 
                       ]}
                       onPick={(key) => {
                         const doc = doctors.find((x) => x.id === key);
+                        // a doctor who isn't free then: the plan moves to their next free time
+                        let when = {};
+                        if (doc && !isFree(doc, events, day, start, start + length, form.id)) {
+                          const slot = nextFree(doc, events, day > now ? day : now, length, form.id);
+                          if (slot) when = { date: dayKey(slot.date), ...at(slot.start, length) };
+                        }
                         set({
                           doctorId: doc ? doc.id : null,
                           place: doc && !form.place ? doc.place : form.place,
                           title: doc && !form.title.trim() ? t.doctors.withTitle.replace("{name}", doc.name) : form.title,
+                          ...when,
                         });
                       }}
                     >
@@ -326,25 +366,9 @@ export function EventDialog({ open, initial, people, doctors = [], events = [], 
                           {t.doctors.freeThen.replace("{name}", doctor.name)}
                         </span>
                       ) : (
-                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-medium text-amber-600 dark:text-amber-400">
+                        <span className="flex items-center gap-1.5 font-medium text-amber-600 dark:text-amber-400">
                           <CircleAlert className="size-3.5" />
                           {t.doctors.busyThen.replace("{name}", doctor.name)}
-                          {suggestion && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const s = suggestion.start;
-                                const e = s + Math.max(end - start, 15);
-                                set({ date: dayKey(suggestion.date), startHour: Math.floor(s / 60), startMin: s % 60, endHour: Math.floor(e / 60), endMin: e % 60 });
-                              }}
-                              className="cursor-pointer rounded-md bg-foreground/[0.08] px-2 py-0.5 text-foreground transition-colors hover:bg-foreground/[0.12]"
-                            >
-                              {t.doctors.useTime.replace(
-                                "{when}",
-                                `${suggestion.date.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })} ${timeLabel(Math.floor(suggestion.start / 60), suggestion.start % 60, lang)}`
-                              )}
-                            </button>
-                          )}
                         </span>
                       )}
                       <span className="text-muted-foreground">{hoursSummary(doctor, lang, t.doctors.dialog.closed)}</span>
@@ -365,8 +389,9 @@ export function EventDialog({ open, initial, people, doctors = [], events = [], 
                   <PopoverContent align="start" sideOffset={4} className="w-auto p-3">
                     <MiniCalendar
                       value={fromDayKey(form.date)}
-                      onPick={(day) => {
-                        set({ date: dayKey(day) });
+                      isDisabled={dayDisabled}
+                      onPick={(d) => {
+                        pickDate(d);
                         setDateOpen(false);
                       }}
                     />
@@ -376,11 +401,12 @@ export function EventDialog({ open, initial, people, doctors = [], events = [], 
 
               <Row icon={Clock} label={d.time}>
                 <div className="flex items-center gap-1">
-                  <TimePick h={form.startHour} m={form.startMin} lang={lang} onPick={pickStart} />
+                  <TimePick h={form.startHour} m={form.startMin} lang={lang} allow={startAllowed} onPick={pickStart} />
                   <span className="text-muted-foreground">–</span>
-                  <TimePick h={form.endHour} m={form.endMin} lang={lang} after={start} onPick={(h, m) => set({ endHour: h, endMin: m })} />
+                  <TimePick h={form.endHour} m={form.endMin} lang={lang} after={start} allow={endAllowed} onPick={(h, m) => set({ endHour: h, endMin: m })} />
                 </div>
               </Row>
+              {past && <p className="ps-28 pb-1 text-xs text-red-500">{d.past}</p>}
 
               {meeting ? (
                 <>
