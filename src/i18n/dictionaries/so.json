@@ -1486,6 +1486,86 @@
           "balance": "Taasi way ka badan tahay haraagaaga.",
           "empty": "Haraagaagu aad buu u yar yahay. Marka hore ku shub ugu yaraan {min}."
         }
+      },
+      "loadSample": "Muuji xog tijaabo",
+      "clearSample": "Tirtir xogta tijaabada",
+      "bills": {
+        "title": "Biilasha",
+        "owed": "{amount} la bixinayo",
+        "empty": "Biil ma jiro. Biilasha dhakhaatiirta, shaybaarrada iyo caymiskaaga halkan ayay ka muuqan doonaan.",
+        "allPaid": "Dhammaan waa la bixiyay.",
+        "pay": "Bixi",
+        "confirm": "Bixi {amount}",
+        "cancel": "Jooji",
+        "paid": "Biilka waa la bixiyay",
+        "paidTitle": "La bixiyay: {title}",
+        "short": "Boorsadaadu kuma filna",
+        "shortBody": "Biilkani waa {amount}. Marka hore lacag ku shub.",
+        "topUp": "Lacag ku shub",
+        "overdue": "Wuu dib u dhacay {n} maalmood",
+        "dueToday": "Maanta la rabaa",
+        "dueIn": "La rabaa {n} maalmood kadib",
+        "dueOn": "La rabaa {date}",
+        "paidOn": "La bixiyay {date}",
+        "paidList": "La bixiyay ({n})"
+      },
+      "sample": {
+        "tx": {
+          "pharmacy": {
+            "title": "Farmashiye",
+            "sub": "Amoxicillin 500 mg, 21 kaabsuul"
+          },
+          "topup1": {
+            "title": "Laga shubay M-Pesa",
+            "sub": "Tijaabo"
+          },
+          "consult": {
+            "title": "La-tashi muuqaal ah",
+            "sub": "Dhakhtar guud, 20 daqiiqo"
+          },
+          "family": {
+            "title": "Loo diray qoyska",
+            "sub": "Daawo dugsiga"
+          },
+          "lab": {
+            "title": "Baaritaanno shaybaar",
+            "sub": "Tirinta dhiigga oo dhan iyo baaritaanka duumada"
+          },
+          "physio": {
+            "title": "Kalfadhi daaweyn jir",
+            "sub": "Dib-u-habaynta jilibka"
+          },
+          "topup2": {
+            "title": "Laga shubay kaar",
+            "sub": "Tijaabo"
+          },
+          "pharmacy2": {
+            "title": "Farmashiye",
+            "sub": "Paracetamol iyo cusbada fuuq-celinta"
+          },
+          "topup3": {
+            "title": "Laga shubay M-Pesa",
+            "sub": "Tijaabo"
+          }
+        },
+        "bills": {
+          "lab": {
+            "title": "Baaritaan shaybaar: dufanka dhiigga",
+            "from": "Shaybaarka baaritaanka"
+          },
+          "therapy": {
+            "title": "Daaweyn jir, 3 kalfadhi",
+            "from": "Rugta dib-u-habaynta"
+          },
+          "insurance": {
+            "title": "Caymis caafimaad, lacagta bisha",
+            "from": "Caymiskaaga"
+          },
+          "dental": {
+            "title": "Baaritaan iyo nadiifin ilkaha",
+            "from": "Rugta ilkaha"
+          }
+        }
       }
     }
   }

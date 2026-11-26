@@ -1486,6 +1486,86 @@
           "balance": "Hiyo ni zaidi ya salio lako.",
           "empty": "Salio lako ni dogo sana. Ongeza angalau {min} kwanza."
         }
+      },
+      "loadSample": "Onyesha data ya majaribio",
+      "clearSample": "Futa data ya majaribio",
+      "bills": {
+        "title": "Bili",
+        "owed": "{amount} za kulipa",
+        "empty": "Hakuna bili. Bili kutoka kwa madaktari, maabara na bima yako zitaonekana hapa.",
+        "allPaid": "Zote zimelipwa.",
+        "pay": "Lipa",
+        "confirm": "Lipa {amount}",
+        "cancel": "Ghairi",
+        "paid": "Bili imelipwa",
+        "paidTitle": "Imelipwa: {title}",
+        "short": "Pesa haitoshi kwenye pochi yako",
+        "shortBody": "Bili hii ni {amount}. Ongeza pesa kwanza.",
+        "topUp": "Ongeza pesa",
+        "overdue": "Imechelewa siku {n}",
+        "dueToday": "Inadaiwa leo",
+        "dueIn": "Inadaiwa baada ya siku {n}",
+        "dueOn": "Inadaiwa {date}",
+        "paidOn": "Ililipwa {date}",
+        "paidList": "Zilizolipwa ({n})"
+      },
+      "sample": {
+        "tx": {
+          "pharmacy": {
+            "title": "Duka la dawa",
+            "sub": "Amoxicillin 500 mg, kapsuli 21"
+          },
+          "topup1": {
+            "title": "Imeongezwa kutoka M-Pesa",
+            "sub": "Majaribio"
+          },
+          "consult": {
+            "title": "Ushauri kwa video",
+            "sub": "Daktari wa jumla, dakika 20"
+          },
+          "family": {
+            "title": "Imetumwa kwa familia",
+            "sub": "Kwa dawa shuleni"
+          },
+          "lab": {
+            "title": "Vipimo vya maabara",
+            "sub": "Hesabu kamili ya damu na kipimo cha malaria"
+          },
+          "physio": {
+            "title": "Kipindi cha tiba ya viungo",
+            "sub": "Urekebishaji wa goti"
+          },
+          "topup2": {
+            "title": "Imeongezwa kutoka kadi",
+            "sub": "Majaribio"
+          },
+          "pharmacy2": {
+            "title": "Duka la dawa",
+            "sub": "Paracetamol na chumvi za kurejesha maji mwilini"
+          },
+          "topup3": {
+            "title": "Imeongezwa kutoka M-Pesa",
+            "sub": "Majaribio"
+          }
+        },
+        "bills": {
+          "lab": {
+            "title": "Vipimo vya maabara: mafuta ya damu",
+            "from": "Maabara ya uchunguzi"
+          },
+          "therapy": {
+            "title": "Tiba ya viungo, vipindi 3",
+            "from": "Kliniki ya urekebishaji"
+          },
+          "insurance": {
+            "title": "Bima ya afya, malipo ya mwezi",
+            "from": "Bima yako"
+          },
+          "dental": {
+            "title": "Uchunguzi na usafishaji wa meno",
+            "from": "Kliniki ya meno"
+          }
+        }
       }
     }
   }

@@ -103,6 +103,108 @@ export function move({ type, amount, title, sub = "", method = "" }) {
   return { tx };
 }
 
+// ---- bills: what's owed for care, paid from the wallet
+// { id, title, from, category, amount, due ("YYYY-MM-DD"), status: "due" | "paid", paidAt?, sample? }
+
+export const BILL_CATEGORIES = ["consultation", "lab", "pharmacy", "therapy", "insurance", "hospital"];
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const daysFrom = (n, hour = 10, minute = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  d.setHours(hour, minute, 0, 0);
+  return d;
+};
+
+/** pay a bill from the wallet: { tx } or { error: "balance" | "paid" | "missing" } */
+export function payBill(id, titleFor) {
+  const wallet = readWallet();
+  const bill = (wallet.bills ?? []).find((b) => b.id === id);
+  if (!bill) return { error: "missing" };
+  if (bill.status === "paid") return { error: "paid" };
+  if (wallet.balance < bill.amount) return { error: "balance" };
+  const result = move({ type: "pay", amount: bill.amount, title: titleFor(bill), sub: bill.from, method: "bill" });
+  if (result.error) return result;
+  const after = readWallet();
+  write({
+    ...after,
+    // the payment shows what it was for
+    transactions: after.transactions.map((t) => (t.id === result.tx.id ? { ...t, category: bill.category } : t)),
+    bills: (after.bills ?? []).map((b) => (b.id === id ? { ...b, status: "paid", paidAt: new Date().toISOString() } : b)),
+  });
+  return result;
+}
+
+/**
+ * Demo data: a fortnight of typical health spending and a few bills, all marked sample (and
+ * demo), so the wallet can be tried without topping up first. `words` names them in the app's
+ * language. Clearing takes away only the samples; your own demo movements stay.
+ */
+export function loadDemo(words) {
+  const wallet = readWallet();
+  const CATEGORY = { pharmacy: "pharmacy", pharmacy2: "pharmacy", consult: "consultation", lab: "lab", physio: "therapy" };
+  const tx = (n, hour, minute, type, amount, key, method) => ({
+    id: `sample-${key}`,
+    type,
+    amount: type === "topup" ? amount : -amount,
+    title: words.tx[key].title,
+    sub: words.tx[key].sub,
+    method,
+    category: CATEGORY[key],
+    demo: true,
+    sample: true,
+    at: daysFrom(n, hour, minute).toISOString(),
+  });
+  const transactions = [
+    tx(0, 9, 12, "pay", 850, "pharmacy", "wallet"),
+    tx(0, 8, 40, "topup", 3000, "topup1", "mpesa"),
+    tx(-1, 18, 5, "pay", 1500, "consult", "wallet"),
+    tx(-1, 11, 30, "send", 1000, "family", "mpesa"),
+    tx(-3, 16, 20, "pay", 2200, "lab", "wallet"),
+    tx(-5, 10, 0, "pay", 2500, "physio", "wallet"),
+    tx(-6, 19, 45, "topup", 8000, "topup2", "card"),
+    tx(-9, 14, 10, "pay", 600, "pharmacy2", "wallet"),
+    tx(-12, 9, 0, "topup", 2000, "topup3", "mpesa"),
+  ];
+  const sampleTotal = transactions.reduce((sum, t) => sum + t.amount, 0);
+  const bill = (key, category, amount, due, status = "due") => ({
+    id: `sample-bill-${key}`,
+    title: words.bills[key].title,
+    from: words.bills[key].from,
+    category,
+    amount,
+    due: isoDay(daysFrom(due)),
+    status,
+    sample: true,
+    ...(status === "paid" ? { paidAt: daysFrom(-3, 16, 20).toISOString() } : {}),
+  });
+  const bills = [
+    bill("lab", "lab", 1800, -2),
+    bill("therapy", "therapy", 4500, 3),
+    bill("insurance", "insurance", 2500, 12),
+    bill("dental", "consultation", 3200, -3, "paid"),
+  ];
+  const own = wallet.transactions.filter((t) => !t.sample);
+  const ownBills = (wallet.bills ?? []).filter((b) => !b.sample);
+  write({
+    ...wallet,
+    balance: Math.max(0, own.reduce((sum, t) => sum + t.amount, 0) + sampleTotal),
+    transactions: [...own, ...transactions].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)),
+    bills: [...ownBills, ...bills],
+    demoLoaded: true,
+  });
+}
+export function clearDemo() {
+  const wallet = readWallet();
+  const own = wallet.transactions.filter((t) => !t.sample);
+  write({
+    ...wallet,
+    balance: Math.max(0, own.reduce((sum, t) => sum + t.amount, 0)),
+    transactions: own,
+    bills: (wallet.bills ?? []).filter((b) => !b.sample),
+    demoLoaded: false,
+  });
+}
+
 /** a Kenyan mobile number as typed → "2547XXXXXXXX", or null */
 export function mpesaNumber(s) {
   const d = String(s ?? "").replace(/\D/g, "");

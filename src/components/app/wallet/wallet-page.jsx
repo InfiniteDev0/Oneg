@@ -9,14 +9,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDownToLine, ArrowUpRight, HeartPulse, Send, TrendingUp } from "lucide-react";
+import { ArrowDownToLine, ArrowUpRight, FlaskConical, HeartPulse, Hospital, Pill, Send, ShieldCheck, Stethoscope, TrendingUp } from "lucide-react";
 import { CardFolder } from "@/components/motion/card-folder";
 import { cn } from "@/lib/utils";
 import { useProfile } from "@/lib/account";
 import { useFamily } from "@/lib/planner";
 import { useDoctors } from "@/lib/my-doctors";
 import { useSaved } from "@/lib/collections";
-import { TIERS, kes, useWallet } from "@/lib/wallet";
+import { TIERS, clearDemo, kes, loadDemo, useWallet } from "@/lib/wallet";
+import { Bills } from "./bills";
 import { CardArt, FINISH } from "./card-art";
 import { MoneyFlow } from "./money-flow";
 
@@ -27,6 +28,8 @@ const TILES = [
   { type: "withdraw", icon: ArrowDownToLine, bg: "bg-[#8a55b0]" },
 ];
 const TX_ICON = { topup: TrendingUp, send: Send, pay: HeartPulse, withdraw: ArrowDownToLine };
+// a payment for care shows what it was for
+const CATEGORY_ICON = { consultation: Stethoscope, lab: FlaskConical, pharmacy: Pill, therapy: HeartPulse, insurance: ShieldCheck, hospital: Hospital };
 
 export function WalletPage(props) {
   // drawn in the browser only: the demo wallet lives there
@@ -86,8 +89,18 @@ function Wallet({ w, lang }) {
               <p className="mt-1 text-sm text-muted-foreground">{w.balance}</p>
               <p className="text-4xl font-bold tracking-tight tabular-nums">{kes(wallet.balance, lang)}</p>
             </div>
-            <span className="mt-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300" title={w.demoBody}>
-              {w.demo}
+            <span className="mt-1 flex flex-col items-end gap-2">
+              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300" title={w.demoBody}>
+                {w.demo}
+              </span>
+              {/* sample spending and bills, to try the wallet with; cleared without touching yours */}
+              <button
+                type="button"
+                onClick={() => (wallet.demoLoaded ? clearDemo() : loadDemo(w.sample))}
+                className="cursor-pointer text-xs font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+              >
+                {wallet.demoLoaded ? w.clearSample : w.loadSample}
+              </button>
             </span>
           </div>
 
@@ -147,9 +160,10 @@ function Wallet({ w, lang }) {
           </div>
         </section>
 
-        {/* right: transactions, by day */}
+        {/* right: bills to pay, then transactions, by day */}
         <section className="flex min-w-0 flex-col gap-3">
-          <h2 className="text-xl font-semibold">{w.transactions}</h2>
+          <Bills bills={wallet.bills ?? []} b={w.bills} lang={lang} onTopUp={() => openFlow("topup")} />
+          <h2 className="mt-4 text-xl font-semibold">{w.transactions}</h2>
           {groups.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border px-6 py-16 text-center">
               <span className="grid size-12 place-items-center rounded-full bg-muted">
@@ -157,16 +171,21 @@ function Wallet({ w, lang }) {
               </span>
               <p className="font-semibold">{w.empty}</p>
               <p className="max-w-sm text-sm text-muted-foreground">{w.emptyBody}</p>
-              <button type="button" onClick={() => openFlow("topup")} className="h-9 cursor-pointer rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90">
-                {w.tiles.topup}
-              </button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <button type="button" onClick={() => openFlow("topup")} className="h-9 cursor-pointer rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90">
+                  {w.tiles.topup}
+                </button>
+                <button type="button" onClick={() => loadDemo(w.sample)} className="h-9 cursor-pointer rounded-full border border-border px-4 text-sm font-medium transition-colors hover:bg-foreground/[0.05]">
+                  {w.loadSample}
+                </button>
+              </div>
             </div>
           ) : (
             groups.map((g) => (
               <div key={g.key} className="flex flex-col">
                 <p className="py-2 text-xs text-muted-foreground">{groupLabel(g)}</p>
                 {g.items.map((tx) => {
-                  const Icon = TX_ICON[tx.type] ?? ArrowUpRight;
+                  const Icon = CATEGORY_ICON[tx.category] ?? TX_ICON[tx.type] ?? ArrowUpRight;
                   return (
                     <div key={tx.id} className="flex items-center gap-3 border-b border-border py-3 last:border-0">
                       <span className="w-12 shrink-0 text-xs text-muted-foreground tabular-nums">

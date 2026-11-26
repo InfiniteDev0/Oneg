@@ -1486,6 +1486,86 @@
           "balance": "That's more than your balance.",
           "empty": "Your balance is too low. Top up at least {min} first."
         }
+      },
+      "loadSample": "Show demo data",
+      "clearSample": "Clear demo data",
+      "bills": {
+        "title": "Bills",
+        "owed": "{amount} to pay",
+        "empty": "No bills. Bills from your doctors, labs and insurer will show here.",
+        "allPaid": "All paid.",
+        "pay": "Pay",
+        "confirm": "Pay {amount}",
+        "cancel": "Cancel",
+        "paid": "Bill paid",
+        "paidTitle": "Paid: {title}",
+        "short": "Not enough in your wallet",
+        "shortBody": "This bill is {amount}. Top up first.",
+        "topUp": "Top up",
+        "overdue": "Overdue by {n} days",
+        "dueToday": "Due today",
+        "dueIn": "Due in {n} days",
+        "dueOn": "Due {date}",
+        "paidOn": "Paid {date}",
+        "paidList": "Paid ({n})"
+      },
+      "sample": {
+        "tx": {
+          "pharmacy": {
+            "title": "Pharmacy",
+            "sub": "Amoxicillin 500 mg, 21 capsules"
+          },
+          "topup1": {
+            "title": "Top up from M-Pesa",
+            "sub": "Demo"
+          },
+          "consult": {
+            "title": "Video consultation",
+            "sub": "General practice, 20 minutes"
+          },
+          "family": {
+            "title": "Sent to family",
+            "sub": "For medicine at school"
+          },
+          "lab": {
+            "title": "Lab tests",
+            "sub": "Full blood count and malaria test"
+          },
+          "physio": {
+            "title": "Physiotherapy session",
+            "sub": "Knee rehabilitation"
+          },
+          "topup2": {
+            "title": "Top up from card",
+            "sub": "Demo"
+          },
+          "pharmacy2": {
+            "title": "Pharmacy",
+            "sub": "Paracetamol and oral rehydration salts"
+          },
+          "topup3": {
+            "title": "Top up from M-Pesa",
+            "sub": "Demo"
+          }
+        },
+        "bills": {
+          "lab": {
+            "title": "Lab tests: lipid profile",
+            "from": "Diagnostics lab"
+          },
+          "therapy": {
+            "title": "Physiotherapy, 3 sessions",
+            "from": "Rehabilitation clinic"
+          },
+          "insurance": {
+            "title": "Health cover, monthly premium",
+            "from": "Your insurer"
+          },
+          "dental": {
+            "title": "Dental check-up and cleaning",
+            "from": "Dental clinic"
+          }
+        }
       }
     }
   }
