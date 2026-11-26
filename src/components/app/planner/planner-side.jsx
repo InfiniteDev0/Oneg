@@ -8,22 +8,52 @@
 //   Export         your plans as a calendar file for Google, Apple or Outlook
 
 import { useState } from "react";
-import { CalendarArrowUp, PanelLeft, PenSquare, Plus, Search, UserRound, X } from "lucide-react";
+import { CalendarArrowUp, PanelLeft, Pencil, PenSquare, Plus, Search, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DEMO_ACCOUNT } from "@/lib/demo-account";
-import { addMember, removeMember, toggleHidden } from "@/lib/planner";
+import { addDays, addMember, removeMember, sameDay, toggleHidden } from "@/lib/planner";
+import { availableNow, isFree, nextFree } from "@/lib/my-doctors";
 import { MonthPicker } from "./month-picker";
 
 export const ICON_BUTTON =
   "grid size-8 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
 const ROW = "flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] transition-colors hover:bg-foreground/[0.04]";
 
-export function PlannerSide({ t, lang, anchor, events, people, hidden, onPick, onAdd, onFind, onFold, onExport }) {
+// a doctor's initials, on a round chip
+function DoctorChip({ name }) {
+  const letters = name
+    .replace(/^(dr|dkt|dr\.)\s+/i, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  return <span className="grid size-7 shrink-0 place-items-center rounded-full bg-foreground/[0.08] text-[11px] font-semibold">{letters}</span>;
+}
+
+// "Available now · until 5:00 PM" or "Next free: Tue 9:00 AM"
+export function doctorStatus(doc, events, lang, t, now = new Date()) {
+  const d = t.doctors;
+  const time = (m) => new Date(2000, 0, 1, Math.floor(m / 60), m % 60).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
+  const live = availableNow(doc, now);
+  if (live.now && isFree(doc, events, now, now.getHours() * 60 + now.getMinutes(), now.getHours() * 60 + now.getMinutes() + 15)) {
+    return { free: true, label: d.nowFree.replace("{time}", time(live.until)) };
+  }
+  const next = nextFree(doc, events, now);
+  if (!next) return { free: false, label: d.noFree };
+  const day = sameDay(next.date, now) ? t.today : sameDay(next.date, addDays(now, 1)) ? t.tomorrow : next.date.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" });
+  return { free: false, label: d.nextFree.replace("{when}", `${day} ${time(next.start)}`), next };
+}
+
+export function PlannerSide({ t, lang, anchor, events, people, doctors, hidden, onPick, onAdd, onDoctor, onEditDoctor, onAddDoctor, onFind, onFold, onExport }) {
   const s = t.side;
   const [naming, setNaming] = useState(null);
   const [meet, setMeet] = useState("");
   const busy = new Set(events.filter((e) => !hidden.includes(e.who)).map((e) => e.date));
-  const matches = meet.trim() ? people.filter((p) => p.name.toLowerCase().includes(meet.trim().toLowerCase())) : [];
+  const q = meet.trim().toLowerCase();
+  const matches = q ? people.filter((p) => p.name.toLowerCase().includes(q)) : [];
+  const doctorMatches = q ? doctors.filter((d) => [d.name, d.specialty, d.place].some((x) => x?.toLowerCase().includes(q))) : [];
 
   const add = () => {
     if (naming?.trim()) addMember(naming);
@@ -64,10 +94,26 @@ export function PlannerSide({ t, lang, anchor, events, people, hidden, onPick, o
           </label>
           {meet.trim() && (
             <div className="flex flex-col">
-              {matches.length === 0 ? (
+              {matches.length === 0 && doctorMatches.length === 0 ? (
                 <p className="px-2 py-1.5 text-xs text-muted-foreground">{s.meetNone}</p>
               ) : (
-                matches.map((p) => (
+                [
+                  ...doctorMatches.map((doc) => (
+                    <button
+                      key={doc.id}
+                      type="button"
+                      onClick={() => {
+                        onDoctor(doc);
+                        setMeet("");
+                      }}
+                      className={cn(ROW, "cursor-pointer text-start")}
+                    >
+                      <DoctorChip name={doc.name} />
+                      <span className="flex-1 truncate">{doc.name}</span>
+                      <span className="text-[11px] text-muted-foreground">{t.doctors.book}</span>
+                    </button>
+                  )),
+                  ...matches.map((p) => (
                   <button
                     key={p.id}
                     type="button"
@@ -81,10 +127,49 @@ export function PlannerSide({ t, lang, anchor, events, people, hidden, onPick, o
                     <span className="flex-1 truncate">{p.name}</span>
                     <span className="text-[11px] text-muted-foreground">{s.planWith}</span>
                   </button>
-                ))
+                  )),
+                ]
               )}
             </div>
           )}
+        </div>
+
+        {/* My doctors: who's free now, or when they're next free; click to book with them */}
+        <div className="mt-5 flex flex-col gap-0.5 border-t border-border px-2 pt-4">
+          <span className="px-2 pb-1 text-[13px] font-semibold">{t.doctors.title}</span>
+          {doctors.length === 0 && <p className="px-2 pb-1 text-xs leading-relaxed text-muted-foreground">{t.doctors.empty}</p>}
+          {doctors.map((doc) => {
+            const status = doctorStatus(doc, events, lang, t);
+            return (
+              <div key={doc.id} className="group flex items-center gap-1 rounded-md transition-colors hover:bg-foreground/[0.04]">
+                <button type="button" onClick={() => onDoctor(doc)} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 px-2 py-1.5 text-start">
+                  <span className="relative">
+                    <DoctorChip name={doc.name} />
+                    <span className={cn("absolute -end-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-background", status.free ? "bg-emerald-500" : "bg-foreground/25")} />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[13px] font-medium">{doc.name}</span>
+                    <span className={cn("truncate text-[11px]", status.free ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
+                      {doc.specialty ? `${doc.specialty} · ` : ""}
+                      {status.label}
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onEditDoctor(doc)}
+                  aria-label={t.doctors.edit.replace("{name}", doc.name)}
+                  className="me-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100"
+                >
+                  <Pencil className="size-3.5" />
+                </button>
+              </div>
+            );
+          })}
+          <button type="button" onClick={onAddDoctor} className={cn(ROW, "cursor-pointer text-muted-foreground hover:text-foreground")}>
+            <Plus className="size-4" />
+            {t.doctors.add}
+          </button>
         </div>
 
         {/* the calendars: yours and your family's */}

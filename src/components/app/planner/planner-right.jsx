@@ -46,8 +46,9 @@ function LaraFace({ className }) {
   );
 }
 
-// a section that folds: its heading with a chevron at the end; open or shut is remembered
-function Fold({ id, title, children }) {
+// a section that folds: its heading with a chevron at the end; open or shut is remembered.
+// `folded` takes the heading's place while it's shut (Lara's: the Ask Lara pill)
+function Fold({ id, title, folded, children }) {
   const key = `oneg:planner-fold-${id}`;
   const [open, setOpen] = useState(() => {
     try {
@@ -66,6 +67,15 @@ function Fold({ id, title, children }) {
       return !v;
     });
   };
+  if (!open && folded)
+    return (
+      <div className={cn(CARD, "flex-row items-center justify-between py-2.5")}>
+        {folded}
+        <button type="button" onClick={toggle} aria-expanded={false} aria-label={typeof title === "string" ? title : id} className="grid size-7 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground">
+          <ChevronDown className="size-4 -rotate-90 rtl:rotate-90" />
+        </button>
+      </div>
+    );
   return (
     <div className={cn(CARD, !open && "py-2.5")}>
       <button type="button" onClick={toggle} aria-expanded={open} className="-mx-2 flex cursor-pointer items-center justify-between rounded-md px-2 py-1 text-start transition-colors hover:bg-foreground/[0.04]">
@@ -179,6 +189,19 @@ export const PlannerRight = forwardRef(function PlannerRight({ t, lang, events, 
                   <LaraFace className="size-5" />
                   {r.lara}
                 </span>
+              }
+              folded={
+                // folded, the top bar's Ask Lara pill: it opens her
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent(OPEN_LARA))}
+                  className="oneg-lara-pill h-7 shrink-0 cursor-pointer"
+                >
+                  <span className="flex h-full items-center gap-1.5 ps-3 pe-2 text-[0.8125rem] font-medium text-muted-foreground">
+                    {r.askLara}
+                    <LaraFace className="size-[1.05rem]" />
+                  </span>
+                </button>
               }
             >
               <p className="pb-2 text-xs leading-relaxed text-muted-foreground">{r.laraBody}</p>

@@ -1147,7 +1147,8 @@
         },
         "exportEmpty": "Weli wax la dhoofiyo ma jiraan",
         "exported": "Faylka kalandarka waa la kaydiyay",
-        "exportedBody": "Ku fur oneg-planner.ics Google, Apple ama Outlook si aad u darto qorshayaashaada."
+        "exportedBody": "Ku fur oneg-planner.ics Google, Apple ama Outlook si aad u darto qorshayaashaada.",
+        "askLara": "Weydii Lara"
       },
       "dialog": {
         "newTitle": "Qorshe cusub",
@@ -1194,6 +1195,39 @@
           "google": "Google Calendar, qaybta Import, ka dooro oneg-planner.ics soo dejintaada, kadib Import.",
           "icloud": "iPhone ama Mac, fur oneg-planner.ics oo dooro Add. iCloud.com, isticmaal Import.",
           "outlook": "Outlook, dooro Upload from file, dooro oneg-planner.ics, kadib Import."
+        }
+      },
+      "doctors": {
+        "title": "Dhakhaatiirtayda",
+        "empty": "Ka kaydi dhakhaatiirta raadinta, ama ku dar kuwaaga, si aad u aragto goorta ay bannaan yihiin.",
+        "add": "Ku dar dhakhtar",
+        "book": "Ballan",
+        "edit": "Wax ka beddel {name}",
+        "nowFree": "Hadda waa bannaan yahay · ilaa {time}",
+        "nextFree": "Marka xigta ee bannaan: {when}",
+        "noFree": "Waqti bannaan ma jiro 4-ta toddobaad ee soo socda",
+        "field": "Dhakhtar",
+        "none": "Dhakhtar la'aan",
+        "withTitle": "Ballan la leh {name}",
+        "freeThen": "{name} waa bannaan yahay waqtigaas",
+        "busyThen": "{name} ma bannaana waqtigaas",
+        "useTime": "Isticmaal {when}",
+        "saved": "Waa lagu daray Dhakhaatiirtayda",
+        "removed": "Waa laga saaray Dhakhaatiirtayda",
+        "dialog": {
+          "newTitle": "Ku dar dhakhtar",
+          "editTitle": "Wax ka beddel dhakhtarka",
+          "name": "Magaca",
+          "namePh": "tusaale Dr. Jane Wanjiku",
+          "specialty": "Waxa uu qabto",
+          "specialtyPh": "tusaale Dhakhtarka ilkaha, Dhakhtarka carruurta",
+          "place": "Halkee",
+          "placePh": "Isbitaal ama rugta caafimaadka",
+          "hours": "Goorta uu bukaanka arko",
+          "closed": "Bukaan ma arko",
+          "save": "Kaydi",
+          "cancel": "Jooji",
+          "remove": "Ka saar"
         }
       }
     }

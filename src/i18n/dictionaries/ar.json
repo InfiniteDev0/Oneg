@@ -1147,7 +1147,8 @@
         },
         "exportEmpty": "لا شيء للتصدير بعد",
         "exported": "تم حفظ ملف التقويم",
-        "exportedBody": "افتح oneg-planner.ics في Google أو Apple أو Outlook لإضافة خططك."
+        "exportedBody": "افتح oneg-planner.ics في Google أو Apple أو Outlook لإضافة خططك.",
+        "askLara": "اسأل لارا"
       },
       "dialog": {
         "newTitle": "خطة جديدة",
@@ -1194,6 +1195,39 @@
           "google": "في تقويم Google، ضمن Import، اختر oneg-planner.ics من التنزيلات، ثم Import.",
           "icloud": "على iPhone أو Mac، افتح oneg-planner.ics واختر Add. على iCloud.com، استخدم Import.",
           "outlook": "في Outlook، اختر Upload from file، ثم oneg-planner.ics، ثم Import."
+        }
+      },
+      "doctors": {
+        "title": "أطبائي",
+        "empty": "احفظ الأطباء من البحث، أو أضف طبيبك، لترى متى يكونون متاحين.",
+        "add": "إضافة طبيب",
+        "book": "احجز",
+        "edit": "تعديل {name}",
+        "nowFree": "متاح الآن · حتى {time}",
+        "nextFree": "المتاح التالي: {when}",
+        "noFree": "لا وقت متاح في الأسابيع الأربعة القادمة",
+        "field": "الطبيب",
+        "none": "بلا طبيب",
+        "withTitle": "موعد مع {name}",
+        "freeThen": "{name} متاح في هذا الوقت",
+        "busyThen": "{name} غير متاح في هذا الوقت",
+        "useTime": "استخدم {when}",
+        "saved": "أُضيف إلى أطبائي",
+        "removed": "أُزيل من أطبائي",
+        "dialog": {
+          "newTitle": "إضافة طبيب",
+          "editTitle": "تعديل الطبيب",
+          "name": "الاسم",
+          "namePh": "مثال: د. جين وانجيكو",
+          "specialty": "التخصص",
+          "specialtyPh": "مثال: طبيب أسنان، طبيب أطفال",
+          "place": "أين",
+          "placePh": "مستشفى أو عيادة",
+          "hours": "متى يستقبل المرضى",
+          "closed": "لا يستقبل المرضى",
+          "save": "حفظ",
+          "cancel": "إلغاء",
+          "remove": "إزالة"
         }
       }
     }

@@ -25,6 +25,8 @@ import { ICON_BUTTON, PlannerSide } from "./planner-side";
 import { PlannerRight } from "./planner-right";
 import { ViewMenu } from "./view-menu";
 import { CalendarConnect } from "./calendar-connect";
+import { DoctorDialog } from "./doctor-dialog";
+import { nextFree, removeDoctor, saveDoctor, useDoctors } from "@/lib/my-doctors";
 
 const LEFT = createPreference("oneg:planner-left", ["open", "closed"], "open");
 const RIGHT = createPreference("oneg:planner-right", ["open", "closed"], "open");
@@ -130,6 +132,35 @@ function Planner({ t, lang }) {
       action: { label: t.dialog.undo, successLabel: t.dialog.restored, onClick: () => saveEvent(gone) },
     });
   };
+  // My doctors: book with one at their next free half hour; add, change or remove one
+  const doctors = useDoctors();
+  const [doctorEditing, setDoctorEditing] = useState(null);
+  const bookDoctor = (doc) => {
+    const slot = nextFree(doc, events, new Date(), 30);
+    const at = slot ?? { date: anchor, start: 9 * 60 };
+    setEditing({
+      ...BLANK,
+      kind: "appointment",
+      doctorId: doc.id,
+      title: t.doctors.withTitle.replace("{name}", doc.name),
+      place: doc.place,
+      date: dayKey(at.date),
+      startHour: Math.floor(at.start / 60),
+      startMin: at.start % 60,
+      endHour: Math.floor((at.start + 30) / 60),
+      endMin: (at.start + 30) % 60,
+    });
+  };
+  const keepDoctor = (doc) => {
+    const isNew = !doc.id;
+    const saved = saveDoctor(doc);
+    if (saved && isNew) gooeyToast.success(t.doctors.saved, { description: saved.name });
+  };
+  const dropDoctor = (id) => {
+    const gone = removeDoctor(id);
+    if (gone) gooeyToast(t.doctors.removed, { description: gone.name, action: { label: t.dialog.undo, successLabel: t.dialog.restored, onClick: () => saveDoctor(gone) } });
+  };
+
   // Export to your calendar: "Add calendar account" (Google, iCloud, Outlook)
   const [connectOpen, setConnectOpen] = useState(false);
   const exportAll = () => setConnectOpen(true);
@@ -193,9 +224,13 @@ function Planner({ t, lang }) {
             anchor={anchor}
             events={events}
             people={people}
+            doctors={doctors}
             hidden={hidden}
             onPick={(d) => go(d)}
             onAdd={(extra) => addWith(extra)}
+            onDoctor={bookDoctor}
+            onEditDoctor={setDoctorEditing}
+            onAddDoctor={() => setDoctorEditing({})}
             onFind={find}
             onFold={() => LEFT.set("closed")}
             onExport={exportAll}
@@ -309,10 +344,22 @@ function Planner({ t, lang }) {
 
       <CalendarConnect open={connectOpen} onOpenChange={setConnectOpen} t={t} onConnect={connect} />
 
+      <DoctorDialog
+        open={doctorEditing != null}
+        initial={doctorEditing}
+        lang={lang}
+        t={t}
+        onClose={() => setDoctorEditing(null)}
+        onSave={keepDoctor}
+        onRemove={dropDoctor}
+      />
+
       <EventDialog
         open={editing != null}
         initial={editing}
         people={people}
+        doctors={doctors}
+        events={events}
         lang={lang}
         t={t}
         myName={profile.name}

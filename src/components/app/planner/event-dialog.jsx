@@ -13,11 +13,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { Bell, CalendarDays, Check, Clock, ExternalLink, Link2, MapPin, Send, Tag, UserRound, Users, Video, X } from "lucide-react";
+import { Bell, CalendarDays, Check, CircleAlert, CircleCheck, Clock, ExternalLink, Link2, MapPin, Send, Stethoscope, Tag, UserRound, Users, Video, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MiniCalendar } from "@/components/app/notes/mini-calendar";
 import { cn } from "@/lib/utils";
 import { KINDS, REMINDERS, dayKey, fromDayKey, inviteMail, isEmail, isLink, kindOf, meetingService, timeLabel } from "@/lib/planner";
+import { hoursSummary, isFree, nextFree } from "@/lib/my-doctors";
 
 export const BLANK = {
   id: null,
@@ -33,6 +34,7 @@ export const BLANK = {
   place: "",
   link: "",
   guests: [],
+  doctorId: null,
   remind: 60,
 };
 
@@ -84,7 +86,7 @@ function Pick({ value, children, items, onPick, width = "w-52" }) {
 }
 
 // a time, picked from the quarter hours (the list opens at the one picked)
-function TimePick({ h, m, lang, onPick, after }) {
+export function TimePick({ h, m, lang, onPick, after }) {
   const [open, setOpen] = useState(false);
   const listRef = useRef(null);
   useEffect(() => {
@@ -120,7 +122,7 @@ function TimePick({ h, m, lang, onPick, after }) {
   );
 }
 
-export function EventDialog({ open, initial, people, lang, t, myName, onClose, onSave, onDelete }) {
+export function EventDialog({ open, initial, people, doctors = [], events = [], lang, t, myName, onClose, onSave, onDelete }) {
   const d = t.dialog;
   const [form, setForm] = useState(BLANK);
   const [dateOpen, setDateOpen] = useState(false);
@@ -155,12 +157,28 @@ export function EventDialog({ open, initial, people, lang, t, myName, onClose, o
   const save = () => {
     if (!canSave) return;
     // a meeting keeps its link and guests; other plans don't carry them
-    onSave({ ...form, title: form.title.trim(), link: meeting ? form.link.trim() : "", guests: meeting ? form.guests : [] });
+    onSave({
+      ...form,
+      title: form.title.trim(),
+      link: meeting ? form.link.trim() : "",
+      guests: meeting ? form.guests : [],
+      doctorId: withDoctor ? form.doctorId ?? null : null,
+    });
     onClose();
   };
 
   const kind = kindOf(form.kind);
   const person = people.find((p) => p.id === form.who) ?? people[0];
+
+  // the doctor, and whether they're free at the time picked (else their next free time that long)
+  const withDoctor = !["programme", "medicine"].includes(form.kind);
+  const doctor = withDoctor ? doctors.find((x) => x.id === form.doctorId) : null;
+  const day = fromDayKey(form.date);
+  const freeThen = doctor ? isFree(doctor, events, day, start, end, form.id) : true;
+  const suggestion =
+    doctor && !freeThen
+      ? nextFree(doctor, events, (() => { const now = new Date(); return day > now ? day : now; })(), Math.max(end - start, 15), form.id)
+      : null;
   const remindKey = REMINDERS.find(([, mins]) => mins === form.remind)?.[0] ?? "none";
   const service = meetingService(form.link);
 
@@ -237,6 +255,64 @@ export function EventDialog({ open, initial, people, lang, t, myName, onClose, o
                   onPick={(key) => set({ who: key })}
                 />
               </Row>
+
+              {/* a doctor from My doctors: their place comes with them, and their hours are checked */}
+              {withDoctor && (
+                <>
+                  <Row icon={Stethoscope} label={t.doctors.field}>
+                    <Pick
+                      width="w-64"
+                      value={doctor ? <span className="truncate">{doctor.name}</span> : <span className="text-muted-foreground">{t.doctors.none}</span>}
+                      items={[
+                        { key: "", label: t.doctors.none, on: !doctor },
+                        ...doctors.map((doc) => ({ key: doc.id, label: doc.specialty ? `${doc.name} · ${doc.specialty}` : doc.name, on: doc.id === form.doctorId })),
+                      ]}
+                      onPick={(key) => {
+                        const doc = doctors.find((x) => x.id === key);
+                        set({
+                          doctorId: doc ? doc.id : null,
+                          place: doc && !form.place ? doc.place : form.place,
+                          title: doc && !form.title.trim() ? t.doctors.withTitle.replace("{name}", doc.name) : form.title,
+                        });
+                      }}
+                    >
+                      {doctors.length === 0 && <p className="px-2.5 py-1.5 text-xs text-muted-foreground">{t.doctors.empty}</p>}
+                    </Pick>
+                  </Row>
+                  {doctor && (
+                    <div className="mb-1 ms-28 flex flex-col gap-1 rounded-lg bg-foreground/[0.04] px-3 py-2 text-xs">
+                      {freeThen ? (
+                        <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
+                          <CircleCheck className="size-3.5" />
+                          {t.doctors.freeThen.replace("{name}", doctor.name)}
+                        </span>
+                      ) : (
+                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-medium text-amber-600 dark:text-amber-400">
+                          <CircleAlert className="size-3.5" />
+                          {t.doctors.busyThen.replace("{name}", doctor.name)}
+                          {suggestion && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const s = suggestion.start;
+                                const e = s + Math.max(end - start, 15);
+                                set({ date: dayKey(suggestion.date), startHour: Math.floor(s / 60), startMin: s % 60, endHour: Math.floor(e / 60), endMin: e % 60 });
+                              }}
+                              className="cursor-pointer rounded-md bg-foreground/[0.08] px-2 py-0.5 text-foreground transition-colors hover:bg-foreground/[0.12]"
+                            >
+                              {t.doctors.useTime.replace(
+                                "{when}",
+                                `${suggestion.date.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })} ${timeLabel(Math.floor(suggestion.start / 60), suggestion.start % 60, lang)}`
+                              )}
+                            </button>
+                          )}
+                        </span>
+                      )}
+                      <span className="text-muted-foreground">{hoursSummary(doctor, lang, t.doctors.dialog.closed)}</span>
+                    </div>
+                  )}
+                </>
+              )}
 
               <Row icon={CalendarDays} label={d.date}>
                 <Popover open={dateOpen} onOpenChange={setDateOpen}>

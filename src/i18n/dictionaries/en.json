@@ -1147,7 +1147,8 @@
         },
         "exportEmpty": "Nothing to export yet",
         "exported": "Calendar file saved",
-        "exportedBody": "Open oneg-planner.ics with Google, Apple or Outlook to add your plans."
+        "exportedBody": "Open oneg-planner.ics with Google, Apple or Outlook to add your plans.",
+        "askLara": "Ask Lara"
       },
       "dialog": {
         "newTitle": "New plan",
@@ -1194,6 +1195,39 @@
           "google": "In Google Calendar, under Import, pick oneg-planner.ics from your downloads, then Import.",
           "icloud": "On an iPhone or Mac, open oneg-planner.ics and choose Add. On iCloud.com, use Import.",
           "outlook": "In Outlook, choose Upload from file, pick oneg-planner.ics, then Import."
+        }
+      },
+      "doctors": {
+        "title": "My doctors",
+        "empty": "Save doctors from search, or add your own, to see when they're free.",
+        "add": "Add a doctor",
+        "book": "Book",
+        "edit": "Edit {name}",
+        "nowFree": "Available now · until {time}",
+        "nextFree": "Next free: {when}",
+        "noFree": "No free time in the next 4 weeks",
+        "field": "Doctor",
+        "none": "No doctor",
+        "withTitle": "Appointment with {name}",
+        "freeThen": "{name} is free then",
+        "busyThen": "{name} isn't free then",
+        "useTime": "Use {when}",
+        "saved": "Added to My doctors",
+        "removed": "Removed from My doctors",
+        "dialog": {
+          "newTitle": "Add a doctor",
+          "editTitle": "Edit doctor",
+          "name": "Name",
+          "namePh": "e.g. Dr. Jane Wanjiku",
+          "specialty": "What they do",
+          "specialtyPh": "e.g. Dentist, Paediatrician",
+          "place": "Where",
+          "placePh": "Hospital or clinic",
+          "hours": "When they see patients",
+          "closed": "Not seeing patients",
+          "save": "Save",
+          "cancel": "Cancel",
+          "remove": "Remove"
         }
       }
     }

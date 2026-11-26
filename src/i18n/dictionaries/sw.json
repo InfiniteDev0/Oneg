@@ -1147,7 +1147,8 @@
         },
         "exportEmpty": "Hakuna cha kuhamisha bado",
         "exported": "Faili ya kalenda imehifadhiwa",
-        "exportedBody": "Fungua oneg-planner.ics kwa Google, Apple au Outlook ili kuongeza mipango yako."
+        "exportedBody": "Fungua oneg-planner.ics kwa Google, Apple au Outlook ili kuongeza mipango yako.",
+        "askLara": "Muulize Lara"
       },
       "dialog": {
         "newTitle": "Mpango mpya",
@@ -1194,6 +1195,39 @@
           "google": "Kwenye Google Calendar, chini ya Import, chagua oneg-planner.ics kutoka kwenye vipakuliwa, kisha Import.",
           "icloud": "Kwenye iPhone au Mac, fungua oneg-planner.ics na uchague Add. Kwenye iCloud.com, tumia Import.",
           "outlook": "Kwenye Outlook, chagua Upload from file, chagua oneg-planner.ics, kisha Import."
+        }
+      },
+      "doctors": {
+        "title": "Madaktari wangu",
+        "empty": "Hifadhi madaktari kutoka utafutaji, au ongeza wako, ili kuona wanapopatikana.",
+        "add": "Ongeza daktari",
+        "book": "Weka miadi",
+        "edit": "Hariri {name}",
+        "nowFree": "Anapatikana sasa · hadi {time}",
+        "nextFree": "Anapatikana tena: {when}",
+        "noFree": "Hakuna muda wazi katika wiki 4 zijazo",
+        "field": "Daktari",
+        "none": "Bila daktari",
+        "withTitle": "Miadi na {name}",
+        "freeThen": "{name} anapatikana wakati huo",
+        "busyThen": "{name} hapatikani wakati huo",
+        "useTime": "Tumia {when}",
+        "saved": "Ameongezwa kwa Madaktari wangu",
+        "removed": "Ameondolewa kwa Madaktari wangu",
+        "dialog": {
+          "newTitle": "Ongeza daktari",
+          "editTitle": "Hariri daktari",
+          "name": "Jina",
+          "namePh": "k.m. Dkt. Jane Wanjiku",
+          "specialty": "Anachofanya",
+          "specialtyPh": "k.m. Daktari wa meno, Daktari wa watoto",
+          "place": "Wapi",
+          "placePh": "Hospitali au kliniki",
+          "hours": "Anapoona wagonjwa",
+          "closed": "Haoni wagonjwa",
+          "save": "Hifadhi",
+          "cancel": "Ghairi",
+          "remove": "Ondoa"
         }
       }
     }
