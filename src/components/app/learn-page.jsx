@@ -23,6 +23,7 @@ import { TopicCard } from "./edu-browse";
 import { SECTIONS, STUDY_LISTS, TOPICS } from "./learn-data";
 import { NotesProviders } from "./notes-shell";
 import { TopicNotes } from "./notes/topic-notes";
+import { SaveButton } from "./save-button";
 
 const TABS = ["books", "universities", "courses", "notes"];
 const ask = (text) => window.dispatchEvent(new CustomEvent(OPEN_LARA, { detail: { ask: text } }));
@@ -71,7 +72,7 @@ function Coming({ icon: Icon, title, body, askLabel, onAsk }) {
   );
 }
 
-export function LearnPage({ topic, t, lang }) {
+export function LearnPage({ topic, t, saved, lang }) {
   const info = TOPICS[topic];
   const name = t.topics[topic];
   const Icon = info.icon;
@@ -102,10 +103,14 @@ export function LearnPage({ topic, t, lang }) {
         className="relative overflow-hidden px-4 pt-5 pb-8 lg:px-6"
         style={{ background: `linear-gradient(to bottom, ${info.colour}, color-mix(in srgb, ${info.colour} 35%, transparent) 75%, transparent)` }}
       >
-        <Link href={`/${lang}/app`} className="mb-8 inline-flex h-8 items-center gap-1 rounded-full bg-black/25 ps-2 pe-3 text-sm font-semibold text-white transition-colors hover:bg-black/40">
-          <ChevronLeft className="size-4 rtl:rotate-180" />
-          {t.back}
-        </Link>
+        {/* back, and keep this topic in Collections */}
+        <div className="mb-8 flex items-center justify-between gap-3">
+          <Link href={`/${lang}/app`} className="inline-flex h-8 items-center gap-1 rounded-full bg-black/25 ps-2 pe-3 text-sm font-semibold text-white transition-colors hover:bg-black/40">
+            <ChevronLeft className="size-4 rtl:rotate-180" />
+            {t.back}
+          </Link>
+          {saved && <SaveButton look="pill" t={saved} lang={lang} item={{ type: "topic", key: topic, name, sub: t.sections[info.section], href: `/${lang}/app/learn/${topic}` }} />}
+        </div>
         <div className="flex items-end gap-6">
           <span aria-hidden className="grid size-28 shrink-0 rotate-[-6deg] place-items-center rounded-xl bg-black/25 sm:size-36">
             <Icon className="size-1/2 text-white" strokeWidth={1.5} />
@@ -181,6 +186,13 @@ export function LearnPage({ topic, t, lang }) {
                         <Icon className="size-4.5" />
                       </span>
                       <span className="min-w-0 flex-1 text-[0.9375rem] font-medium">{item}</span>
+                      {saved && (
+                        <SaveButton
+                          t={saved}
+                          lang={lang}
+                          item={{ type: topic === "scholarships" ? "course" : "university", key: item, name: item, sub: t.lists[topic], href: `/${lang}/app/learn/${topic}?tab=universities` }}
+                        />
+                      )}
                       <AskButton label={t.askLara} onClick={() => ask(t.listAsk[topic === "scholarships" ? "scholarship" : "school"].replace("{name}", item))} />
                     </li>
                   ))}

@@ -957,7 +957,8 @@
     },
     "more": {
       "apps": {
-        "notes": "Notes"
+        "notes": "Notes",
+        "collections": "Collections"
       },
       "customize": "Customize navigation"
     },
@@ -1113,7 +1114,10 @@
         "memberName": "Their name, then Enter",
         "holidays": "Holidays in Kenya",
         "export": "Export to your calendar",
-        "exportBody": "A file for Google Calendar, Apple Calendar or Outlook."
+        "exportBody": "A file for Google Calendar, Apple Calendar or Outlook.",
+        "addAsFamily": "Add \"{name}\" to your family",
+        "addAsDoctor": "Add \"{name}\" as a doctor",
+        "inviteEmail": "Invite {email} to a meeting"
       },
       "right": {
         "search": "Search plans",
@@ -1227,8 +1231,108 @@
           "closed": "Not seeing patients",
           "save": "Save",
           "cancel": "Cancel",
-          "remove": "Remove"
+          "remove": "Remove",
+          "find": "Find on Oneg",
+          "own": "Add my own",
+          "findPh": "A doctor's name or what they do"
         }
+      }
+    },
+    "collections": {
+      "title": "Collections",
+      "body": "Your doctors, hospitals, universities, books and topics, kept in one place.",
+      "add": "Add",
+      "addOwn": "Add your own",
+      "addWhat": {
+        "doctor": "Add a doctor",
+        "hospital": "Add a hospital",
+        "university": "Add a university",
+        "book": "Add a book",
+        "course": "Add a course"
+      },
+      "tabs": {
+        "all": "All",
+        "doctor": "Doctors",
+        "hospital": "Hospitals",
+        "university": "Universities",
+        "book": "Books",
+        "course": "Courses",
+        "topic": "Topics"
+      },
+      "seeAll": "See all",
+      "book": "Book an appointment",
+      "save": "Save to Collections",
+      "unsave": "Remove from Collections",
+      "savedShort": "Saved",
+      "saved": "Saved to Collections",
+      "removed": "Removed from Collections",
+      "open": "Open",
+      "undo": "Undo",
+      "restored": "Put back",
+      "empty": {
+        "all": {
+          "title": "Nothing kept yet",
+          "body": "Keep your own doctors and therapists, hospitals, universities, books and Educational topics here, to find them again in a tap."
+        },
+        "doctor": {
+          "title": "No doctors yet",
+          "body": "Your physicians and therapists: find them on Oneg or add your own, and see when they're free.",
+          "find": "Add a doctor"
+        },
+        "hospital": {
+          "title": "No hospitals yet",
+          "body": "Keep hospitals you trust, from search or your own.",
+          "find": "Find hospitals"
+        },
+        "university": {
+          "title": "No universities yet",
+          "body": "Keep universities and programmes from Study health's lists.",
+          "find": "Browse medical schools"
+        },
+        "book": {
+          "title": "No books yet",
+          "body": "Keep books as the library comes, or add ones you're reading.",
+          "find": "Ask Lara for good books",
+          "ask": "Suggest good books to learn health and medicine, for someone in Kenya."
+        },
+        "course": {
+          "title": "No courses yet",
+          "body": "Keep courses and certificates you want to take.",
+          "find": "Ask Lara for courses",
+          "ask": "Suggest good health courses and certificates I can take in Kenya or online."
+        },
+        "topic": {
+          "title": "No topics yet",
+          "body": "Keep Educational topics you're studying, with the bookmark on their page.",
+          "find": "Browse Educational"
+        }
+      },
+      "item": {
+        "editTitle": "Edit",
+        "name": "Name",
+        "namePh": {
+          "hospital": "e.g. Kenyatta National Hospital",
+          "university": "e.g. University of Nairobi",
+          "book": "e.g. Where There Is No Doctor",
+          "course": "e.g. First aid certificate"
+        },
+        "sub": {
+          "hospital": "Where",
+          "university": "Programme or place",
+          "book": "Author",
+          "course": "Who runs it"
+        },
+        "subPh": {
+          "hospital": "e.g. Upper Hill, Nairobi",
+          "university": "e.g. Bachelor of Medicine",
+          "book": "e.g. David Werner",
+          "course": "e.g. Kenya Red Cross"
+        },
+        "link": "Link (if it has one)",
+        "linkBad": "A link starts with https://",
+        "save": "Save",
+        "cancel": "Cancel",
+        "remove": "Remove"
       }
     }
   }

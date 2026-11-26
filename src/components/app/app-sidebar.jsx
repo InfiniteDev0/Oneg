@@ -161,7 +161,7 @@ export function AppSidebar({ t, lang, open, onToggle, laraActive = false, covere
             lang={lang}
             onNavigate={go}
             trigger={
-              <button type="button" aria-label={r.moreTip} data-active={at("/notes") ? "" : undefined} className={ITEM}>
+              <button type="button" aria-label={r.moreTip} data-active={at("/notes") || at("/collections") ? "" : undefined} className={ITEM}>
                 <span className={TILE}>
                   {/* nine dots at rest; under the pointer, ClickUp's app tiles spring in */}
                   <span className="relative grid size-5 place-items-center">

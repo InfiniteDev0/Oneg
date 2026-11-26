@@ -957,7 +957,8 @@
     },
     "more": {
       "apps": {
-        "notes": "Madokezo"
+        "notes": "Madokezo",
+        "collections": "Mikusanyiko"
       },
       "customize": "Badilisha urambazaji"
     },
@@ -1113,7 +1114,10 @@
         "memberName": "Jina lake, kisha Enter",
         "holidays": "Sikukuu za Kenya",
         "export": "Hamisha kwenye kalenda yako",
-        "exportBody": "Faili kwa Google Calendar, Apple Calendar au Outlook."
+        "exportBody": "Faili kwa Google Calendar, Apple Calendar au Outlook.",
+        "addAsFamily": "Ongeza \"{name}\" kwenye familia yako",
+        "addAsDoctor": "Ongeza \"{name}\" kama daktari",
+        "inviteEmail": "Mwalike {email} kwenye mkutano"
       },
       "right": {
         "search": "Tafuta mipango",
@@ -1227,8 +1231,108 @@
           "closed": "Haoni wagonjwa",
           "save": "Hifadhi",
           "cancel": "Ghairi",
-          "remove": "Ondoa"
+          "remove": "Ondoa",
+          "find": "Tafuta kwenye Oneg",
+          "own": "Ongeza wangu",
+          "findPh": "Jina la daktari au anachofanya"
         }
+      }
+    },
+    "collections": {
+      "title": "Mikusanyiko",
+      "body": "Madaktari, hospitali, vyuo vikuu, vitabu na mada zako, mahali pamoja.",
+      "add": "Ongeza",
+      "addOwn": "Ongeza chako",
+      "addWhat": {
+        "doctor": "Ongeza daktari",
+        "hospital": "Ongeza hospitali",
+        "university": "Ongeza chuo kikuu",
+        "book": "Ongeza kitabu",
+        "course": "Ongeza kozi"
+      },
+      "tabs": {
+        "all": "Zote",
+        "doctor": "Madaktari",
+        "hospital": "Hospitali",
+        "university": "Vyuo vikuu",
+        "book": "Vitabu",
+        "course": "Kozi",
+        "topic": "Mada"
+      },
+      "seeAll": "Ona zote",
+      "book": "Weka miadi",
+      "save": "Hifadhi kwenye Mikusanyiko",
+      "unsave": "Ondoa kwenye Mikusanyiko",
+      "savedShort": "Imehifadhiwa",
+      "saved": "Imehifadhiwa kwenye Mikusanyiko",
+      "removed": "Imeondolewa kwenye Mikusanyiko",
+      "open": "Fungua",
+      "undo": "Tendua",
+      "restored": "Imerudishwa",
+      "empty": {
+        "all": {
+          "title": "Hakuna kilichohifadhiwa bado",
+          "body": "Hifadhi madaktari na watabibu wako, hospitali, vyuo vikuu, vitabu na mada za Kielimu hapa, uvipate tena kwa mguso mmoja."
+        },
+        "doctor": {
+          "title": "Hakuna madaktari bado",
+          "body": "Madaktari na watabibu wako: watafute kwenye Oneg au ongeza wako, na uone wanapopatikana.",
+          "find": "Ongeza daktari"
+        },
+        "hospital": {
+          "title": "Hakuna hospitali bado",
+          "body": "Hifadhi hospitali unazoziamini, kutoka utafutaji au zako.",
+          "find": "Tafuta hospitali"
+        },
+        "university": {
+          "title": "Hakuna vyuo vikuu bado",
+          "body": "Hifadhi vyuo vikuu na programu kutoka orodha za Somea afya.",
+          "find": "Vinjari shule za udaktari"
+        },
+        "book": {
+          "title": "Hakuna vitabu bado",
+          "body": "Hifadhi vitabu maktaba inapokuja, au ongeza unavyosoma.",
+          "find": "Muulize Lara vitabu vizuri",
+          "ask": "Nipendekezee vitabu vizuri vya kujifunza afya na tiba, kwa mtu aliye Kenya."
+        },
+        "course": {
+          "title": "Hakuna kozi bado",
+          "body": "Hifadhi kozi na vyeti unavyotaka kusoma.",
+          "find": "Muulize Lara kozi",
+          "ask": "Nipendekezee kozi nzuri za afya na vyeti ninavyoweza kusoma Kenya au mtandaoni."
+        },
+        "topic": {
+          "title": "Hakuna mada bado",
+          "body": "Hifadhi mada za Kielimu unazosoma, kwa alama kwenye ukurasa wake.",
+          "find": "Vinjari Kielimu"
+        }
+      },
+      "item": {
+        "editTitle": "Hariri",
+        "name": "Jina",
+        "namePh": {
+          "hospital": "k.m. Hospitali Kuu ya Kenyatta",
+          "university": "k.m. Chuo Kikuu cha Nairobi",
+          "book": "k.m. Pale Pasipo na Daktari",
+          "course": "k.m. Cheti cha huduma ya kwanza"
+        },
+        "sub": {
+          "hospital": "Wapi",
+          "university": "Programu au mahali",
+          "book": "Mwandishi",
+          "course": "Anayeiendesha"
+        },
+        "subPh": {
+          "hospital": "k.m. Upper Hill, Nairobi",
+          "university": "k.m. Shahada ya Udaktari",
+          "book": "k.m. David Werner",
+          "course": "k.m. Kenya Red Cross"
+        },
+        "link": "Kiungo (kama kipo)",
+        "linkBad": "Kiungo huanza na https://",
+        "save": "Hifadhi",
+        "cancel": "Ghairi",
+        "remove": "Ondoa"
       }
     }
   }

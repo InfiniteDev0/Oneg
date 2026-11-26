@@ -9,6 +9,6 @@ import { TOPICS } from "@/components/app/learn-data";
 export default async function LearnTopic({ params }) {
   const { lang, topic } = await params;
   if (!TOPICS[topic]) notFound();
-  const t = (await getDictionary(lang)).app.home.edu;
-  return <LearnPage topic={topic} t={t} lang={lang} />;
+  const app = (await getDictionary(lang)).app;
+  return <LearnPage topic={topic} t={app.home.edu} saved={app.collections} lang={lang} />;
 }

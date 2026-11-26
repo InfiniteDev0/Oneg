@@ -31,8 +31,28 @@ export function NotesGlyph({ className }) {
   );
 }
 
+// Streamline's Bookmark (Solar, bold duotone), in roses: the bookmark rose, the line across
+// its top pale
+export function CollectionsGlyph({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <path
+        fill="#f43f5e"
+        d="M21 11.0975v4.9934c0 3.0966 0 4.6449 -0.7341 5.3214 -0.3501 0.3227 -0.792 0.5254 -1.2628 0.5792 -0.9871 0.113 -2.1398 -0.9066 -4.4453 -2.9457 -1.019 -0.9013 -1.5286 -1.352 -2.1181 -1.4707 -0.2903 -0.0585 -0.5891 -0.0585 -0.8794 0 -0.5895 0.1187 -1.0991 0.5694 -2.11814 1.4707 -2.30543 2.0391 -3.45814 3.0587 -4.44524 2.9457 -0.47077 -0.0538 -0.91271 -0.2565 -1.26281 -0.5792C3 20.7358 3 19.1875 3 16.0909v-4.9934c0 -4.28859 0 -6.4329 1.31802 -7.7652S7.75736 2 12 2c4.2426 0 6.364 0 7.682 1.3323C21 4.6646 21 6.80891 21 11.0975Z"
+      />
+      <path
+        fill="#ffe4e6"
+        d="M9 5.25c-0.41421 0 -0.75 0.33579 -0.75 0.75s0.33579 0.75 0.75 0.75h6c0.4142 0 0.75 -0.33579 0.75 -0.75s-0.3358 -0.75 -0.75 -0.75H9Z"
+      />
+    </svg>
+  );
+}
+
 // the apps, in order (more join as they're built)
-const APPS = [{ key: "notes", href: "/notes", icon: NotesGlyph }];
+const APPS = [
+  { key: "notes", href: "/notes", icon: NotesGlyph },
+  { key: "collections", href: "/collections", icon: CollectionsGlyph },
+];
 
 /** trigger: the sidebar's More button (rendered by the sidebar), as a render prop's element */
 export function MoreApps({ t, lang, trigger, onNavigate }) {

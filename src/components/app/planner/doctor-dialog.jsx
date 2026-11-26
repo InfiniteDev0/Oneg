@@ -1,14 +1,19 @@
 "use client";
 
-// A doctor in My doctors, added or changed: their name, what they do, where, and when they see
-// patients (each weekday on or off, from a time to a time). Saved doctors from search come with
-// all of this; a doctor added by hand starts on weekdays, 9 to 5.
+// A doctor in My doctors, added or changed. A new one two ways:
+//   Find on Oneg  search Oneg's doctors as the search page does (name or specialty, its
+//                 filters), with Lara finding one while doctors join
+//   Add my own    your own physician or therapist: their name, what they do, where, and when
+//                 they see patients (each weekday on or off, from a time to a time; weekdays 9 to 5
+//                 to start)
 
 import { useEffect, useState } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
+import { Search as SearchIcon, Stethoscope, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DEFAULT_HOURS } from "@/lib/my-doctors";
+import { OPEN_LARA } from "@/components/lara/lara-chat";
+import { areaLabel, describeFilters, emptyFilters, ProviderEmpty, ProviderFilters } from "../search-providers";
 import { TimePick } from "./event-dialog";
 
 const FIELD = "h-10 w-full rounded-lg bg-foreground/[0.05] px-3 text-sm outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring";
@@ -16,12 +21,56 @@ const FIELD = "h-10 w-full rounded-lg bg-foreground/[0.05] px-3 text-sm outline-
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const weekday = (d, lang) => new Date(2026, 10, 1 + d).toLocaleDateString(lang, { weekday: "long" }); // 1 Nov 2026 is a Sunday
 
-export function DoctorDialog({ open, initial, lang, t, onClose, onSave, onRemove }) {
+// Find on Oneg: the search page's doctor search (name or specialty, its filters, and Lara while
+// Oneg's doctors join), in the dialog
+function FindDoctor({ search, query, onQuery, filters, onFilters, onAsk, d }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <label className="flex h-10 items-center gap-2 rounded-lg bg-foreground/[0.05] px-3 focus-within:ring-2 focus-within:ring-ring">
+        <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+        <input
+          autoFocus
+          value={query}
+          onChange={(e) => onQuery(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), onAsk())}
+          placeholder={d.findPh}
+          className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
+        />
+      </label>
+      <div className="scrollbar-none -mx-1 flex items-center gap-1.5 overflow-x-auto px-1">
+        <ProviderFilters tab="doctors" filters={filters} onChange={onFilters} s={search} />
+      </div>
+      <ProviderEmpty tab="doctors" icon={<Stethoscope />} s={search} onAsk={onAsk} />
+    </div>
+  );
+}
+
+export function DoctorDialog({ open, initial, lang, t, search, onClose, onSave, onRemove }) {
   const d = t.doctors.dialog;
   const [form, setForm] = useState({ name: "", specialty: "", place: "", hours: DEFAULT_HOURS });
+  // a new doctor: found on Oneg, or one of your own; a saved one opens on their details
+  const [way, setWay] = useState("find");
+  const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState(emptyFilters);
   useEffect(() => {
-    if (open) setForm({ name: "", specialty: "", place: "", hours: DEFAULT_HOURS, ...initial });
+    if (!open) return;
+    setForm({ name: "", specialty: "", place: "", hours: DEFAULT_HOURS, ...initial });
+    setWay(initial?.id || initial?.name || !search ? "own" : "find");
+    setQuery("");
+    setFilters(emptyFilters());
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // as the search page asks: "Find me a doctor near {place}{needs}"
+  const askLara = () => {
+    const p = search.providers;
+    const needs = [describeFilters("doctors", filters, search), query.trim()].filter(Boolean).join(", ");
+    const ask = p.ask.doctors
+      .replace("{place}", areaLabel(filters.area, p))
+      .replace("{needs}", needs ? p.needs.replace("{list}", needs) : "")
+      .trim();
+    onClose();
+    window.dispatchEvent(new CustomEvent(OPEN_LARA, { detail: { ask } }));
+  };
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const setDay = (day, range) => {
@@ -51,6 +100,34 @@ export function DoctorDialog({ open, initial, lang, t, onClose, onSave, onRemove
                 </DialogPrimitive.Close>
               </div>
 
+              {/* Find on Oneg | Add my own */}
+              {!initial?.id && search && (
+                <div role="tablist" className="flex rounded-md bg-foreground/[0.06] p-0.5">
+                  {[
+                    ["find", d.find],
+                    ["own", d.own],
+                  ].map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={way === key}
+                      onClick={() => setWay(key)}
+                      className={cn(
+                        "flex-1 cursor-pointer rounded-[5px] py-1.5 text-[13px] font-medium transition-colors",
+                        way === key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {way === "find" ? (
+                <FindDoctor search={search} query={query} onQuery={setQuery} filters={filters} onFilters={setFilters} onAsk={askLara} d={d} />
+              ) : (
+              <>
               <label className="flex flex-col gap-1.5">
                 <span className="text-[13px] font-medium text-foreground/80">{d.name}</span>
                 <input autoFocus value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder={d.namePh} className={FIELD} />
@@ -98,6 +175,8 @@ export function DoctorDialog({ open, initial, lang, t, onClose, onSave, onRemove
                   );
                 })}
               </div>
+              </>
+              )}
             </div>
 
             <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border px-6 py-3.5">
@@ -116,9 +195,11 @@ export function DoctorDialog({ open, initial, lang, t, onClose, onSave, onRemove
               <button type="button" onClick={onClose} className="h-8 cursor-pointer rounded-lg px-3 text-[13px] text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground">
                 {d.cancel}
               </button>
-              <button type="submit" disabled={!form.name.trim()} className="h-8 cursor-pointer rounded-lg bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity disabled:cursor-default disabled:opacity-30">
-                {d.save}
-              </button>
+              {way === "own" && (
+                <button type="submit" disabled={!form.name.trim()} className="h-8 cursor-pointer rounded-lg bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity disabled:cursor-default disabled:opacity-30">
+                  {d.save}
+                </button>
+              )}
             </div>
           </form>
         </DialogPrimitive.Popup>

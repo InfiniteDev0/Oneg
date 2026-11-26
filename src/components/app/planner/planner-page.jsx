@@ -47,7 +47,7 @@ export function PlannerPage(props) {
   return ready ? <Planner {...props} /> : null;
 }
 
-function Planner({ t, lang }) {
+function Planner({ t, search, lang }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -151,6 +151,17 @@ function Planner({ t, lang }) {
       endMin: (at.start + 30) % 60,
     });
   };
+  // from Collections' Book (?book=doctor): open the booking once, then tidy the address
+  const bookAsked = params.get("book");
+  useEffect(() => {
+    if (!bookAsked) return;
+    const doc = doctors.find((x) => x.id === bookAsked);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("book");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    if (doc) bookDoctor(doc);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookAsked]);
   const keepDoctor = (doc) => {
     const isNew = !doc.id;
     const saved = saveDoctor(doc);
@@ -230,7 +241,7 @@ function Planner({ t, lang }) {
             onAdd={(extra) => addWith(extra)}
             onDoctor={bookDoctor}
             onEditDoctor={setDoctorEditing}
-            onAddDoctor={() => setDoctorEditing({})}
+            onAddDoctor={(prefill) => setDoctorEditing(prefill ?? {})}
             onFind={find}
             onFold={() => LEFT.set("closed")}
             onExport={exportAll}
@@ -350,6 +361,7 @@ function Planner({ t, lang }) {
         lang={lang}
         t={t}
         onClose={() => setDoctorEditing(null)}
+        search={search}
         onSave={keepDoctor}
         onRemove={dropDoctor}
       />

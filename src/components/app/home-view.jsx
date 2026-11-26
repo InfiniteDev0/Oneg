@@ -42,6 +42,20 @@ export function HomeView({ t, lang }) {
   const feed = useHealthFeed(lang, isFeed);
 
   useEffect(() => {
+    // a link can ask for a view (?view=education, from Collections); it's remembered like a pick
+    const url = new URL(window.location.href);
+    const asked = url.searchParams.get("view");
+    if (VIEWS.includes(asked)) {
+      setView(asked);
+      url.searchParams.delete("view");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+      try {
+        localStorage.setItem(VIEW_KEY, asked);
+      } catch {
+        // not remembered
+      }
+      return;
+    }
     try {
       const saved = localStorage.getItem(VIEW_KEY);
       if (VIEWS.includes(saved)) setView(saved);

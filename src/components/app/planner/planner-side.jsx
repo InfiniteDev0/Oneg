@@ -8,10 +8,10 @@
 //   Export         your plans as a calendar file for Google, Apple or Outlook
 
 import { useState } from "react";
-import { CalendarArrowUp, PanelLeft, Pencil, PenSquare, Plus, Search, UserRound, X } from "lucide-react";
+import { CalendarArrowUp, PanelLeft, Pencil, PenSquare, Plus, Search, UserRound, Video, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DEMO_ACCOUNT } from "@/lib/demo-account";
-import { addDays, addMember, removeMember, sameDay, toggleHidden } from "@/lib/planner";
+import { addDays, addMember, isEmail, removeMember, sameDay, toggleHidden } from "@/lib/planner";
 import { availableNow, isFree, nextFree } from "@/lib/my-doctors";
 import { MonthPicker } from "./month-picker";
 
@@ -95,7 +95,49 @@ export function PlannerSide({ t, lang, anchor, events, people, doctors, hidden, 
           {meet.trim() && (
             <div className="flex flex-col">
               {matches.length === 0 && doctorMatches.length === 0 ? (
-                <p className="px-2 py-1.5 text-xs text-muted-foreground">{s.meetNone}</p>
+                // no one by that name: add them, as family or as a doctor (or invite an email)
+                <>
+                  <p className="px-2 py-1.5 text-xs text-muted-foreground">{s.meetNone}</p>
+                  {isEmail(meet.trim()) ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onAdd({ kind: "meeting", guests: [meet.trim()] });
+                        setMeet("");
+                      }}
+                      className={cn(ROW, "cursor-pointer text-start")}
+                    >
+                      <Video className="size-4 text-muted-foreground" />
+                      <span className="truncate">{s.inviteEmail.replace("{email}", meet.trim())}</span>
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const member = addMember(meet);
+                          setMeet("");
+                          if (member) onAdd({ who: member.id });
+                        }}
+                        className={cn(ROW, "cursor-pointer text-start")}
+                      >
+                        <Plus className="size-4 text-muted-foreground" />
+                        <span className="truncate">{s.addAsFamily.replace("{name}", meet.trim())}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onAddDoctor({ name: meet.trim() });
+                          setMeet("");
+                        }}
+                        className={cn(ROW, "cursor-pointer text-start")}
+                      >
+                        <Plus className="size-4 text-muted-foreground" />
+                        <span className="truncate">{s.addAsDoctor.replace("{name}", meet.trim())}</span>
+                      </button>
+                    </>
+                  )}
+                </>
               ) : (
                 [
                   ...doctorMatches.map((doc) => (
@@ -166,7 +208,7 @@ export function PlannerSide({ t, lang, anchor, events, people, doctors, hidden, 
               </div>
             );
           })}
-          <button type="button" onClick={onAddDoctor} className={cn(ROW, "cursor-pointer text-muted-foreground hover:text-foreground")}>
+          <button type="button" onClick={() => onAddDoctor()} className={cn(ROW, "cursor-pointer text-muted-foreground hover:text-foreground")}>
             <Plus className="size-4" />
             {t.doctors.add}
           </button>

@@ -957,7 +957,8 @@
     },
     "more": {
       "apps": {
-        "notes": "Qoraallo"
+        "notes": "Qoraallo",
+        "collections": "Ururinta"
       },
       "customize": "Habee hagidda"
     },
@@ -1113,7 +1114,10 @@
         "memberName": "Magaciisa, kadib Enter",
         "holidays": "Fasaxyada Kenya",
         "export": "U dhoofi kalandarkaaga",
-        "exportBody": "Fayl loogu talagalay Google Calendar, Apple Calendar ama Outlook."
+        "exportBody": "Fayl loogu talagalay Google Calendar, Apple Calendar ama Outlook.",
+        "addAsFamily": "Ku dar \"{name}\" qoyskaaga",
+        "addAsDoctor": "Ku dar \"{name}\" dhakhtar ahaan",
+        "inviteEmail": "U yeer {email} kulan"
       },
       "right": {
         "search": "Raadi qorshayaasha",
@@ -1227,8 +1231,108 @@
           "closed": "Bukaan ma arko",
           "save": "Kaydi",
           "cancel": "Jooji",
-          "remove": "Ka saar"
+          "remove": "Ka saar",
+          "find": "Ka raadi Oneg",
+          "own": "Ku dar kayga",
+          "findPh": "Magaca dhakhtarka ama waxa uu qabto"
         }
+      }
+    },
+    "collections": {
+      "title": "Ururinta",
+      "body": "Dhakhaatiirtaada, isbitaalada, jaamacadaha, buugaagta iyo mawduucyada, hal meel.",
+      "add": "Ku dar",
+      "addOwn": "Ku dar kaaga",
+      "addWhat": {
+        "doctor": "Ku dar dhakhtar",
+        "hospital": "Ku dar isbitaal",
+        "university": "Ku dar jaamacad",
+        "book": "Ku dar buug",
+        "course": "Ku dar koorso"
+      },
+      "tabs": {
+        "all": "Dhammaan",
+        "doctor": "Dhakhaatiir",
+        "hospital": "Isbitaallo",
+        "university": "Jaamacado",
+        "book": "Buugaag",
+        "course": "Koorsooyin",
+        "topic": "Mawduucyo"
+      },
+      "seeAll": "Dhammaan arag",
+      "book": "Qabso ballan",
+      "save": "Ku kaydi Ururinta",
+      "unsave": "Ka saar Ururinta",
+      "savedShort": "La kaydiyay",
+      "saved": "Waa lagu kaydiyay Ururinta",
+      "removed": "Waa laga saaray Ururinta",
+      "open": "Fur",
+      "undo": "Dib u celi",
+      "restored": "Dib loo celiyay",
+      "empty": {
+        "all": {
+          "title": "Weli waxba lama kaydin",
+          "body": "Halkan ku kaydi dhakhaatiirtaada iyo daaweeyayaashaada, isbitaalada, jaamacadaha, buugaagta iyo mawduucyada Waxbarashada, si aad mar kale ugu hesho hal taabasho."
+        },
+        "doctor": {
+          "title": "Weli dhakhaatiir ma jiraan",
+          "body": "Dhakhaatiirtaada iyo daaweeyayaashaada: ka raadi Oneg ama ku dar kuwaaga, oo arag goorta ay bannaan yihiin.",
+          "find": "Ku dar dhakhtar"
+        },
+        "hospital": {
+          "title": "Weli isbitaallo ma jiraan",
+          "body": "Kaydi isbitaalada aad ku kalsoon tahay, raadinta ama kuwaaga.",
+          "find": "Raadi isbitaallo"
+        },
+        "university": {
+          "title": "Weli jaamacado ma jiraan",
+          "body": "Kaydi jaamacadaha iyo barnaamijyada liisaska Baro caafimaadka.",
+          "find": "Daawo dugsiyada caafimaadka"
+        },
+        "book": {
+          "title": "Weli buugaag ma jiraan",
+          "body": "Kaydi buugaagta marka maktabaddu timaado, ama ku dar kuwa aad akhrinayso.",
+          "find": "Weydii Lara buugaag wanaagsan",
+          "ask": "Ii soo jeedi buugaag wanaagsan oo lagu barto caafimaadka iyo daawada, qof Kenya jooga."
+        },
+        "course": {
+          "title": "Weli koorsooyin ma jiraan",
+          "body": "Kaydi koorsooyinka iyo shahaadooyinka aad rabto inaad qaadato.",
+          "find": "Weydii Lara koorsooyin",
+          "ask": "Ii soo jeedi koorsooyin caafimaad iyo shahaadooyin wanaagsan oo aan ku qaadan karo Kenya ama online."
+        },
+        "topic": {
+          "title": "Weli mawduucyo ma jiraan",
+          "body": "Kaydi mawduucyada Waxbarashada ee aad baranayso, calaamadda boggooda.",
+          "find": "Daawo Waxbarashada"
+        }
+      },
+      "item": {
+        "editTitle": "Wax ka beddel",
+        "name": "Magaca",
+        "namePh": {
+          "hospital": "tusaale Isbitaalka Qaranka Kenyatta",
+          "university": "tusaale Jaamacadda Nairobi",
+          "book": "tusaale Meesha Aan Dhakhtar Joogin",
+          "course": "tusaale Shahaadada gargaarka degdegga"
+        },
+        "sub": {
+          "hospital": "Halkee",
+          "university": "Barnaamij ama goob",
+          "book": "Qoraaga",
+          "course": "Cidda wadda"
+        },
+        "subPh": {
+          "hospital": "tusaale Upper Hill, Nairobi",
+          "university": "tusaale Bachelor of Medicine",
+          "book": "tusaale David Werner",
+          "course": "tusaale Kenya Red Cross"
+        },
+        "link": "Xiriir (haddii uu leeyahay)",
+        "linkBad": "Xiriirku wuxuu ku bilaabmaa https://",
+        "save": "Kaydi",
+        "cancel": "Jooji",
+        "remove": "Ka saar"
       }
     }
   }

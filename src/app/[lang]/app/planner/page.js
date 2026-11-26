@@ -11,7 +11,7 @@ export default async function Planner({ params }) {
   return (
     // the day and the view come from the address (useSearchParams), so it waits for them
     <Suspense>
-      <PlannerPage t={app.planner} lang={lang} />
+      <PlannerPage t={app.planner} search={app.search} lang={lang} />
     </Suspense>
   );
 }

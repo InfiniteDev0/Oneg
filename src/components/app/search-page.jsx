@@ -143,6 +143,9 @@ function writeHistory(list) {
   }
 }
 
+/** open the search page from anywhere: dispatch with { detail: { tab, query } } */
+export const OPEN_SEARCH = "oneg:open-search";
+
 export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, target, resizeLabel }) {
   const s = t.search;
   const c = s.commands;
@@ -152,6 +155,16 @@ export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, t
   // the provider tabs' filters; a new tab starts fresh
   const [filters, setFilters] = useState(emptyFilters);
   useEffect(() => setFilters(emptyFilters()), [tab]);
+  // opened from elsewhere on a tab (Collections: "Find hospitals"), with words already typed
+  useEffect(() => {
+    const onOpen = (e) => {
+      if (e.detail?.tab) setTab(e.detail.tab);
+      if (typeof e.detail?.query === "string") setQuery(e.detail.query);
+      onOpenChange(true);
+    };
+    window.addEventListener(OPEN_SEARCH, onOpen);
+    return () => window.removeEventListener(OPEN_SEARCH, onOpen);
+  }, [onOpenChange]);
   // the tab you are on is always in sight in its sideways row
   useEffect(() => {
     if (!open) return;
