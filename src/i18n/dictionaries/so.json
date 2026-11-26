@@ -569,7 +569,8 @@
       "labs": "Shaybaar",
       "install": "Ku rakib",
       "invite": "Casuun",
-      "upgrade": "Kor u qaad"
+      "upgrade": "Kor u qaad",
+      "wallet": "Boorsada"
     },
     "profile": {
       "online": "Online",
@@ -1314,25 +1315,37 @@
           "hospital": "tusaale Isbitaalka Qaranka Kenyatta",
           "university": "tusaale Jaamacadda Nairobi",
           "book": "tusaale Meesha Aan Dhakhtar Joogin",
-          "course": "tusaale Shahaadada gargaarka degdegga"
+          "course": "tusaale Shahaadada gargaarka degdegga",
+          "custom": "Waa maxay?"
         },
         "sub": {
           "hospital": "Halkee",
           "university": "Barnaamij ama goob",
           "book": "Qoraaga",
-          "course": "Cidda wadda"
+          "course": "Cidda wadda",
+          "custom": "Qoraal"
         },
         "subPh": {
           "hospital": "tusaale Upper Hill, Nairobi",
           "university": "tusaale Bachelor of Medicine",
           "book": "tusaale David Werner",
-          "course": "tusaale Kenya Red Cross"
+          "course": "tusaale Kenya Red Cross",
+          "custom": "Wax kasta oo laga xasuusanayo"
         },
         "link": "Xiriir (haddii uu leeyahay)",
         "linkBad": "Xiriirku wuxuu ku bilaabmaa https://",
         "save": "Kaydi",
         "cancel": "Jooji",
         "remove": "Ka saar"
+      },
+      "newCat": "Qayb cusub",
+      "newCatPh": "Magac u bixi, kadib Enter",
+      "addTo": "Ku dar {name}",
+      "deleteCat": "Tirtir qaybtan",
+      "catDeleted": "Qaybta waa la tirtiray",
+      "emptyCat": {
+        "title": "Weli waxba kuma jiraan {name}",
+        "body": "Halkan ku hay wax kasta oo aad rabto: farmashiye, caymis, xiriir, qoraal."
       }
     }
   }

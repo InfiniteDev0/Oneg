@@ -569,7 +569,8 @@
       "labs": "Labs",
       "install": "Install",
       "invite": "Invite",
-      "upgrade": "Upgrade"
+      "upgrade": "Upgrade",
+      "wallet": "Wallet"
     },
     "profile": {
       "online": "Online",
@@ -1314,25 +1315,37 @@
           "hospital": "e.g. Kenyatta National Hospital",
           "university": "e.g. University of Nairobi",
           "book": "e.g. Where There Is No Doctor",
-          "course": "e.g. First aid certificate"
+          "course": "e.g. First aid certificate",
+          "custom": "What is it?"
         },
         "sub": {
           "hospital": "Where",
           "university": "Programme or place",
           "book": "Author",
-          "course": "Who runs it"
+          "course": "Who runs it",
+          "custom": "Note"
         },
         "subPh": {
           "hospital": "e.g. Upper Hill, Nairobi",
           "university": "e.g. Bachelor of Medicine",
           "book": "e.g. David Werner",
-          "course": "e.g. Kenya Red Cross"
+          "course": "e.g. Kenya Red Cross",
+          "custom": "Anything to remember about it"
         },
         "link": "Link (if it has one)",
         "linkBad": "A link starts with https://",
         "save": "Save",
         "cancel": "Cancel",
         "remove": "Remove"
+      },
+      "newCat": "New category",
+      "newCatPh": "Name it, then Enter",
+      "addTo": "Add to {name}",
+      "deleteCat": "Delete this category",
+      "catDeleted": "Category deleted",
+      "emptyCat": {
+        "title": "Nothing in {name} yet",
+        "body": "Keep anything you want here: a pharmacy, an insurer, a link, a note."
       }
     }
   }

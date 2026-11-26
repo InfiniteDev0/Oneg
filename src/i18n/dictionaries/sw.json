@@ -569,7 +569,8 @@
       "labs": "Maabara",
       "install": "Sakinisha",
       "invite": "Alika",
-      "upgrade": "Pandisha"
+      "upgrade": "Pandisha",
+      "wallet": "Pochi"
     },
     "profile": {
       "online": "Mtandaoni",
@@ -1314,25 +1315,37 @@
           "hospital": "k.m. Hospitali Kuu ya Kenyatta",
           "university": "k.m. Chuo Kikuu cha Nairobi",
           "book": "k.m. Pale Pasipo na Daktari",
-          "course": "k.m. Cheti cha huduma ya kwanza"
+          "course": "k.m. Cheti cha huduma ya kwanza",
+          "custom": "Ni nini?"
         },
         "sub": {
           "hospital": "Wapi",
           "university": "Programu au mahali",
           "book": "Mwandishi",
-          "course": "Anayeiendesha"
+          "course": "Anayeiendesha",
+          "custom": "Dokezo"
         },
         "subPh": {
           "hospital": "k.m. Upper Hill, Nairobi",
           "university": "k.m. Shahada ya Udaktari",
           "book": "k.m. David Werner",
-          "course": "k.m. Kenya Red Cross"
+          "course": "k.m. Kenya Red Cross",
+          "custom": "Chochote cha kukumbuka kuhusu hicho"
         },
         "link": "Kiungo (kama kipo)",
         "linkBad": "Kiungo huanza na https://",
         "save": "Hifadhi",
         "cancel": "Ghairi",
         "remove": "Ondoa"
+      },
+      "newCat": "Kundi jipya",
+      "newCatPh": "Lipe jina, kisha Enter",
+      "addTo": "Ongeza kwenye {name}",
+      "deleteCat": "Futa kundi hili",
+      "catDeleted": "Kundi limefutwa",
+      "emptyCat": {
+        "title": "Hakuna kitu kwenye {name} bado",
+        "body": "Weka chochote unachotaka hapa: duka la dawa, bima, kiungo, dokezo."
       }
     }
   }

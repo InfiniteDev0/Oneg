@@ -211,6 +211,42 @@ export function plannerSnapshot(myName) {
   };
 }
 
+// ---- reminders
+// A plan's reminder goes off once: at its start less its reminder, until the plan ends. What has
+// gone off is kept by the plan and its time (so a plan moved to another time reminds again),
+// with the day it went off: { "id@2026-11-26T09:00": "2026-11-26" }.
+
+const FIRED_KEY = "oneg:planner-fired.v1";
+const NO_FIRED = {};
+export const reminderSig = (ev) => `${ev.id}@${ev.date}T${pad(ev.startHour)}:${pad(ev.startMin)}`;
+export const readFired = () => {
+  const map = read(FIRED_KEY, NO_FIRED);
+  return map && typeof map === "object" && !Array.isArray(map) ? map : NO_FIRED;
+};
+export const useFired = () => useSyncExternalStore(subscribe, readFired, () => NO_FIRED);
+
+/** the plans whose reminder is due now and hasn't gone off */
+export function dueReminders(events, now = new Date()) {
+  const fired = readFired();
+  return events.filter((ev) => {
+    if (typeof ev.remind !== "number") return false;
+    const at = startOf(ev).getTime() - ev.remind * 60000;
+    return at <= now.getTime() && endOf(ev) > now && !fired[reminderSig(ev)];
+  });
+}
+/** note them as gone off today (and forget ones older than a fortnight) */
+export function markFired(events, now = new Date()) {
+  const today = dayKey(now);
+  const old = dayKey(addDays(now, -14));
+  const next = Object.fromEntries(Object.entries(readFired()).filter(([, day]) => day >= old));
+  for (const ev of events) next[reminderSig(ev)] = today;
+  write(FIRED_KEY, next);
+}
+/** the plans whose reminder has gone off, with the day it did: [{ ev, day }] */
+export function firedReminders(events, fired) {
+  return events.filter((ev) => fired[reminderSig(ev)]).map((ev) => ({ ev, day: fired[reminderSig(ev)] }));
+}
+
 // ---- meetings
 
 /** which video service a link is for */

@@ -19,7 +19,7 @@ import { BookOpen, Bookmark, Building2, CalendarPlus, ChevronRight, ExternalLink
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OPEN_LARA } from "@/components/lara/lara-chat";
 import { cn } from "@/lib/utils";
-import { readSaved, restore, unsave, useSaved } from "@/lib/collections";
+import { addCat, readSaved, removeCat, restore, restoreCat, unsave, useCats, useSaved } from "@/lib/collections";
 import { hoursSummary, removeDoctor, saveDoctor, useDoctors } from "@/lib/my-doctors";
 import { useEvents } from "@/lib/planner";
 import { CollectionsGlyph } from "./more-apps";
@@ -163,6 +163,27 @@ function Empty({ type, t, lang, onAdd }) {
   );
 }
 
+// one of your own categories, empty: add to it, or delete it
+function EmptyCat({ name, t, onAdd, onDelete }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-6 py-12 text-center">
+      <span className="grid size-12 place-items-center rounded-full bg-muted">
+        <Bookmark className="size-5 text-muted-foreground" />
+      </span>
+      <p className="font-semibold">{t.emptyCat.title.replace("{name}", name)}</p>
+      <p className="max-w-md text-sm text-muted-foreground">{t.emptyCat.body}</p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <button type="button" onClick={onAdd} className="h-9 cursor-pointer rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90">
+          {t.addTo.replace("{name}", name)}
+        </button>
+        <button type="button" onClick={onDelete} className="h-9 cursor-pointer rounded-full px-4 text-sm font-medium text-red-500/80 transition-colors hover:bg-red-500/10 hover:text-red-500">
+          {t.deleteCat}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function CollectionsPage(props) {
   // drawn in the browser only: what's kept lives there
   const [ready, setReady] = useState(false);
@@ -178,12 +199,21 @@ function Collections({ t, planner, search, edu, lang }) {
   const [doctorEditing, setDoctorEditing] = useState(null);
   const [itemEditing, setItemEditing] = useState(null);
   const [addOpen, setAddOpen] = useState(false);
+  // your own categories, as tabs after Topics; naming a new one, after +
+  const cats = useCats();
+  const catTabs = cats.map((c) => `cat:${c.id}`);
+  const allTabs = [...TABS, ...catTabs];
+  const catOf = (type) => cats.find((c) => `cat:${c.id}` === type);
+  const label = (type) => catOf(type)?.name ?? t.tabs[type];
+  const [naming, setNaming] = useState(null);
 
   // the tab: from the address after a refresh, All to start
   const [tab, setTab] = useState(() => {
-    const asked = new URLSearchParams(window.location.search).get("tab");
-    return TABS.includes(asked) ? asked : "all";
+    const asked = new URLSearchParams(window.location.search).get("tab") ?? "";
+    return TABS.includes(asked) || asked.startsWith("cat:") ? asked : "all";
   });
+  // a category of your own that's gone: back to All
+  const shownTab = allTabs.includes(tab) ? tab : "all";
   const choose = (next) => {
     setTab(next);
     const url = new URL(window.location.href);
@@ -199,7 +229,17 @@ function Collections({ t, planner, search, edu, lang }) {
   const add = (type) => {
     setAddOpen(false);
     if (type === "doctor") setDoctorEditing({});
-    else setItemEditing({ type });
+    else setItemEditing({ type, catName: catOf(type)?.name });
+  };
+  const newCat = () => {
+    const cat = naming?.trim() ? addCat(naming) : null;
+    setNaming(null);
+    if (cat) choose(`cat:${cat.id}`);
+  };
+  const deleteCat = (type) => {
+    const gone = removeCat(type.slice(4));
+    choose("all");
+    if (gone) gooeyToast(t.catDeleted, { description: gone.cat.name, action: { label: t.undo, successLabel: t.restored, onClick: () => restoreCat(gone) } });
   };
   const letGo = (item) => {
     const gone = unsave(item.id);
@@ -256,11 +296,12 @@ function Collections({ t, planner, search, edu, lang }) {
     );
   };
 
-  const types = TABS.slice(1);
+  const types = [...TABS.slice(1), ...catTabs];
   const nothing = count("all") === 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-12">
+    // the panel, edge to edge (the main panel keeps a narrower column)
+    <div className="scrollbar-pill absolute inset-0 flex flex-col gap-6 overflow-y-auto px-6 pt-6 pb-12">
       {/* the title, and Add (a doctor, or anything of your own) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -291,34 +332,66 @@ function Collections({ t, planner, search, edu, lang }) {
                 </button>
               );
             })}
+            {cats.length > 0 && <div className="my-1 h-px bg-border" />}
+            {cats.map((c) => (
+              <button key={c.id} type="button" onClick={() => add(`cat:${c.id}`)} className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-sm transition-colors hover:bg-foreground/[0.06]">
+                <Bookmark className="size-4 text-muted-foreground" />
+                <span className="truncate">{t.addTo.replace("{name}", c.name)}</span>
+              </button>
+            ))}
           </PopoverContent>
         </Popover>
       </div>
 
       {/* the tabs, as the topic pages' (the pill slides to the one picked), each with its count */}
-      <div className="scrollbar-none -mx-1 overflow-x-auto px-1">
-        <div role="tablist" className="flex w-max rounded-md bg-black/[0.06] p-0.5 dark:bg-white/[0.08]">
-          {TABS.map((value) => (
+      <div className="scrollbar-none -mx-1 flex items-center gap-2 overflow-x-auto px-1">
+        <div role="tablist" className="flex w-max shrink-0 rounded-md bg-black/[0.06] p-0.5 dark:bg-white/[0.08]">
+          {allTabs.map((value) => (
             <button
               key={value}
               type="button"
               role="tab"
-              aria-selected={tab === value}
+              aria-selected={shownTab === value}
               onClick={() => choose(value)}
               className={cn(
                 "relative flex cursor-pointer items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-[13px] font-medium outline-none transition-colors",
-                tab === value ? "text-background" : "text-muted-foreground hover:text-foreground"
+                shownTab === value ? "text-background" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {tab === value && <motion.span layoutId="collections-tab" transition={{ type: "spring", stiffness: 245, damping: 36, mass: 1.2 }} className="absolute inset-0 rounded-[5px] bg-foreground" />}
-              <span className="relative">{t.tabs[value]}</span>
+              {shownTab === value && <motion.span layoutId="collections-tab" transition={{ type: "spring", stiffness: 245, damping: 36, mass: 1.2 }} className="absolute inset-0 rounded-[5px] bg-foreground" />}
+              <span className="relative max-w-40 truncate">{label(value)}</span>
               {count(value) > 0 && <span className="relative text-[11px] tabular-nums opacity-70">{count(value)}</span>}
             </button>
           ))}
         </div>
+        {naming == null ? (
+          <button
+            type="button"
+            onClick={() => setNaming("")}
+            aria-label={t.newCat}
+            title={t.newCat}
+            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
+          >
+            <Plus className="size-4" />
+          </button>
+        ) : (
+          <input
+            autoFocus
+            value={naming}
+            onChange={(e) => setNaming(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") newCat();
+              if (e.key === "Escape") setNaming(null);
+            }}
+            onBlur={newCat}
+            placeholder={t.newCatPh}
+            aria-label={t.newCat}
+            className="h-8 w-52 shrink-0 rounded-md bg-foreground/[0.06] px-2.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        )}
       </div>
 
-      {tab === "all" ? (
+      {shownTab === "all" ? (
         nothing ? (
           <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-6 py-16 text-center">
             <CollectionsGlyph className="size-12" />
@@ -339,7 +412,7 @@ function Collections({ t, planner, search, edu, lang }) {
             .map((type) => (
               <section key={type} className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-bold">{t.tabs[type]}</h2>
+                  <h2 className="text-lg font-bold">{label(type)}</h2>
                   {count(type) > 4 && (
                     <button type="button" onClick={() => choose(type)} className="cursor-pointer text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">
                       {t.seeAll}
@@ -350,16 +423,27 @@ function Collections({ t, planner, search, edu, lang }) {
               </section>
             ))
         )
-      ) : count(tab) === 0 ? (
-        <Empty type={tab} t={t} lang={lang} onAdd={add} />
+      ) : count(shownTab) === 0 ? (
+        catOf(shownTab) ? (
+          <EmptyCat name={catOf(shownTab).name} t={t} onAdd={() => add(shownTab)} onDelete={() => deleteCat(shownTab)} />
+        ) : (
+          <Empty type={shownTab} t={t} lang={lang} onAdd={add} />
+        )
       ) : (
         <div className="flex flex-col gap-4">
-          {list(tab)}
-          {tab !== "topic" && (
-            <button type="button" onClick={() => add(tab)} className="flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground">
-              <Plus className="size-4" />
-              {t.addWhat[tab]}
-            </button>
+          {list(shownTab)}
+          {shownTab !== "topic" && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => add(shownTab)} className="flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground">
+                <Plus className="size-4" />
+                {catOf(shownTab) ? t.addTo.replace("{name}", catOf(shownTab).name) : t.addWhat[shownTab]}
+              </button>
+              {catOf(shownTab) && (
+                <button type="button" onClick={() => deleteCat(shownTab)} className="h-10 cursor-pointer rounded-lg px-3 text-sm text-red-500/80 transition-colors hover:bg-red-500/10 hover:text-red-500">
+                  {t.deleteCat}
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}

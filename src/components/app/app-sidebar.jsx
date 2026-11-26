@@ -8,7 +8,7 @@
 //   card, no top padding.
 //   Header   Barista's toggle: "Collapse" with « open, » folded, and a short line
 //   Content  ClickUp's items: Home, Planner, AI (Lara), More
-//   Footer   ClickUp's Labs, Invite, Upgrade
+//   Footer   your Wallet (in Labs' place), Invite, Upgrade
 // Icons work as Barista's NavIcon: the image is only a mask, its colour comes
 // from the rail's tokens: grey at rest, yellow→pink under the pointer, yellow→
 // green on the page you're on (globals.css, --rail-icon*).
@@ -181,8 +181,8 @@ export function AppSidebar({ t, lang, open, onToggle, laraActive = false, covere
 
         {/* Footer: ClickUp's bottom items */}
         <div className="flex flex-col gap-1 p-2 pb-3 group-data-folded/sidebar:items-center group-data-folded/sidebar:gap-1.5 group-data-folded/sidebar:px-0.5">
-          <Item onClick={go} href={`${base}/labs`} label={r.labs} active={at("/labs")}>
-            <Icon name="labs" />
+          <Item onClick={go} href={`${base}/wallet`} label={r.wallet} active={at("/wallet")}>
+            <Icon name="wallet" />
           </Item>
           <Item onClick={go} href={`${base}/family`} label={r.invite} active={at("/family")}>
             <Icon name="invite" />

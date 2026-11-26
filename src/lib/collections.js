@@ -52,6 +52,58 @@ export const useSaved = () => useSyncExternalStore(subscribe, readSaved, () => N
 
 export const savedId = (type, key) => `${type}:${key}`;
 
+// ---- your own categories (tabs of their own): [{ id, name }]; their things have type "cat:<id>"
+
+const CATS_KEY = "oneg:collections-cats.v1";
+let catsCache = { raw: undefined, value: [] };
+export function readCats() {
+  let raw = null;
+  try {
+    raw = window.localStorage.getItem(CATS_KEY);
+  } catch {
+    // storage blocked
+  }
+  if (raw === catsCache.raw) return catsCache.value;
+  let value = NONE;
+  try {
+    const list = raw ? JSON.parse(raw) : NONE;
+    value = Array.isArray(list) ? list : NONE;
+  } catch {
+    // a broken copy: none
+  }
+  catsCache = { raw, value };
+  return value;
+}
+function writeCats(list) {
+  try {
+    window.localStorage.setItem(CATS_KEY, JSON.stringify(list));
+  } catch {
+    return false;
+  }
+  window.dispatchEvent(new Event(CHANGED));
+  return true;
+}
+export const useCats = () => useSyncExternalStore(subscribe, readCats, () => NONE);
+export function addCat(name) {
+  const clean = name.trim().slice(0, 40);
+  if (!clean) return null;
+  const cat = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), name: clean };
+  writeCats([...readCats(), cat]);
+  return cat;
+}
+/** the category and what's in it, gone (returned, to put back) */
+export function removeCat(id) {
+  const cat = readCats().find((c) => c.id === id) ?? null;
+  const things = readSaved().filter((x) => x.type === `cat:${id}`);
+  writeCats(readCats().filter((c) => c.id !== id));
+  write(readSaved().filter((x) => x.type !== `cat:${id}`));
+  return cat ? { cat, things } : null;
+}
+export function restoreCat({ cat, things }) {
+  writeCats([...readCats(), cat]);
+  write([...things, ...readSaved()]);
+}
+
 /** keep it, or let it go if it's kept already; returns true when it's now kept */
 export function toggleSaved({ type, key, name, sub = "", href = "" }) {
   const id = savedId(type, key);

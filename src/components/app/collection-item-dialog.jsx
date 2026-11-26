@@ -21,6 +21,9 @@ export function ItemDialog({ open, initial, t, onClose, onRemove }) {
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const type = initial?.type ?? "hospital";
+  // a category of your own takes plain words: a name, a note, a link
+  const kind = type.startsWith("cat:") ? "custom" : type;
+  const title = initial?.id ? d.editTitle : kind === "custom" ? t.addTo.replace("{name}", initial?.catName ?? "") : t.addWhat[type];
   const linkOk = isLink(form.href);
   const canSave = form.name.trim() && linkOk;
   const save = (e) => {
@@ -39,18 +42,18 @@ export function ItemDialog({ open, initial, t, onClose, onRemove }) {
           <form onSubmit={save}>
             <div className="flex flex-col gap-4 p-6">
               <div className="flex items-start justify-between gap-4">
-                <DialogPrimitive.Title className="text-lg font-semibold">{initial?.id ? d.editTitle : t.addWhat[type]}</DialogPrimitive.Title>
+                <DialogPrimitive.Title className="text-lg font-semibold">{title}</DialogPrimitive.Title>
                 <DialogPrimitive.Close aria-label={d.cancel} className="grid size-7 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground">
                   <X className="size-4" />
                 </DialogPrimitive.Close>
               </div>
               <label className="flex flex-col gap-1.5">
                 <span className="text-[13px] font-medium text-foreground/80">{d.name}</span>
-                <input autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={d.namePh[type]} className={FIELD} />
+                <input autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={d.namePh[kind]} className={FIELD} />
               </label>
               <label className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-medium text-foreground/80">{d.sub[type]}</span>
-                <input value={form.sub} onChange={(e) => setForm({ ...form, sub: e.target.value })} placeholder={d.subPh[type]} className={FIELD} />
+                <span className="text-[13px] font-medium text-foreground/80">{d.sub[kind]}</span>
+                <input value={form.sub} onChange={(e) => setForm({ ...form, sub: e.target.value })} placeholder={d.subPh[kind]} className={FIELD} />
               </label>
               <label className="flex flex-col gap-1.5">
                 <span className="text-[13px] font-medium text-foreground/80">{d.link}</span>
