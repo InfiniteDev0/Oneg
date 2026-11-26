@@ -24,6 +24,7 @@ import { MonthGrid, TimeGrid } from "./grids";
 import { ICON_BUTTON, PlannerSide } from "./planner-side";
 import { PlannerRight } from "./planner-right";
 import { ViewMenu } from "./view-menu";
+import { CalendarConnect } from "./calendar-connect";
 
 const LEFT = createPreference("oneg:planner-left", ["open", "closed"], "open");
 const RIGHT = createPreference("oneg:planner-right", ["open", "closed"], "open");
@@ -129,11 +130,16 @@ function Planner({ t, lang }) {
       action: { label: t.dialog.undo, successLabel: t.dialog.restored, onClick: () => saveEvent(gone) },
     });
   };
-  const exportAll = () => {
+  // Export to your calendar: "Add calendar account" (Google, iCloud, Outlook)
+  const [connectOpen, setConnectOpen] = useState(false);
+  const exportAll = () => setConnectOpen(true);
+  const connect = (service, url) => {
     if (events.length === 0) return gooeyToast(t.right.exportEmpty);
     downloadCalendar(events, people, t.calendarName);
+    window.open(url, "_blank", "noopener,noreferrer");
     EXPORTED.set("yes");
-    gooeyToast.success(t.right.exported, { description: t.right.exportedBody });
+    setConnectOpen(false);
+    gooeyToast.success(t.connect.saved, { description: t.connect.how[service] });
   };
   // a plan found or picked: open it, and move the calendar to its day
   const openPlan = (ev) => {
@@ -300,6 +306,8 @@ function Planner({ t, lang }) {
           />
         </div>
       )}
+
+      <CalendarConnect open={connectOpen} onOpenChange={setConnectOpen} t={t} onConnect={connect} />
 
       <EventDialog
         open={editing != null}

@@ -1180,6 +1180,21 @@
         "restored": "Put back",
         "added": "Added to your planner",
         "invite": "Email the invite"
+      },
+      "connect": {
+        "title": "Add calendar account",
+        "body": "Keep your health plans beside your personal and work calendars.",
+        "close": "Close",
+        "google": "Connect Google Calendar",
+        "icloud": "Connect iCloud Calendar",
+        "outlook": "Connect Outlook Calendar",
+        "note": "For now Oneg saves your plans as a calendar file (oneg-planner.ics) and opens your calendar to add it. Keeping them in step both ways comes with Oneg accounts.",
+        "saved": "Calendar file saved",
+        "how": {
+          "google": "In Google Calendar, under Import, pick oneg-planner.ics from your downloads, then Import.",
+          "icloud": "On an iPhone or Mac, open oneg-planner.ics and choose Add. On iCloud.com, use Import.",
+          "outlook": "In Outlook, choose Upload from file, pick oneg-planner.ics, then Import."
+        }
       }
     }
   }

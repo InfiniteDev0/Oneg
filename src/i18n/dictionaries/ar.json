@@ -1180,6 +1180,21 @@
         "restored": "أُعيدت",
         "added": "أُضيفت إلى مخطِّطك",
         "invite": "إرسال الدعوة بالبريد"
+      },
+      "connect": {
+        "title": "إضافة حساب تقويم",
+        "body": "احتفظ بخططك الصحية بجانب تقويماتك الشخصية وتقويمات العمل.",
+        "close": "إغلاق",
+        "google": "ربط تقويم Google",
+        "icloud": "ربط تقويم iCloud",
+        "outlook": "ربط تقويم Outlook",
+        "note": "حاليًا يحفظ Oneg خططك في ملف تقويم (oneg-planner.ics) ويفتح تقويمك لإضافته. المزامنة في الاتجاهين تأتي مع حسابات Oneg.",
+        "saved": "تم حفظ ملف التقويم",
+        "how": {
+          "google": "في تقويم Google، ضمن Import، اختر oneg-planner.ics من التنزيلات، ثم Import.",
+          "icloud": "على iPhone أو Mac، افتح oneg-planner.ics واختر Add. على iCloud.com، استخدم Import.",
+          "outlook": "في Outlook، اختر Upload from file، ثم oneg-planner.ics، ثم Import."
+        }
       }
     }
   }

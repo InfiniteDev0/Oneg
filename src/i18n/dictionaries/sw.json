@@ -1180,6 +1180,21 @@
         "restored": "Imerudishwa",
         "added": "Imeongezwa kwenye mpangaji wako",
         "invite": "Tuma mwaliko kwa barua pepe"
+      },
+      "connect": {
+        "title": "Ongeza akaunti ya kalenda",
+        "body": "Weka mipango yako ya afya kando ya kalenda zako binafsi na za kazi.",
+        "close": "Funga",
+        "google": "Unganisha Google Calendar",
+        "icloud": "Unganisha iCloud Calendar",
+        "outlook": "Unganisha Outlook Calendar",
+        "note": "Kwa sasa Oneg huhifadhi mipango yako kama faili ya kalenda (oneg-planner.ics) na kufungua kalenda yako ili uiongeze. Kuzilinganisha pande zote mbili kutakuja na akaunti za Oneg.",
+        "saved": "Faili ya kalenda imehifadhiwa",
+        "how": {
+          "google": "Kwenye Google Calendar, chini ya Import, chagua oneg-planner.ics kutoka kwenye vipakuliwa, kisha Import.",
+          "icloud": "Kwenye iPhone au Mac, fungua oneg-planner.ics na uchague Add. Kwenye iCloud.com, tumia Import.",
+          "outlook": "Kwenye Outlook, chagua Upload from file, chagua oneg-planner.ics, kisha Import."
+        }
       }
     }
   }

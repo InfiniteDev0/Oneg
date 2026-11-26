@@ -1180,6 +1180,21 @@
         "restored": "Dib loo celiyay",
         "added": "Waa lagu daray qorshahaaga",
         "invite": "Iimayl ku dir martiqaadka"
+      },
+      "connect": {
+        "title": "Ku dar akoon kalandar",
+        "body": "Qorshayaashaada caafimaadka ku hay agagaarka kalandarradaada shakhsiga iyo shaqada.",
+        "close": "Xir",
+        "google": "Ku xir Google Calendar",
+        "icloud": "Ku xir iCloud Calendar",
+        "outlook": "Ku xir Outlook Calendar",
+        "note": "Hadda Oneg wuxuu qorshayaashaada u kaydiyaa fayl kalandar ah (oneg-planner.ics) wuxuuna furaa kalandarkaaga si aad ugu darto. Is-waafajinta labada dhinac waxay la iman doontaa akoonnada Oneg.",
+        "saved": "Faylka kalandarka waa la kaydiyay",
+        "how": {
+          "google": "Google Calendar, qaybta Import, ka dooro oneg-planner.ics soo dejintaada, kadib Import.",
+          "icloud": "iPhone ama Mac, fur oneg-planner.ics oo dooro Add. iCloud.com, isticmaal Import.",
+          "outlook": "Outlook, dooro Upload from file, dooro oneg-planner.ics, kadib Import."
+        }
       }
     }
   }

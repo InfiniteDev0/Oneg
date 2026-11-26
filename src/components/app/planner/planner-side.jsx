@@ -162,8 +162,7 @@ export function PlannerSide({ t, lang, anchor, events, people, hidden, onPick, o
           <button
             type="button"
             onClick={onExport}
-            disabled={events.length === 0}
-            className={cn(ROW, "w-full cursor-pointer text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-50")}
+            className={cn(ROW, "w-full cursor-pointer text-muted-foreground hover:text-foreground")}
           >
             <CalendarArrowUp className="size-4" />
             {s.export}
