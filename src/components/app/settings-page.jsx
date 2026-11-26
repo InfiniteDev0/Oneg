@@ -1,24 +1,23 @@
 "use client";
 
-// Settings, in the middle of the screen as the Themes dialog (same panel grey, no edge, the
-// shadow lifts it), but wider: the sections down the left, the one picked on the right.
+// Settings, its own page (/settings) in the main panel: the sections down the left, the one
+// picked on the right, kept in the address (?section=).
 //   Profile        your name, phone, date of birth and country (the email is the sign-in's)
 //   Notifications  mute, the count on the tab, health alerts
 //   Language       Oneg's four, with their flags
 //   Appearance     the Themes dialog's own body
-// It opens from the profile menu (you at the top → Profile, Settings → where you left it) and
-// from anywhere with openSettings(section).
+// The profile menu opens it: you at the top → Profile, Settings → Settings.
 
 import { useEffect, useMemo, useState } from "react";
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { gooeyToast } from "goey-toast";
-import { Bell, Check, ChevronDown, Languages, Palette, UserRound, X } from "lucide-react";
+import { Bell, Check, ChevronDown, Languages, Palette, UserRound } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/motion/switch";
 import { Flag } from "@/components/flag";
 import { useSwitchLocale } from "@/components/landing/use-switch-locale";
 import { LOCALE_FLAG, localeNames, locales } from "@/i18n/config";
-import { ALERTS, MUTED, OPEN_SETTINGS, TAB_COUNT, initialsOf, saveProfile, usePref, useProfile } from "@/lib/account";
+import { ALERTS, MUTED, TAB_COUNT, initialsOf, saveProfile, usePref, useProfile } from "@/lib/account";
 import { COUNTRIES } from "@/lib/areas";
 import { DEMO_ACCOUNT } from "@/lib/demo-account";
 import { cn } from "@/lib/utils";
@@ -173,7 +172,7 @@ function NotificationsSection({ s }) {
   );
 }
 
-function LanguageSection({ lang, onPicked }) {
+function LanguageSection({ lang }) {
   const switchLocale = useSwitchLocale();
   return (
     <div className="flex flex-col gap-1">
@@ -181,11 +180,7 @@ function LanguageSection({ lang, onPicked }) {
         <button
           key={code}
           type="button"
-          onClick={() => {
-            if (code === lang) return;
-            onPicked();
-            switchLocale(code);
-          }}
+          onClick={() => code !== lang && switchLocale(code)}
           aria-pressed={code === lang}
           className={cn(
             "flex h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-start text-sm transition-colors hover:bg-foreground/[0.05]",
@@ -201,71 +196,55 @@ function LanguageSection({ lang, onPicked }) {
   );
 }
 
-export function SettingsDialog({ t, lang }) {
+export function SettingsPage({ t, lang }) {
   const s = t.settings;
-  const [open, setOpen] = useState(false);
-  const [section, setSection] = useState("profile");
-
-  useEffect(() => {
-    const onOpen = (e) => {
-      if (e.detail?.section) setSection(e.detail.section);
-      setOpen(true);
-    };
-    window.addEventListener(OPEN_SETTINGS, onOpen);
-    return () => window.removeEventListener(OPEN_SETTINGS, onOpen);
-  }, []);
-
+  const router = useRouter();
+  const pathname = usePathname();
+  // the section is in the address (?section=), so the profile menu can open one and a refresh stays
+  const asked = useSearchParams().get("section");
+  const section = SECTIONS.some(([key]) => key === asked) ? asked : "profile";
+  const choose = (key) => router.replace(key === "profile" ? pathname : `${pathname}?section=${key}`, { scroll: false });
   const words = s[section];
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/40 duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Popup className="fixed start-1/2 top-1/2 z-50 flex h-[min(38rem,calc(100dvh-2rem))] w-[min(52rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-white text-foreground shadow-2xl outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 md:flex-row rtl:translate-x-1/2 dark:bg-[oklch(0.222_0.004_84.4)]">
-          {/* the sections: down the left on a computer, across the top on a phone */}
-          <nav className="flex shrink-0 flex-col gap-1 border-b border-border p-3 md:w-56 md:border-e md:border-b-0">
-            <DialogPrimitive.Title className="px-2.5 pt-1 pb-2 text-lg font-semibold">{s.title}</DialogPrimitive.Title>
-            <div className="scrollbar-none flex gap-1 overflow-x-auto md:flex-col">
-              {SECTIONS.map(([key, Icon]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setSection(key)}
-                  aria-current={section === key ? "page" : undefined}
-                  className={cn(
-                    "flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors",
-                    section === key ? "bg-foreground/[0.07] font-medium text-foreground" : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
-                  )}
-                >
-                  <Icon className="size-4" />
-                  {s.nav[key]}
-                </button>
-              ))}
-            </div>
-          </nav>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-12">
+      <h1 className="text-2xl font-bold tracking-tight">{s.title}</h1>
 
-          <div className="relative flex min-h-0 flex-1 flex-col">
-            <DialogPrimitive.Close
-              aria-label={s.close}
-              className="absolute end-3 top-3 grid size-8 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
-            >
-              <X className="size-4.5" />
-            </DialogPrimitive.Close>
-            <div className="scrollbar-pill min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6">
-              <h2 className="pe-10 text-base font-semibold">{words.heading}</h2>
-              <DialogPrimitive.Description className="mt-1 mb-5 text-[13px] text-muted-foreground">{words.body}</DialogPrimitive.Description>
-              {section === "profile" && <ProfileSection s={words} lang={lang} />}
-              {section === "notifications" && <NotificationsSection s={words} />}
-              {section === "language" && <LanguageSection lang={lang} onPicked={() => setOpen(false)} />}
-              {section === "appearance" && (
-                <div className="flex flex-col gap-5">
-                  <ThemesBody t={t.themes} />
-                </div>
-              )}
-            </div>
+      <div className="flex flex-col gap-6 md:flex-row md:gap-10">
+        {/* the sections: down the left on a computer, across the top on a phone */}
+        <nav aria-label={s.title} className="shrink-0 md:w-52">
+          <div className="scrollbar-none flex gap-1 overflow-x-auto md:sticky md:top-0 md:flex-col">
+            {SECTIONS.map(([key, Icon]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => choose(key)}
+                aria-current={section === key ? "page" : undefined}
+                className={cn(
+                  "flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors",
+                  section === key ? "bg-foreground/[0.07] font-medium text-foreground" : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
+                )}
+              >
+                <Icon className="size-4" />
+                {s.nav[key]}
+              </button>
+            ))}
           </div>
-        </DialogPrimitive.Popup>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+        </nav>
+
+        <section className="min-w-0 max-w-2xl flex-1">
+          <h2 className="text-lg font-semibold">{words.heading}</h2>
+          <p className="mt-1 mb-6 text-sm text-muted-foreground">{words.body}</p>
+          {section === "profile" && <ProfileSection s={words} lang={lang} />}
+          {section === "notifications" && <NotificationsSection s={words} />}
+          {section === "language" && <LanguageSection lang={lang} />}
+          {section === "appearance" && (
+            <div className="flex flex-col gap-6">
+              <ThemesBody t={t.themes} />
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }

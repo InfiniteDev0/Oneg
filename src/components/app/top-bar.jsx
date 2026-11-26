@@ -14,6 +14,7 @@ import {
   AppWindow,
   Bell,
   ChevronDown,
+  ChevronLeft,
   ClipboardList,
   Clock,
   Download,
@@ -41,8 +42,8 @@ import {
   VolumeX,
   Wallet,
 } from "lucide-react";
-import { MUTED, initialsOf, openSettings, usePref, useProfile } from "@/lib/account";
-import { SettingsDialog } from "./settings-dialog";
+import { createPortal } from "react-dom";
+import { MUTED, initialsOf, usePref, useProfile } from "@/lib/account";
 import { MorphPopover, MorphPopoverContent, MorphPopoverTrigger } from "@/components/motion/popover-morph";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { OPEN_LARA } from "@/components/lara/lara-chat";
@@ -219,28 +220,38 @@ function ProfileMenu({ t, lang }) {
     if (muted) gooeyToast.success(s.unmuted);
     else gooeyToast.success(s.muted, { description: s.mutedBody });
   };
-  const settings = (section) => {
-    setOpen(false);
-    openSettings(section);
-  };
   const [themesOpen, setThemesOpen] = useState(false);
-  // the language list, opened under its row
-  const [langOpen, setLangOpen] = useState(false);
+  // the languages, in their own box beside the menu (outside it, level with the row);
+  // where it goes, or null while it's shut
+  const [langAt, setLangAt] = useState(null);
+  const toggleLang = (e) => {
+    if (langAt) return setLangAt(null);
+    const row = e.currentTarget.getBoundingClientRect();
+    const panel = e.currentTarget.closest("[data-morph-popover-portal]")?.getBoundingClientRect() ?? row;
+    const rtl = document.documentElement.dir === "rtl";
+    setLangAt({ top: row.top - 6, rtl, edge: rtl ? panel.right + 8 : window.innerWidth - panel.left + 8 });
+  };
+  const changeOpen = (next) => {
+    setOpen(next);
+    if (!next) setLangAt(null);
+  };
   const switchLocale = useSwitchLocale();
   const router = useRouter();
   const go = (path) => {
-    setOpen(false);
+    changeOpen(false);
     router.push(`/${lang}/app${path}`);
   };
+  // Settings is a page: you at the top opens it on Profile
+  const settings = (section) => go(section ? `/settings?section=${section}` : "/settings");
   const logOut = () => {
-    setOpen(false);
+    changeOpen(false);
     endDemoSession();
     gooeyToast.success(p.signedOut, { description: p.signedOutBody });
     router.push(`/${lang}/auth`);
   };
 
   return (
-    <MorphPopover open={open} onOpenChange={setOpen}>
+    <MorphPopover open={open} onOpenChange={changeOpen}>
       <MorphPopoverTrigger>
         <button
           type="button"
@@ -287,39 +298,51 @@ function ProfileMenu({ t, lang }) {
             onClick={toggleMute}
           />
           <MenuAction icon={<Settings size={18} />} label={p.settings} onClick={() => settings()} />
-          <MenuAction icon={<Palette size={18} />} label={p.themes} onClick={() => { setOpen(false); setThemesOpen(true); }} />
-          {/* the app's language: the same page in another one, remembered */}
+          <MenuAction icon={<Palette size={18} />} label={p.themes} onClick={() => { changeOpen(false); setThemesOpen(true); }} />
+          {/* the app's language: the same page in another one, remembered. The four open in a
+              box of their own beside the menu, not under the row */}
           <MenuAction
             icon={<Languages size={18} />}
             label={p.language}
+            isActive={!!langAt}
             extra={
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 {localeNames[lang]}
-                <ChevronDown size={14} className={cn("transition-transform", langOpen && "rotate-180")} />
+                <ChevronLeft size={14} className="rtl:rotate-180" />
               </span>
             }
-            onClick={() => setLangOpen((v) => !v)}
+            onClick={toggleLang}
           />
-          {langOpen && (
-            <div className="ms-6 space-y-0.5 border-s border-border ps-2">
-              {locales.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    setLangOpen(false);
-                    if (code !== lang) switchLocale(code);
-                  }}
-                  className="flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-start text-[13px] transition-colors hover:bg-accent hover:text-accent-foreground"
-                >
-                  <Flag code={LOCALE_FLAG[code]} />
-                  <span className="flex-1">{localeNames[code]}</span>
-                  {code === lang && <Check size={14} />}
-                </button>
-              ))}
-            </div>
-          )}
+          {langAt &&
+            createPortal(
+              // outside the menu's clipped panel; a press in here isn't "outside" for the menu
+              <div
+                role="menu"
+                aria-label={p.language}
+                onPointerDown={(e) => e.stopPropagation()}
+                style={{ top: langAt.top, [langAt.rtl ? "left" : "right"]: langAt.edge }}
+                className="fixed z-[10000] w-56 rounded-[14px] bg-background p-1.5 shadow-xl ring-1 ring-foreground/10 duration-100 animate-in fade-in-0 zoom-in-95"
+              >
+                {locales.map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={code === lang}
+                    onClick={() => {
+                      changeOpen(false);
+                      if (code !== lang) switchLocale(code);
+                    }}
+                    className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-start text-[13px] transition-colors hover:bg-accent hover:text-accent-foreground"
+                  >
+                    <Flag code={LOCALE_FLAG[code]} />
+                    <span className="flex-1">{localeNames[code]}</span>
+                    {code === lang && <Check size={14} />}
+                  </button>
+                ))}
+              </div>,
+              document.body
+            )}
           <MenuAction icon={<Keyboard size={18} />} label={p.shortcuts} onClick={() => go("/shortcuts")} />
           <MenuAction icon={<Download size={18} />} label={p.download} extra={<ExternalLink size={14} />} onClick={() => go("/download")} />
           <MenuAction icon={<HelpCircle size={18} />} label={p.help} onClick={() => go("/help")} />
@@ -343,7 +366,7 @@ function ProfileMenu({ t, lang }) {
               showPin
               pinLabel={p.pin}
               onClick={() => {
-                setOpen(false);
+                changeOpen(false);
                 openLara();
               }}
             />
@@ -418,7 +441,6 @@ export function TopBar({ t, lang, onSearch, searching = false }) {
         <EmergencyButton t={t} />
         <NotificationsButton t={t} lang={lang} />
         <ProfileMenu t={t} lang={lang} />
-        <SettingsDialog t={t} lang={lang} />
       </div>
     </div>
   );

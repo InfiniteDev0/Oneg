@@ -3,15 +3,11 @@
 // Your settings, kept on this device until accounts are on Supabase:
 //   notifications  muted or not, the count on the browser tab, health alerts
 //   profile        the details doctors and hospitals see (name, phone, born, country)
-// Settings opens from anywhere with the OPEN_SETTINGS event ({ detail: { section } }).
+// Settings is a page: /settings, with ?section= for the one to open.
 
 import { useSyncExternalStore } from "react";
 import { createPreference } from "./preference";
 import { DEMO_ACCOUNT } from "./demo-account";
-
-export const OPEN_SETTINGS = "oneg:open-settings";
-export const openSettings = (section) =>
-  window.dispatchEvent(new CustomEvent(OPEN_SETTINGS, { detail: { section } }));
 
 export const MUTED = createPreference("oneg:notifications-muted", ["on", "muted"], "on");
 export const TAB_COUNT = createPreference("oneg:notifications-tab", ["on", "off"], "on");
