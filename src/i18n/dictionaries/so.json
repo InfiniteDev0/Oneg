@@ -1566,7 +1566,21 @@
             "from": "Rugta ilkaha"
           }
         }
-      }
+      },
+      "search": "Raadi dhaqdhaqaaqa",
+      "clearSearch": "Tirtir",
+      "kinds": {
+        "all": "Dhammaan",
+        "topup": "Lacag-shubid",
+        "pay": "Lacag-bixin",
+        "send": "La diray",
+        "withdraw": "La-bixid"
+      },
+      "noMatch": "Dhaqdhaqaaq ku habboon ma jiro",
+      "showAll": "Muuji dhaqdhaqaaqa oo dhan",
+      "hideSide": "Xir dhinaca boorsada",
+      "showSide": "Fur dhinaca boorsada",
+      "resize": "Jiid si aad u beddesho cabbirka, ama geeska si aad u xirto"
     }
   }
 }

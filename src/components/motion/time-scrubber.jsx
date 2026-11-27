@@ -61,7 +61,7 @@ const wrap = (m) => ((m % DAY) + DAY) % DAY;
    It smears a little while it rolls: a short blur restarted on
    every change, two names taken in turn because re-applying the
    same one does not replay. */
-function Digit({ d }) {
+export function Digit({ d }) {
   // Milo: kept in state rather than refs (React's rules don't allow a ref to change during render);
   // the same thing — the flip alternates each time the digit changes, decided in that render
   const [prev, setPrev] = useState(d);

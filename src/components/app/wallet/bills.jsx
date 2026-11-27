@@ -10,6 +10,20 @@ import { FlaskConical, HeartPulse, Hospital, Pill, ShieldCheck, Stethoscope } fr
 import { cn } from "@/lib/utils";
 import { kes, payBill } from "@/lib/wallet";
 
+// each kind in its own soft colour, so they tell apart at a glance (transactions use these too)
+export const TINT = {
+  pharmacy: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+  consultation: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+  lab: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
+  therapy: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+  insurance: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  hospital: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
+  topup: "bg-green-500/15 text-green-600 dark:text-green-400",
+  send: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
+  pay: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+  withdraw: "bg-orange-500/15 text-orange-600 dark:text-orange-400",
+};
+
 const ICONS = { consultation: Stethoscope, lab: FlaskConical, pharmacy: Pill, therapy: HeartPulse, insurance: ShieldCheck, hospital: Hospital };
 
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -52,7 +66,7 @@ export function Bills({ bills, b, lang, onTopUp }) {
     const w = isPaid ? null : when(bill);
     return (
       <div className="flex items-center gap-3 border-b border-border py-3 last:border-0">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground/[0.08]">
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", TINT[bill.category] ?? "bg-foreground/[0.08]")}>
           <Icon className="size-4" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">

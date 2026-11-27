@@ -9,7 +9,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDownToLine, ArrowUpRight, FlaskConical, HeartPulse, Hospital, Pill, Send, ShieldCheck, Stethoscope, TrendingUp } from "lucide-react";
+import { PanelLeft, ArrowDownToLine, ArrowUpRight, FlaskConical, HeartPulse, Hospital, Pill, Search, Send, ShieldCheck, Stethoscope, TrendingUp, X } from "lucide-react";
 import { CardFolder } from "@/components/motion/card-folder";
 import { cn } from "@/lib/utils";
 import { useProfile } from "@/lib/account";
@@ -17,8 +17,11 @@ import { useFamily } from "@/lib/planner";
 import { useDoctors } from "@/lib/my-doctors";
 import { useSaved } from "@/lib/collections";
 import { TIERS, clearDemo, kes, loadDemo, useWallet } from "@/lib/wallet";
-import { Bills } from "./bills";
+import { Bills, TINT } from "./bills";
 import { motion } from "motion/react";
+import { createPreference } from "@/lib/preference";
+import { usePref } from "@/lib/account";
+import { RollNumber } from "@/components/motion/roll-number";
 import { CardArt, FINISH } from "./card-art";
 import { MoneyFlow } from "./money-flow";
 
@@ -28,6 +31,9 @@ const TILES = [
   { type: "pay", icon: HeartPulse },
   { type: "withdraw", icon: ArrowDownToLine },
 ];
+// the wallet's side (card, tiers, actions): open or closed, remembered
+const WALLET_SIDE = createPreference("oneg:wallet-side", ["open", "closed"], "open");
+
 const TX_ICON = { topup: TrendingUp, send: Send, pay: HeartPulse, withdraw: ArrowDownToLine };
 // a payment for care shows what it was for
 const CATEGORY_ICON = { consultation: Stethoscope, lab: FlaskConical, pharmacy: Pill, therapy: HeartPulse, insurance: ShieldCheck, hospital: Hospital };
@@ -46,6 +52,7 @@ function Wallet({ w, lang }) {
   const doctors = useDoctors();
   const hospitals = useSaved().filter((x) => x.type === "hospital");
   const [details, setDetails] = useState(false);
+  const sideOpen = usePref(WALLET_SIDE) === "open";
   // the right side's tab: Bills or Transactions (remembered)
   const [side, setSide] = useState(() => {
     try {
@@ -62,6 +69,9 @@ function Wallet({ w, lang }) {
       // not remembered
     }
   };
+  // Transactions: what's searched for, and which kind
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState("all");
   const dueBills = (wallet.bills ?? []).filter((x) => x.status !== "paid");
   const owed = dueBills.reduce((sum, x) => sum + x.amount, 0);
   // the first time the wallet opens empty, it fills with demo health spending and bills
@@ -87,7 +97,14 @@ function Wallet({ w, lang }) {
   const today = new Date().toDateString();
   const yesterday = new Date(Date.now() - 86400000).toDateString();
   const groups = [];
-  for (const tx of wallet.transactions) {
+  const q = query.trim().toLowerCase();
+  const digitsOnly = q.replace(/[^\d]/g, "");
+  const shownTx = wallet.transactions.filter(
+    (tx) =>
+      (kind === "all" || tx.type === kind) &&
+      (!q || [tx.title, tx.sub].some((x) => x?.toLowerCase().includes(q)) || (digitsOnly && String(Math.abs(tx.amount)).includes(digitsOnly)))
+  );
+  for (const tx of shownTx) {
     const key = dayOf(tx.at);
     const group = groups.find((g) => g.key === key);
     if (group) group.items.push(tx);
@@ -102,171 +119,245 @@ function Wallet({ w, lang }) {
 
   const tierLabel = w.tiers[wallet.tier];
 
-  return (
-    // two sides, each scrolling on its own on a computer (one page on a phone)
-    <div className="scrollbar-pill absolute inset-0 overflow-y-auto lg:overflow-hidden">
-      <div className="grid gap-8 p-6 lg:h-full lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-0 lg:p-0">
-        {/* left: balance, card, tiers, tiles */}
-        <section className="scrollbar-pill flex flex-col gap-5 lg:overflow-y-auto lg:border-e lg:border-border lg:p-7">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">{w.title}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">{w.balance}</p>
-              <p className="text-4xl font-bold tracking-tight tabular-nums">{kes(wallet.balance, lang)}</p>
-            </div>
-            <span className="mt-1 flex flex-col items-end gap-2">
-              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300" title={w.demoBody}>
-                {w.demo}
-              </span>
-              {/* sample spending and bills, to try the wallet with; cleared without touching yours */}
-              <button
-                type="button"
-                onClick={() => (wallet.demoLoaded ? clearDemo() : loadDemo(w.sample))}
-                className="cursor-pointer text-xs font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
-              >
-                {wallet.demoLoaded ? w.clearSample : w.loadSample}
-              </button>
-            </span>
-          </div>
-
-          <div className="flex justify-center">
-            <CardFolder
-              title={tierLabel}
-              cardNumber={wallet.card.number}
-              expiry={wallet.card.expiry}
-              cvv={wallet.card.cvv}
-              detailsVisible={details}
-              onDetailsVisibleChange={setDetails}
-              labels={w.card}
-              className="w-full max-w-[22rem]"
-              card={<CardArt tier={wallet.tier} tierLabel={tierLabel} name={profile.name} number={wallet.card.number} detailsVisible={details} healthLabel={w.cardHealth} />}
-            />
-          </div>
-
-          {/* the tiers: Black is Standard; the others come with Oneg's plans */}
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">{w.tiersTitle}</p>
-            <div className="grid grid-cols-5 gap-2">
-              {TIERS.map((tier) => {
-                const mine = tier === wallet.tier;
-                const body = (
-                  <>
-                    <span className="h-7 w-full rounded-md border border-foreground/10" style={{ background: FINISH[tier].bg }} />
-                    <span className="truncate text-[11px] font-medium">{w.tiers[tier]}</span>
-                  </>
-                );
-                return mine ? (
-                  <span key={tier} className="flex flex-col items-center gap-1 rounded-lg p-1.5 ring-2 ring-foreground" title={w.yourTier}>
-                    {body}
-                  </span>
-                ) : (
-                  <Link key={tier} href={`/${lang}/app/upgrade`} title={w.upgradeTo.replace("{tier}", w.tiers[tier])} className="flex flex-col items-center gap-1 rounded-lg p-1.5 opacity-70 transition-opacity hover:opacity-100">
-                    {body}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            {TILES.map(({ type, icon: Icon }) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => openFlow(type)}
-                className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl bg-foreground/[0.04] px-3 text-start transition-colors hover:bg-foreground/[0.08]"
-              >
-                <span className="grid size-7 place-items-center rounded-full bg-foreground/[0.08] text-muted-foreground">
-                  <Icon className="size-3.5" />
-                </span>
-                <span className="truncate text-[13px] font-semibold">{w.tiles[type]}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* right: bills to pay, then transactions, by day */}
-        <section className="flex min-w-0 flex-col lg:min-h-0 lg:overflow-hidden">
-          {/* Bills | Transactions, as the topic pages' tabs (the pill slides to the one picked); this
-              row stays put while the list under it scrolls */}
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border pb-3 lg:px-7 lg:pt-7">
-            <div role="tablist" className="flex rounded-md bg-black/[0.06] p-0.5 dark:bg-white/[0.08]">
-              {[
-                ["bills", w.bills.title, dueBills.length],
-                ["transactions", w.transactions, 0],
-              ].map(([value, label, n]) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="tab"
-                  aria-selected={side === value}
-                  onClick={() => chooseSide(value)}
-                  className={cn(
-                    "relative flex cursor-pointer items-center gap-1.5 rounded-[5px] px-3.5 py-1.5 text-sm font-medium outline-none transition-colors",
-                    side === value ? "text-background" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {side === value && <motion.span layoutId="wallet-tab" transition={{ type: "spring", stiffness: 245, damping: 36, mass: 1.2 }} className="absolute inset-0 rounded-[5px] bg-foreground" />}
-                  <span className="relative">{label}</span>
-                  {n > 0 && <span className="relative text-xs tabular-nums opacity-70">{n}</span>}
-                </button>
-              ))}
-            </div>
-            {side === "bills" && owed > 0 && <span className="text-sm text-muted-foreground">{w.bills.owed.replace("{amount}", kes(owed, lang))}</span>}
-          </div>
-
-          <div className="scrollbar-pill flex flex-col gap-3 pt-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-7 lg:pb-7">
-          {side === "bills" ? (
-            <Bills bills={wallet.bills ?? []} b={w.bills} lang={lang} onTopUp={() => openFlow("topup")} />
-          ) : groups.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border px-6 py-16 text-center">
-              <span className="grid size-12 place-items-center rounded-full bg-muted">
-                <ArrowUpRight className="size-5 text-muted-foreground" />
-              </span>
-              <p className="font-semibold">{w.empty}</p>
-              <p className="max-w-sm text-sm text-muted-foreground">{w.emptyBody}</p>
-              <div className="flex flex-wrap justify-center gap-2">
-                <button type="button" onClick={() => openFlow("topup")} className="h-9 cursor-pointer rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90">
-                  {w.tiles.topup}
-                </button>
-                <button type="button" onClick={() => loadDemo(w.sample)} className="h-9 cursor-pointer rounded-full border border-border px-4 text-sm font-medium transition-colors hover:bg-foreground/[0.05]">
-                  {w.loadSample}
-                </button>
+  // the two sides (the right alone, with the left closed)
+  // left: balance, card, tiers, tiles
+  const left = (
+          <section className="flex flex-col gap-5 lg:p-7">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">{w.title}</h1>
+                <p className="mt-1 text-sm text-muted-foreground">{w.balance}</p>
+                <p className="text-4xl font-bold tracking-tight">
+                  {/* rolls when it changes, as the Time scrubber's digits */}
+                  <RollNumber value={kes(wallet.balance, lang)} />
+                </p>
               </div>
+              <span className="mt-1 flex flex-col items-end gap-2">
+                <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300" title={w.demoBody}>
+                  {w.demo}
+                </span>
+                {/* sample spending and bills, to try the wallet with; cleared without touching yours */}
+                <button
+                  type="button"
+                  onClick={() => (wallet.demoLoaded ? clearDemo() : loadDemo(w.sample))}
+                  className="cursor-pointer text-xs font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+                >
+                  {wallet.demoLoaded ? w.clearSample : w.loadSample}
+                </button>
+              </span>
             </div>
-          ) : (
-            groups.map((g) => (
-              <div key={g.key} className="flex flex-col">
-                <p className="py-2 text-xs text-muted-foreground">{groupLabel(g)}</p>
-                {g.items.map((tx) => {
-                  const Icon = CATEGORY_ICON[tx.category] ?? TX_ICON[tx.type] ?? ArrowUpRight;
-                  return (
-                    <div key={tx.id} className="flex items-center gap-3 border-b border-border py-3 last:border-0">
-                      <span className="w-12 shrink-0 text-xs text-muted-foreground tabular-nums">
-                        {new Date(tx.at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}
-                      </span>
-                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground/[0.08]">
-                        <Icon className="size-4" />
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate font-medium">{tx.title}</span>
-                        <span className="truncate text-xs text-muted-foreground">{tx.sub}</span>
-                      </span>
-                      <span className="flex shrink-0 flex-col items-end">
-                        <span className={cn("font-semibold tabular-nums", tx.amount > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-foreground")}>
-                          {tx.amount > 0 ? "+" : "−"}
-                          {kes(tx.amount, lang)}
-                        </span>
-                        {tx.demo && <span className="text-[10px] text-muted-foreground uppercase">{w.demo}</span>}
-                      </span>
-                    </div>
+  
+            <div className="flex justify-center">
+              <CardFolder
+                title={tierLabel}
+                cardNumber={wallet.card.number}
+                expiry={wallet.card.expiry}
+                cvv={wallet.card.cvv}
+                detailsVisible={details}
+                onDetailsVisibleChange={setDetails}
+                labels={w.card}
+                className="w-full max-w-[22rem]"
+                card={<CardArt tier={wallet.tier} tierLabel={tierLabel} name={profile.name} number={wallet.card.number} detailsVisible={details} healthLabel={w.cardHealth} />}
+              />
+            </div>
+  
+            {/* the tiers: Black is Standard; the others come with Oneg's plans */}
+            <div className="flex flex-col gap-2">
+              <p className="text-sm font-medium">{w.tiersTitle}</p>
+              <div className="grid grid-cols-5 gap-2">
+                {TIERS.map((tier) => {
+                  const mine = tier === wallet.tier;
+                  const body = (
+                    <>
+                      <span className="h-7 w-full rounded-md border border-foreground/10" style={{ background: FINISH[tier].bg }} />
+                      <span className="truncate text-[11px] font-medium">{w.tiers[tier]}</span>
+                    </>
+                  );
+                  return mine ? (
+                    <span key={tier} className="flex flex-col items-center gap-1 rounded-lg p-1.5 ring-2 ring-foreground" title={w.yourTier}>
+                      {body}
+                    </span>
+                  ) : (
+                    <Link key={tier} href={`/${lang}/app/upgrade`} title={w.upgradeTo.replace("{tier}", w.tiers[tier])} className="flex flex-col items-center gap-1 rounded-lg p-1.5 opacity-70 transition-opacity hover:opacity-100">
+                      {body}
+                    </Link>
                   );
                 })}
               </div>
-            ))
-          )}
-          </div>
-        </section>
+            </div>
+  
+            <div className="grid grid-cols-2 gap-2">
+              {TILES.map(({ type, icon: Icon }) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => openFlow(type)}
+                  className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl bg-foreground/[0.04] px-3 text-start transition-colors hover:bg-foreground/[0.08]"
+                >
+                  <span className="grid size-7 place-items-center rounded-full bg-foreground/[0.08] text-muted-foreground">
+                    <Icon className="size-3.5" />
+                  </span>
+                  <span className="truncate text-[13px] font-semibold">{w.tiles[type]}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+  );
+  // right: bills to pay, then transactions, by day
+  const right = (
+          <section className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-hidden">
+            {/* Bills | Transactions, as the topic pages' tabs (the pill slides to the one picked); this
+                row stays put while the list under it scrolls */}
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border pb-3 lg:px-7 lg:pt-7">
+              <div className="flex items-center gap-2">
+              {/* close the wallet's side (or open it again); the drag line closes it at the edge too */}
+              <button
+                type="button"
+                onClick={() => WALLET_SIDE.set(sideOpen ? "closed" : "open")}
+                aria-label={sideOpen ? w.hideSide : w.showSide}
+                title={sideOpen ? w.hideSide : w.showSide}
+                aria-pressed={!sideOpen}
+                className="hidden size-8 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground lg:grid"
+              >
+                <PanelLeft className="size-4.5 rtl:-scale-x-100" />
+              </button>
+              <div role="tablist" className="flex rounded-md bg-black/[0.06] p-0.5 dark:bg-white/[0.08]">
+                {[
+                  ["bills", w.bills.title, dueBills.length],
+                  ["transactions", w.transactions, 0],
+                ].map(([value, label, n]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="tab"
+                    aria-selected={side === value}
+                    onClick={() => chooseSide(value)}
+                    className={cn(
+                      "relative flex cursor-pointer items-center gap-1.5 rounded-[5px] px-3.5 py-1.5 text-sm font-medium outline-none transition-colors",
+                      side === value ? "text-background" : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {side === value && <motion.span layoutId="wallet-tab" transition={{ type: "spring", stiffness: 245, damping: 36, mass: 1.2 }} className="absolute inset-0 rounded-[5px] bg-foreground" />}
+                    <span className="relative">{label}</span>
+                    {n > 0 && <span className="relative text-xs tabular-nums opacity-70">{n}</span>}
+                  </button>
+                ))}
+              </div>
+              </div>
+              {side === "bills" && owed > 0 && (
+                <span className="text-sm text-muted-foreground">
+                  {w.bills.owed.split("{amount}").map((part, i) => (i === 0 ? <span key={i}>{part}</span> : <span key={i}><RollNumber value={kes(owed, lang)} className="font-medium text-foreground" />{part}</span>))}
+                </span>
+              )}
+              {side === "transactions" && (
+                <label className="flex h-9 w-full items-center gap-2 rounded-lg bg-foreground/[0.05] px-3 focus-within:ring-2 focus-within:ring-ring sm:w-64">
+                  <Search className="size-4 shrink-0 text-muted-foreground" />
+                  <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+                    placeholder={w.search}
+                    aria-label={w.search}
+                    className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                  />
+                  {query && (
+                    <button type="button" onClick={() => setQuery("")} aria-label={w.clearSearch} className="grid size-5 cursor-pointer place-items-center rounded text-muted-foreground hover:text-foreground">
+                      <X className="size-3.5" />
+                    </button>
+                  )}
+                </label>
+              )}
+              {side === "transactions" && (
+                <div className="scrollbar-none flex w-full gap-1.5 overflow-x-auto">
+                  {["all", "topup", "pay", "send", "withdraw"].map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setKind(k)}
+                      aria-pressed={kind === k}
+                      className="h-7 shrink-0 cursor-pointer rounded-full px-3 text-[13px] text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-foreground aria-pressed:font-medium aria-pressed:text-background"
+                    >
+                      {w.kinds[k]}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+  
+            <div className="scrollbar-pill flex flex-col gap-3 pt-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-7 lg:pb-7">
+            {side === "bills" ? (
+              <Bills bills={wallet.bills ?? []} b={w.bills} lang={lang} onTopUp={() => openFlow("topup")} />
+            ) : groups.length === 0 && wallet.transactions.length > 0 ? (
+              <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
+                <p className="font-semibold">{w.noMatch}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setKind("all");
+                  }}
+                  className="cursor-pointer text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                >
+                  {w.showAll}
+                </button>
+              </div>
+            ) : groups.length === 0 ? (
+              <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border px-6 py-16 text-center">
+                <span className="grid size-12 place-items-center rounded-full bg-muted">
+                  <ArrowUpRight className="size-5 text-muted-foreground" />
+                </span>
+                <p className="font-semibold">{w.empty}</p>
+                <p className="max-w-sm text-sm text-muted-foreground">{w.emptyBody}</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button type="button" onClick={() => openFlow("topup")} className="h-9 cursor-pointer rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90">
+                    {w.tiles.topup}
+                  </button>
+                  <button type="button" onClick={() => loadDemo(w.sample)} className="h-9 cursor-pointer rounded-full border border-border px-4 text-sm font-medium transition-colors hover:bg-foreground/[0.05]">
+                    {w.loadSample}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              groups.map((g) => (
+                <div key={g.key} className="flex flex-col">
+                  <p className="py-2 text-xs text-muted-foreground">{groupLabel(g)}</p>
+                  {g.items.map((tx) => {
+                    const Icon = CATEGORY_ICON[tx.category] ?? TX_ICON[tx.type] ?? ArrowUpRight;
+                    return (
+                      <div key={tx.id} className="flex items-center gap-3 border-b border-border py-3 last:border-0">
+                        <span className="w-[4.75rem] shrink-0 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                          {new Date(tx.at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}
+                        </span>
+                        <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", TINT[tx.category] ?? TINT[tx.type] ?? "bg-foreground/[0.08]")}>
+                          <Icon className="size-4" />
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate font-medium">{tx.title}</span>
+                          <span className="truncate text-xs text-muted-foreground">{tx.sub}</span>
+                        </span>
+                        <span className="flex shrink-0 flex-col items-end">
+                          <span className={cn("font-semibold tabular-nums", tx.amount > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-foreground")}>
+                            {tx.amount > 0 ? "+" : "−"}
+                            {kes(tx.amount, lang)}
+                          </span>
+                          {tx.demo && <span className="text-[10px] text-muted-foreground uppercase">{w.demo}</span>}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))
+            )}
+            </div>
+          </section>
+  );
+
+  return (
+    <div className="scrollbar-pill absolute inset-0 flex flex-col overflow-y-auto lg:overflow-hidden">
+      {/* the wallet's side, a fixed column, and the right beside it (or the right alone, when closed) */}
+      <div className={cn("flex min-h-0 flex-1 flex-col gap-8 p-6 lg:grid lg:gap-0 lg:p-0", sideOpen ? "lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]" : "lg:grid-cols-1")}>
+        {sideOpen && <div className="scrollbar-pill lg:min-h-0 lg:overflow-y-auto lg:border-e lg:border-border">{left}</div>}
+        <div className="flex min-h-0 min-w-0 flex-col lg:overflow-hidden">{right}</div>
       </div>
 
       {flow && (

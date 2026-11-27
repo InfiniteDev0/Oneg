@@ -1566,7 +1566,21 @@
             "from": "Dental clinic"
           }
         }
-      }
+      },
+      "search": "Search transactions",
+      "clearSearch": "Clear",
+      "kinds": {
+        "all": "All",
+        "topup": "Top ups",
+        "pay": "Payments",
+        "send": "Sent",
+        "withdraw": "Withdrawals"
+      },
+      "noMatch": "No transactions match",
+      "showAll": "Show all transactions",
+      "hideSide": "Close the wallet side",
+      "showSide": "Open the wallet side",
+      "resize": "Drag to resize, or to the edge to close"
     }
   }
 }

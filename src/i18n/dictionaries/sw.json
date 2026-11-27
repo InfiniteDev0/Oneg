@@ -1566,7 +1566,21 @@
             "from": "Kliniki ya meno"
           }
         }
-      }
+      },
+      "search": "Tafuta miamala",
+      "clearSearch": "Futa",
+      "kinds": {
+        "all": "Zote",
+        "topup": "Za kuongeza",
+        "pay": "Malipo",
+        "send": "Zilizotumwa",
+        "withdraw": "Za kutoa"
+      },
+      "noMatch": "Hakuna miamala inayolingana",
+      "showAll": "Onyesha miamala yote",
+      "hideSide": "Funga upande wa pochi",
+      "showSide": "Fungua upande wa pochi",
+      "resize": "Buruta kubadilisha ukubwa, au hadi ukingoni kufunga"
     }
   }
 }
