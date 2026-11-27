@@ -27,7 +27,6 @@ export function Bills({ bills, b, lang, onTopUp }) {
   const [asking, setAsking] = useState(null); // the bill whose Pay is asking to be sure
   const open = bills.filter((x) => x.status !== "paid").sort((x, y) => x.due.localeCompare(y.due));
   const paid = bills.filter((x) => x.status === "paid").sort((x, y) => (y.paidAt ?? "").localeCompare(x.paidAt ?? ""));
-  const owed = open.reduce((sum, x) => sum + x.amount, 0);
 
   const pay = (bill) => {
     const result = payBill(bill.id, (x) => b.paidTitle.replace("{title}", x.title));
@@ -92,14 +91,10 @@ export function Bills({ bills, b, lang, onTopUp }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-semibold">{b.title}</h2>
-        {open.length > 0 && <span className="text-sm text-muted-foreground">{b.owed.replace("{amount}", kes(owed, lang))}</span>}
-      </div>
       {open.length === 0 && paid.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">{b.empty}</p>
+        <p className="rounded-sm border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">{b.empty}</p>
       ) : (
-        <div className="rounded-xl border border-border px-4">
+        <div className="rounded-sm border border-border px-4">
           {open.map((bill) => (
             <Row key={bill.id} bill={bill} />
           ))}
@@ -111,7 +106,7 @@ export function Bills({ bills, b, lang, onTopUp }) {
           <summary className="cursor-pointer list-none py-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
             {b.paidList.replace("{n}", paid.length)}
           </summary>
-          <div className="rounded-xl border border-border px-4">
+          <div className="rounded-sm border border-border px-4">
             {paid.map((bill) => (
               <Row key={bill.id} bill={bill} />
             ))}

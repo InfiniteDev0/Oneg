@@ -18,6 +18,7 @@ import { useDoctors } from "@/lib/my-doctors";
 import { useSaved } from "@/lib/collections";
 import { TIERS, clearDemo, kes, loadDemo, useWallet } from "@/lib/wallet";
 import { Bills } from "./bills";
+import { motion } from "motion/react";
 import { CardArt, FINISH } from "./card-art";
 import { MoneyFlow } from "./money-flow";
 
@@ -45,6 +46,24 @@ function Wallet({ w, lang }) {
   const doctors = useDoctors();
   const hospitals = useSaved().filter((x) => x.type === "hospital");
   const [details, setDetails] = useState(false);
+  // the right side's tab: Bills or Transactions (remembered)
+  const [side, setSide] = useState(() => {
+    try {
+      return window.localStorage.getItem("oneg:wallet-tab") === "transactions" ? "transactions" : "bills";
+    } catch {
+      return "bills";
+    }
+  });
+  const chooseSide = (value) => {
+    setSide(value);
+    try {
+      window.localStorage.setItem("oneg:wallet-tab", value);
+    } catch {
+      // not remembered
+    }
+  };
+  const dueBills = (wallet.bills ?? []).filter((x) => x.status !== "paid");
+  const owed = dueBills.reduce((sum, x) => sum + x.amount, 0);
   // the first time the wallet opens empty, it fills with demo health spending and bills
   useEffect(() => {
     if (!wallet.demoSeen && wallet.transactions.length === 0 && !(wallet.bills ?? []).length) loadDemo(w.sample);
@@ -167,10 +186,39 @@ function Wallet({ w, lang }) {
         </section>
 
         {/* right: bills to pay, then transactions, by day */}
-        <section className="scrollbar-pill flex min-w-0 flex-col gap-3 lg:overflow-y-auto lg:p-7">
-          <Bills bills={wallet.bills ?? []} b={w.bills} lang={lang} onTopUp={() => openFlow("topup")} />
-          <h2 className="mt-4 text-xl font-semibold">{w.transactions}</h2>
-          {groups.length === 0 ? (
+        <section className="flex min-w-0 flex-col lg:min-h-0 lg:overflow-hidden">
+          {/* Bills | Transactions, as the topic pages' tabs (the pill slides to the one picked); this
+              row stays put while the list under it scrolls */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border pb-3 lg:px-7 lg:pt-7">
+            <div role="tablist" className="flex rounded-md bg-black/[0.06] p-0.5 dark:bg-white/[0.08]">
+              {[
+                ["bills", w.bills.title, dueBills.length],
+                ["transactions", w.transactions, 0],
+              ].map(([value, label, n]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={side === value}
+                  onClick={() => chooseSide(value)}
+                  className={cn(
+                    "relative flex cursor-pointer items-center gap-1.5 rounded-[5px] px-3.5 py-1.5 text-sm font-medium outline-none transition-colors",
+                    side === value ? "text-background" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {side === value && <motion.span layoutId="wallet-tab" transition={{ type: "spring", stiffness: 245, damping: 36, mass: 1.2 }} className="absolute inset-0 rounded-[5px] bg-foreground" />}
+                  <span className="relative">{label}</span>
+                  {n > 0 && <span className="relative text-xs tabular-nums opacity-70">{n}</span>}
+                </button>
+              ))}
+            </div>
+            {side === "bills" && owed > 0 && <span className="text-sm text-muted-foreground">{w.bills.owed.replace("{amount}", kes(owed, lang))}</span>}
+          </div>
+
+          <div className="scrollbar-pill flex flex-col gap-3 pt-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-7 lg:pb-7">
+          {side === "bills" ? (
+            <Bills bills={wallet.bills ?? []} b={w.bills} lang={lang} onTopUp={() => openFlow("topup")} />
+          ) : groups.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border px-6 py-16 text-center">
               <span className="grid size-12 place-items-center rounded-full bg-muted">
                 <ArrowUpRight className="size-5 text-muted-foreground" />
@@ -217,6 +265,7 @@ function Wallet({ w, lang }) {
               </div>
             ))
           )}
+          </div>
         </section>
       </div>
 
