@@ -1691,7 +1691,43 @@
         }
       },
       "spent": "Matumizi",
-      "moneyIn": "Pesa iliyoingia"
+      "moneyIn": "Pesa iliyoingia",
+      "docs": {
+        "actions": "Pakua au shiriki hii",
+        "receiptMenu": "Risiti: pakua au shiriki",
+        "download": "Pakua PDF",
+        "share": "Shiriki",
+        "shareStatement": "Shiriki taarifa",
+        "copied": "Maelezo yamenakiliwa, tayari kubandika",
+        "failed": "Imeshindikana kushiriki",
+        "receipt": "Risiti",
+        "receiptAction": "Risiti",
+        "bill": "Bili",
+        "titles": {
+          "topup": "Risiti ya kuongeza pesa",
+          "pay": "Risiti ya malipo",
+          "send": "Risiti ya kutuma",
+          "withdraw": "Risiti ya kutoa pesa"
+        },
+        "status": {
+          "paid": "Imelipwa",
+          "due": "Inadaiwa",
+          "overdue": "Imechelewa",
+          "done": "Imekamilika"
+        },
+        "fields": {
+          "for": "Kwa",
+          "details": "Maelezo",
+          "from": "Kutoka",
+          "when": "Tarehe",
+          "due": "Tarehe ya mwisho",
+          "paidOn": "Ililipwa",
+          "category": "Aina",
+          "method": "Imelipwa kwa",
+          "account": "Akaunti",
+          "ref": "Kumb."
+        }
+      }
     }
   }
 }

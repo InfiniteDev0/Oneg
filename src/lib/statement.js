@@ -33,6 +33,10 @@ function save(blob, name) {
 
 /** w: the statement's words; cats: category names; lang: for dates */
 export function downloadCsv(transactions, w, cats, lang) {
+  save(csvBlob(transactions, w, cats, lang), `oneg-wallet-statement-${stamp()}.csv`);
+}
+
+function csvBlob(transactions, w, cats, lang) {
   const head = [w.cols.date, w.cols.time, w.cols.what, w.cols.details, w.cols.category, w.cols.kind, w.cols.method, w.cols.amount, w.cols.demo];
   const lines = transactions.map((tx) => {
     const at = new Date(tx.at);
@@ -51,7 +55,7 @@ export function downloadCsv(transactions, w, cats, lang) {
       .join(",");
   });
   const csv = "﻿" + [head.map(csvCell).join(","), ...lines].join("\r\n") + "\r\n";
-  save(new Blob([csv], { type: "text/csv;charset=utf-8" }), `oneg-wallet-statement-${stamp()}.csv`);
+  return new Blob([csv], { type: "text/csv;charset=utf-8" });
 }
 
 /**
@@ -60,13 +64,34 @@ export function downloadCsv(transactions, w, cats, lang) {
  * numbered pages. Not for Arabic (the PDF fonts are Latin only): that uses printStatement.
  * methods: { mpesa, card, wallet } labels; scope: what's filtered beyond the dates, e.g. "Pharmacy".
  */
-export async function downloadStatementPdf(transactions, w, cats, lang, { name, period, scope, methods }) {
+export async function downloadStatementPdf(transactions, w, cats, lang, opts) {
   const { exportListPdf } = await import("./list-pdf");
+  await exportListPdf(statementList(transactions, w, cats, lang, opts));
+}
+
+/**
+ * shares the statement through the share sheet: the PDF (the CSV for Arabic, which the PDF can't
+ * draw), with a line of totals; "shared" | "copied" | "cancelled" | "failed"
+ */
+export async function shareStatement(transactions, w, cats, lang, opts) {
+  const { shareFile } = await import("./receipt");
+  const list = statementList(transactions, w, cats, lang, opts);
+  let file;
+  if (lang === "ar") {
+    file = new File([csvBlob(transactions, w, cats, lang)], `${list.fileName}.csv`, { type: "text/csv" });
+  } else {
+    const { buildListPdf } = await import("./list-pdf");
+    file = new File([await buildListPdf(list)], `${list.fileName}.pdf`, { type: "application/pdf" });
+  }
+  return shareFile(file, { title: w.title, text: [w.title, list.scopeLabel, list.summary].join("\n") });
+}
+
+function statementList(transactions, w, cats, lang, { name, period, scope, methods }) {
   const money = (n) => `KES ${Math.abs(n).toLocaleString(lang, { maximumFractionDigits: 0 })}`;
   const moneyIn = transactions.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0);
   const moneyOut = transactions.filter((t) => t.amount < 0).reduce((s, t) => s - t.amount, 0);
   const AMOUNT = 6;
-  await exportListPdf({
+  return {
     appName: "Oneg",
     title: w.title,
     scopeLabel: [name, period, scope].filter(Boolean).join("  |  "),
@@ -105,7 +130,7 @@ export async function downloadStatementPdf(transactions, w, cats, lang, { name, 
       printed: w.printed.replace("{date}", new Date().toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" })),
       page: w.page,
     },
-  });
+  };
 }
 
 /** opens the statement page and the print dialog (Save as PDF); false if the window was blocked */

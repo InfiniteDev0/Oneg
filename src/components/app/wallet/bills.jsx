@@ -3,12 +3,15 @@
 // Bills: what's owed for care (lab tests, therapy, insurance, the hospital…), each with who it's
 // from, when it's due (overdue in red, soon in amber) and Pay. Pay asks once ("Pay KES 1,800?"),
 // then pays from the wallet; short of money, it offers Top up. Paid ones go under Paid.
+// Each has a ⋯ to download it as a PDF or share it; once paid, the toast offers the receipt.
 
 import { useState } from "react";
 import { gooeyToast } from "goey-toast";
 import { FlaskConical, HeartPulse, Hospital, Pill, ShieldCheck, Stethoscope } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { kes, payBill } from "@/lib/wallet";
+import { billDoc, downloadDoc, txDoc } from "@/lib/receipt";
+import { DocMenu } from "./doc-menu";
 
 // each kind in its own soft colour, so they tell apart at a glance (transactions use these too)
 export const TINT = {
@@ -37,7 +40,7 @@ function dueIn(due) {
   return Math.round((new Date(y, m - 1, d) - startOfDay(new Date())) / 86400000);
 }
 
-export function Bills({ bills, b, lang, onTopUp }) {
+export function Bills({ bills, b, w, lang, onTopUp }) {
   const [asking, setAsking] = useState(null); // the bill whose Pay is asking to be sure
   const open = bills.filter((x) => x.status !== "paid").sort((x, y) => x.due.localeCompare(y.due));
   const paid = bills.filter((x) => x.status === "paid").sort((x, y) => (y.paidAt ?? "").localeCompare(x.paidAt ?? ""));
@@ -48,7 +51,11 @@ export function Bills({ bills, b, lang, onTopUp }) {
     if (result.error === "balance") {
       gooeyToast.error(b.short, { description: b.shortBody.replace("{amount}", kes(bill.amount, lang)), action: { label: b.topUp, successLabel: b.topUp, onClick: onTopUp } });
     } else if (!result.error) {
-      gooeyToast.success(b.paid, { description: `${bill.title} · ${kes(bill.amount, lang)}` });
+      const receipt = { ...result.tx, category: bill.category };
+      gooeyToast.success(b.paid, {
+        description: `${bill.title} · ${kes(bill.amount, lang)}`,
+        action: { label: w.docs.receiptAction, successLabel: w.docs.receiptAction, onClick: () => downloadDoc(txDoc(receipt, w, lang), w, lang) },
+      });
     }
   };
 
@@ -63,7 +70,7 @@ export function Bills({ bills, b, lang, onTopUp }) {
   const Row = ({ bill }) => {
     const Icon = ICONS[bill.category] ?? Hospital;
     const isPaid = bill.status === "paid";
-    const w = isPaid ? null : when(bill);
+    const due = isPaid ? null : when(bill);
     return (
       <div className="flex items-center gap-3 border-b border-border py-3 last:border-0">
         <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", TINT[bill.category] ?? "bg-foreground/[0.08]")}>
@@ -77,12 +84,13 @@ export function Bills({ bills, b, lang, onTopUp }) {
             {isPaid ? (
               <span>{b.paidOn.replace("{date}", new Date(bill.paidAt).toLocaleDateString(lang, { day: "numeric", month: "short" }))}</span>
             ) : (
-              <span className={w.tone}>{w.label}</span>
+              <span className={due.tone}>{due.label}</span>
             )}
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-3">
           <span className={cn("font-semibold tabular-nums", isPaid && "text-muted-foreground line-through decoration-muted-foreground/40")}>{kes(bill.amount, lang)}</span>
+          <DocMenu doc={() => billDoc(bill, w, lang)} w={w} lang={lang} />
           {!isPaid &&
             (asking === bill.id ? (
               <span className="flex items-center gap-1">

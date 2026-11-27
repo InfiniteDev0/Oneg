@@ -31,6 +31,11 @@ function safe(text) {
  * }
  */
 export async function exportListPdf(list) {
+  saveBlob(await buildListPdf(list), `${list.fileName}.pdf`);
+}
+
+/** the list's PDF, as a Blob (to save, or to share as a file) */
+export async function buildListPdf(list) {
   const { PDFDocument, rgb } = await import("pdf-lib");
 
   const doc = await PDFDocument.create();
@@ -150,14 +155,90 @@ export async function exportListPdf(list) {
 
   const bytes = await doc.save();
   // a fresh ArrayBuffer: pdf-lib returns a view onto a larger one
-  const blob = new Blob([bytes.slice().buffer], { type: "application/pdf" });
+  return new Blob([bytes.slice().buffer], { type: "application/pdf" });
+}
+
+/** downloads a Blob as a file */
+export function saveBlob(blob, fileName) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${list.fileName}.pdf`;
+  a.download = fileName;
   document.body.appendChild(a);
   a.click();
   a.remove();
   // revoked later: Safari cancels a download if the URL goes at once
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/**
+ * One document (a receipt, a bill) as a PDF, in the list's family: the app's name small at the
+ * top, the title, a line under it, the amount large, its status, then label / value rows ruled
+ * as the list's, a note, and the footer. A5 portrait.
+ * doc: { appName, title, subtitle, amount, amountTone?, status, statusTone?, fields: [[label, value]],
+ *        note?, printed }
+ */
+export async function buildDocPdf(spec) {
+  const { PDFDocument, rgb } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  const regular = await doc.embedFont("Helvetica");
+  const bold = await doc.embedFont("Helvetica-Bold");
+  doc.setTitle(safe(spec.title));
+  doc.setCreator(safe(spec.appName));
+
+  const PAGE = { w: 419.53, h: 595.28 };
+  const M = 36;
+  const ink = rgb(0.09, 0.09, 0.11);
+  const muted = rgb(0.45, 0.45, 0.5);
+  const line = rgb(0.85, 0.85, 0.87);
+  const TONES = { green: rgb(0.02, 0.5, 0.33), red: rgb(0.72, 0.11, 0.11), amber: rgb(0.7, 0.42, 0.02) };
+  const page = doc.addPage([PAGE.w, PAGE.h]);
+  const text = (s, x, y, { size = 9, font = regular, color = ink, right = false } = {}) => {
+    const str = safe(s);
+    page.drawText(str, { x: right ? PAGE.w - M - font.widthOfTextAtSize(str, size) : x, y, size, font, color });
+  };
+  const fit = (s, width, font, size) => {
+    let str = safe(s);
+    if (font.widthOfTextAtSize(str, size) <= width) return str;
+    while (str.length > 1 && font.widthOfTextAtSize(`${str}...`, size) > width) str = str.slice(0, -1);
+    return `${str}...`;
+  };
+
+  let y = PAGE.h - M;
+  text(spec.appName.toUpperCase(), M, y - 4, { size: 8, font: bold, color: muted });
+  y -= 22;
+  text(spec.title, M, y - 10, { size: 17, font: bold });
+  y -= 28;
+  if (spec.subtitle) text(spec.subtitle, M, y, { size: 9, color: muted });
+  y -= 16;
+  page.drawLine({ start: { x: M, y }, end: { x: PAGE.w - M, y }, thickness: 0.75, color: ink });
+
+  // the amount, large, and its status beside it
+  y -= 36;
+  text(spec.amount, M, y, { size: 24, font: bold, color: spec.amountTone ? TONES[spec.amountTone] : ink });
+  if (spec.status) text(spec.status, 0, y + 6, { size: 10, font: bold, color: spec.statusTone ? TONES[spec.statusTone] : muted, right: true });
+  y -= 22;
+  page.drawLine({ start: { x: M, y }, end: { x: PAGE.w - M, y }, thickness: 0.75, color: ink });
+
+  // the details: the label left, the value right
+  const LABEL_W = 110;
+  y -= 18;
+  for (const [label, value] of spec.fields) {
+    if (value === undefined || value === null || value === "") continue;
+    text(String(label).toUpperCase(), M, y, { size: 7.5, font: bold, color: muted });
+    text(fit(String(value), PAGE.w - M * 2 - LABEL_W, regular, 9.5), 0, y, { size: 9.5, right: true });
+    y -= 7;
+    page.drawLine({ start: { x: M, y }, end: { x: PAGE.w - M, y }, thickness: 0.4, color: line });
+    y -= 15;
+  }
+
+  if (spec.note) {
+    y -= 6;
+    text(fit(spec.note, PAGE.w - M * 2, regular, 8.5), M, y, { size: 8.5, color: TONES.red });
+  }
+
+  text(`${spec.appName} - ${spec.printed}`, M, 24, { size: 7.5, color: muted });
+
+  const bytes = await doc.save();
+  return new Blob([bytes.slice().buffer], { type: "application/pdf" });
 }

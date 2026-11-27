@@ -1691,7 +1691,43 @@
         }
       },
       "spent": "Spent",
-      "moneyIn": "Money in"
+      "moneyIn": "Money in",
+      "docs": {
+        "actions": "Download or share this",
+        "receiptMenu": "Receipt: download or share",
+        "download": "Download PDF",
+        "share": "Share",
+        "shareStatement": "Share statement",
+        "copied": "Details copied, ready to paste",
+        "failed": "Couldn't share this",
+        "receipt": "Receipt",
+        "receiptAction": "Receipt",
+        "bill": "Bill",
+        "titles": {
+          "topup": "Top-up receipt",
+          "pay": "Payment receipt",
+          "send": "Transfer receipt",
+          "withdraw": "Withdrawal receipt"
+        },
+        "status": {
+          "paid": "Paid",
+          "due": "Due",
+          "overdue": "Overdue",
+          "done": "Completed"
+        },
+        "fields": {
+          "for": "For",
+          "details": "Details",
+          "from": "From",
+          "when": "Date",
+          "due": "Due",
+          "paidOn": "Paid",
+          "category": "Category",
+          "method": "Paid with",
+          "account": "Account",
+          "ref": "Ref."
+        }
+      }
     }
   }
 }

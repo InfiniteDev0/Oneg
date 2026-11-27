@@ -1691,7 +1691,43 @@
         }
       },
       "spent": "Kharash",
-      "moneyIn": "Lacagta soo gashay"
+      "moneyIn": "Lacagta soo gashay",
+      "docs": {
+        "actions": "Soo deji ama wadaag kan",
+        "receiptMenu": "Rasiid: soo deji ama wadaag",
+        "download": "Soo deji PDF",
+        "share": "Wadaag",
+        "shareStatement": "Wadaag warbixinta",
+        "copied": "Faahfaahinta waa la koobiyeeyay",
+        "failed": "Lama wadaagi karo",
+        "receipt": "Rasiid",
+        "receiptAction": "Rasiid",
+        "bill": "Biil",
+        "titles": {
+          "topup": "Rasiidka lacag shubka",
+          "pay": "Rasiidka lacag bixinta",
+          "send": "Rasiidka dirista",
+          "withdraw": "Rasiidka lacag bixista"
+        },
+        "status": {
+          "paid": "La bixiyay",
+          "due": "La rabo",
+          "overdue": "Dib u dhacay",
+          "done": "Dhammaaday"
+        },
+        "fields": {
+          "for": "Loogu talagalay",
+          "details": "Faahfaahin",
+          "from": "Ka yimid",
+          "when": "Taariikh",
+          "due": "Waqtiga",
+          "paidOn": "La bixiyay",
+          "category": "Qaybta",
+          "method": "Lagu bixiyay",
+          "account": "Akoon",
+          "ref": "Tix."
+        }
+      }
     }
   }
 }

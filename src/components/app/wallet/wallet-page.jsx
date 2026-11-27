@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Download, FileSpreadsheet, FileText, PanelLeft, SlidersHorizontal, ArrowDownToLine, ArrowUpRight, FlaskConical, HeartPulse, Hospital, Pill, Search, Send, ShieldCheck, Stethoscope, TrendingUp, X } from "lucide-react";
+import { Download, FileSpreadsheet, FileText, PanelLeft, SlidersHorizontal, ArrowDownToLine, ArrowUpRight, FlaskConical, HeartPulse, Hospital, Pill, Search, Send, Share2, ShieldCheck, Stethoscope, TrendingUp, X } from "lucide-react";
 import { CardFolder } from "@/components/motion/card-folder";
 import { cn } from "@/lib/utils";
 import { useProfile } from "@/lib/account";
@@ -19,7 +19,7 @@ import { useSaved } from "@/lib/collections";
 import { SPEND_CATEGORIES, TIERS, categoryOf, clearDemo, kes, loadDemo, useWallet } from "@/lib/wallet";
 import { Bills, TINT } from "./bills";
 import { NO_FILTERS, TransactionFilters, countFilters, momentOf } from "./transaction-filters";
-import { downloadCsv, downloadStatementPdf, printStatement } from "@/lib/statement";
+import { downloadCsv, downloadStatementPdf, printStatement, shareStatement } from "@/lib/statement";
 import { gooeyToast } from "goey-toast";
 import { motion, useScroll, useTransform } from "motion/react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -28,6 +28,8 @@ import { usePref } from "@/lib/account";
 import { RollNumber } from "@/components/motion/roll-number";
 import { CardArt, FINISH } from "./card-art";
 import { MoneyFlow } from "./money-flow";
+import { DocMenu } from "./doc-menu";
+import { txDoc } from "@/lib/receipt";
 
 const TILES = [
   { type: "topup", icon: TrendingUp },
@@ -146,12 +148,18 @@ function Wallet({ w, lang }) {
       if (!ok) gooeyToast.error(w.statement.blocked);
       return;
     }
-    await downloadStatementPdf(shownTx, w.statement, w.categories, lang, {
-      name: profile.name,
-      period,
-      scope: [cat !== "any" && w.categories[cat], kind !== "all" && w.kinds[kind]].filter(Boolean).join(", "),
-      methods: { mpesa: "M-Pesa", card: w.filters.card, wallet: w.filters.wallet },
-    });
+    await downloadStatementPdf(shownTx, w.statement, w.categories, lang, statementOpts);
+  };
+  const statementOpts = {
+    name: profile.name,
+    period,
+    scope: [cat !== "any" && w.categories[cat], kind !== "all" && w.kinds[kind]].filter(Boolean).join(", "),
+    methods: { mpesa: "M-Pesa", card: w.filters.card, wallet: w.filters.wallet },
+  };
+  const shareIt = async () => {
+    const result = await shareStatement(shownTx, w.statement, w.categories, lang, statementOpts);
+    if (result === "copied") gooeyToast.success(w.docs.copied);
+    if (result === "failed") gooeyToast.error(w.docs.failed);
   };
   for (const tx of shownTx) {
     const key = dayOf(tx.at);
@@ -389,6 +397,10 @@ function Wallet({ w, lang }) {
                       <FileText className="size-4 text-rose-600 dark:text-rose-400" />
                       {w.statement.pdf}
                     </button>
+                    <button type="button" onClick={shareIt} className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-sm transition-colors hover:bg-foreground/[0.06]">
+                      <Share2 className="size-4 text-sky-600 dark:text-sky-400" />
+                      {w.docs.shareStatement}
+                    </button>
                   </PopoverContent>
                 </Popover>
               </div>
@@ -396,7 +408,7 @@ function Wallet({ w, lang }) {
 
             <div className="flex flex-col gap-3 pt-4 lg:px-7 lg:pb-7">
             {side === "bills" ? (
-              <Bills bills={wallet.bills ?? []} b={w.bills} lang={lang} onTopUp={() => openFlow("topup")} />
+              <Bills bills={wallet.bills ?? []} b={w.bills} w={w} lang={lang} onTopUp={() => openFlow("topup")} />
             ) : (
               <>
               {/* the totals of what's listed, always in sight at the top: spent (or the category's
@@ -480,6 +492,8 @@ function Wallet({ w, lang }) {
                           </span>
                           {tx.demo && <span className="text-[10px] text-muted-foreground uppercase">{w.demo}</span>}
                         </span>
+                        {/* its receipt: download or share */}
+                        <DocMenu doc={() => txDoc(tx, w, lang)} w={w} lang={lang} label={w.docs.receiptMenu} />
                       </div>
                     );
                   })}
