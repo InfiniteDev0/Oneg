@@ -315,6 +315,9 @@ function Wallet({ w, lang }) {
                     </button>
                   ))}
                 </div>
+                {/* with the filter column open, its own search and ✕ take over: these two step aside */}
+                {!filtering && (
+                <>
                 <label className="flex h-9 w-full items-center gap-2 rounded-lg bg-foreground/[0.05] px-3 focus-within:ring-2 focus-within:ring-ring sm:w-56">
                   <Search className="size-4 shrink-0 text-muted-foreground" />
                   <input
@@ -341,6 +344,8 @@ function Wallet({ w, lang }) {
                   {w.filter}
                   {filterCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-background/20 text-[11px] font-semibold tabular-nums">{filterCount}</span>}
                 </button>
+                </>
+                )}
                 {/* the statement for what's shown: a CSV for Excel, or a page to save as PDF */}
                 <Popover>
                   <PopoverTrigger
