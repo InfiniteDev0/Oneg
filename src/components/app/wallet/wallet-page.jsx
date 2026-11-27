@@ -520,6 +520,7 @@ function Wallet({ w, lang }) {
           key={flow}
           type={flow}
           w={w.flow}
+          words={w}
           lang={lang}
           balance={wallet.balance}
           family={family}

@@ -1485,7 +1485,8 @@
           "amount": "Choose an amount between KES 50 and KES 150,000.",
           "balance": "That's more than your balance.",
           "empty": "Your balance is too low. Top up at least {min} first."
-        }
+        },
+        "close": "Close"
       },
       "loadSample": "Show demo data",
       "clearSample": "Clear demo data",
@@ -1726,7 +1727,8 @@
           "method": "Paid with",
           "account": "Account",
           "ref": "Ref."
-        }
+        },
+        "downloadReceipt": "Download receipt"
       }
     }
   }

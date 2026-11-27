@@ -1485,7 +1485,8 @@
           "amount": "Chagua kiasi kati ya KES 50 na KES 150,000.",
           "balance": "Hiyo ni zaidi ya salio lako.",
           "empty": "Salio lako ni dogo sana. Ongeza angalau {min} kwanza."
-        }
+        },
+        "close": "Funga"
       },
       "loadSample": "Onyesha data ya majaribio",
       "clearSample": "Futa data ya majaribio",
@@ -1726,7 +1727,8 @@
           "method": "Imelipwa kwa",
           "account": "Akaunti",
           "ref": "Kumb."
-        }
+        },
+        "downloadReceipt": "Pakua risiti"
       }
     }
   }

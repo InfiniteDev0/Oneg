@@ -1485,7 +1485,8 @@
           "amount": "Dooro qaddar u dhexeeya KES 50 iyo KES 150,000.",
           "balance": "Taasi way ka badan tahay haraagaaga.",
           "empty": "Haraagaagu aad buu u yar yahay. Marka hore ku shub ugu yaraan {min}."
-        }
+        },
+        "close": "Xir"
       },
       "loadSample": "Muuji xog tijaabo",
       "clearSample": "Tirtir xogta tijaabada",
@@ -1726,7 +1727,8 @@
           "method": "Lagu bixiyay",
           "account": "Akoon",
           "ref": "Tix."
-        }
+        },
+        "downloadReceipt": "Soo deji rasiidka"
       }
     }
   }
