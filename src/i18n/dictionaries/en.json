@@ -666,7 +666,8 @@
         "forYou": "For You",
         "education": "Educational",
         "choose": "Choose a view",
-        "following": "Following"
+        "following": "Following",
+        "health": "Your Health"
       },
       "feed": {
         "askLara": "Ask Lara",
@@ -872,6 +873,31 @@
           "count": "{n} notes",
           "empty": "No notes on {topic} yet. Write while you study — they're kept with your notes."
         }
+      },
+      "health": {
+        "greeting": {
+          "morning": "Good morning, {name}",
+          "afternoon": "Good afternoon, {name}",
+          "evening": "Good evening, {name}"
+        },
+        "today": "Today's appointment",
+        "next": "Next up",
+        "ongoing": "Ongoing",
+        "join": "Join call",
+        "open": "Open in Planner",
+        "noneBody": "Nothing planned yet. Plan a check-up, therapy or an appointment, for you or your family.",
+        "plan": "Plan one",
+        "mine": "My appointments",
+        "planned": "Planned",
+        "completed": "Completed",
+        "noPlanned": "Nothing coming up.",
+        "noCompleted": "Nothing completed yet.",
+        "seeAll": "See all",
+        "family": "My family",
+        "you": "you",
+        "nothingFor": "Nothing planned",
+        "addFamily": "Add family in the Planner",
+        "forWho": "for {name}"
       }
     },
     "soon": {

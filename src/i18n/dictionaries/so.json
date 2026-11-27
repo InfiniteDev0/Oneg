@@ -666,7 +666,8 @@
         "forYou": "Adiga Kuu Gaar Ah",
         "education": "Waxbarasho",
         "choose": "Dooro muuqaal",
-        "following": "Kuwa aad raacdo"
+        "following": "Kuwa aad raacdo",
+        "health": "Caafimaadkaaga"
       },
       "feed": {
         "askLara": "Weydii Lara",
@@ -872,6 +873,31 @@
           "count": "{n} qoraal",
           "empty": "Weli qoraallo {topic} ah ma jiraan. Qor inta aad wax baranayso — waxay la kaydsan yihiin qoraalladaada."
         }
+      },
+      "health": {
+        "greeting": {
+          "morning": "Subax wanaagsan, {name}",
+          "afternoon": "Galab wanaagsan, {name}",
+          "evening": "Fiid wanaagsan, {name}"
+        },
+        "today": "Ballanta maanta",
+        "next": "Midda xigta",
+        "ongoing": "Socota",
+        "join": "Ku biir wicitaanka",
+        "open": "Ka fur Qorshaha",
+        "noneBody": "Wali wax lama qorsheyn. Qorshee baaritaan, daaweyn ama ballan, adiga ama qoyskaaga.",
+        "plan": "Qorshee mid",
+        "mine": "Ballamahayga",
+        "planned": "La qorsheeyay",
+        "completed": "Dhammaaday",
+        "noPlanned": "Wax soo socda ma jiraan.",
+        "noCompleted": "Wali waxba ma dhammaan.",
+        "seeAll": "Dhammaan arag",
+        "family": "Qoyskayga",
+        "you": "adiga",
+        "nothingFor": "Wax qorsheysan ma jiraan",
+        "addFamily": "Ku dar qoyska Qorshaha",
+        "forWho": "loogu talagalay {name}"
       }
     },
     "soon": {

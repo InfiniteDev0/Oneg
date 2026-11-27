@@ -1,12 +1,12 @@
-// The app's Home: the view you're on (For You or Education) with its menu, a
-// line across, and the two panes with VS Code's drag line (HomeView).
+// The app's Home: the view you're on (Your Health or Educational) with its menu,
+// a line across, and the view under it (HomeView).
 
 import { getDictionary } from "@/i18n/dictionaries";
 import { HomeView } from "@/components/app/home-view";
 
 export default async function AppHome({ params }) {
   const { lang } = await params;
-  const t = (await getDictionary(lang)).app.home;
+  const app = (await getDictionary(lang)).app;
 
-  return <HomeView t={t} lang={lang} />;
+  return <HomeView t={app.home} kinds={app.planner.kinds} lang={lang} />;
 }

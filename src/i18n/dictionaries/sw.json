@@ -666,7 +666,8 @@
         "forYou": "Kwa Ajili Yako",
         "education": "Elimu",
         "choose": "Chagua mwonekano",
-        "following": "Unaowafuata"
+        "following": "Unaowafuata",
+        "health": "Afya Yako"
       },
       "feed": {
         "askLara": "Muulize Lara",
@@ -872,6 +873,31 @@
           "count": "Madokezo {n}",
           "empty": "Bado hakuna madokezo ya {topic}. Andika unaposoma — yanahifadhiwa pamoja na madokezo yako."
         }
+      },
+      "health": {
+        "greeting": {
+          "morning": "Habari za asubuhi, {name}",
+          "afternoon": "Habari za mchana, {name}",
+          "evening": "Habari za jioni, {name}"
+        },
+        "today": "Miadi ya leo",
+        "next": "Inayofuata",
+        "ongoing": "Inaendelea",
+        "join": "Jiunge na simu",
+        "open": "Fungua kwenye Mpangaji",
+        "noneBody": "Bado hakuna mipango. Panga uchunguzi, tiba au miadi, kwa ajili yako au familia yako.",
+        "plan": "Panga moja",
+        "mine": "Miadi yangu",
+        "planned": "Imepangwa",
+        "completed": "Imekamilika",
+        "noPlanned": "Hakuna kinachokuja.",
+        "noCompleted": "Hakuna kilichokamilika bado.",
+        "seeAll": "Tazama zote",
+        "family": "Familia yangu",
+        "you": "wewe",
+        "nothingFor": "Hakuna mipango",
+        "addFamily": "Ongeza familia kwenye Mpangaji",
+        "forWho": "kwa {name}"
       }
     },
     "soon": {
