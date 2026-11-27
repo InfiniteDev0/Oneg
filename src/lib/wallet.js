@@ -191,6 +191,8 @@ export function loadDemo(words) {
     transactions: [...own, ...transactions].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)),
     bills: [...ownBills, ...bills],
     demoLoaded: true,
+    // shown once: the wallet doesn't fill itself again after you clear it
+    demoSeen: true,
   });
 }
 export function clearDemo() {
@@ -202,6 +204,7 @@ export function clearDemo() {
     transactions: own,
     bills: (wallet.bills ?? []).filter((b) => !b.sample),
     demoLoaded: false,
+    demoSeen: true,
   });
 }
 

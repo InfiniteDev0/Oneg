@@ -22,10 +22,10 @@ import { CardArt, FINISH } from "./card-art";
 import { MoneyFlow } from "./money-flow";
 
 const TILES = [
-  { type: "topup", icon: TrendingUp, bg: "bg-[#3b6cb4]" },
-  { type: "send", icon: Send, bg: "bg-[#6a5acd]" },
-  { type: "pay", icon: HeartPulse, bg: "bg-[#5865c9]" },
-  { type: "withdraw", icon: ArrowDownToLine, bg: "bg-[#8a55b0]" },
+  { type: "topup", icon: TrendingUp },
+  { type: "send", icon: Send },
+  { type: "pay", icon: HeartPulse },
+  { type: "withdraw", icon: ArrowDownToLine },
 ];
 const TX_ICON = { topup: TrendingUp, send: Send, pay: HeartPulse, withdraw: ArrowDownToLine };
 // a payment for care shows what it was for
@@ -45,6 +45,11 @@ function Wallet({ w, lang }) {
   const doctors = useDoctors();
   const hospitals = useSaved().filter((x) => x.type === "hospital");
   const [details, setDetails] = useState(false);
+  // the first time the wallet opens empty, it fills with demo health spending and bills
+  useEffect(() => {
+    if (!wallet.demoSeen && wallet.transactions.length === 0 && !(wallet.bills ?? []).length) loadDemo(w.sample);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // the flow open (?flow=topup|send|pay|withdraw), so a refresh stays in it
   const [flow, setFlow] = useState(() => {
     const asked = new URLSearchParams(window.location.search).get("flow");
@@ -144,14 +149,14 @@ function Wallet({ w, lang }) {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            {TILES.map(({ type, icon: Icon, bg }) => (
+            {TILES.map(({ type, icon: Icon }) => (
               <button
                 key={type}
                 type="button"
                 onClick={() => openFlow(type)}
-                className={cn("flex h-24 cursor-pointer flex-col justify-between rounded-2xl p-3.5 text-start text-white transition-[filter] hover:brightness-110", bg)}
+                className="flex h-24 cursor-pointer flex-col justify-between rounded-2xl border border-border bg-card p-3.5 text-start transition-colors hover:bg-foreground/[0.04]"
               >
-                <span className="grid size-8 place-items-center rounded-full bg-white/20">
+                <span className="grid size-8 place-items-center rounded-full bg-foreground/[0.08] text-muted-foreground">
                   <Icon className="size-4" />
                 </span>
                 <span className="text-[1.0625rem] font-semibold">{w.tiles[type]}</span>
