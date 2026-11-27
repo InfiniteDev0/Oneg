@@ -1580,7 +1580,23 @@
       "showAll": "Onyesha miamala yote",
       "hideSide": "Funga upande wa pochi",
       "showSide": "Fungua upande wa pochi",
-      "resize": "Buruta kubadilisha ukubwa, au hadi ukingoni kufunga"
+      "resize": "Buruta kubadilisha ukubwa, au hadi ukingoni kufunga",
+      "filter": "Chuja",
+      "filters": {
+        "when": "Lini",
+        "anyTime": "Wakati wowote",
+        "today": "Leo",
+        "d7": "Siku 7 zilizopita",
+        "d30": "Siku 30 zilizopita",
+        "method": "Ililipwa kwa",
+        "any": "Yoyote",
+        "card": "Kadi",
+        "wallet": "Pochi",
+        "order": "Mpangilio",
+        "newest": "Mpya kwanza",
+        "oldest": "Za zamani kwanza",
+        "reset": "Ondoa vichujio"
+      }
     }
   }
 }

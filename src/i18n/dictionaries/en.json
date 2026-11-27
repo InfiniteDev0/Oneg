@@ -1580,7 +1580,23 @@
       "showAll": "Show all transactions",
       "hideSide": "Close the wallet side",
       "showSide": "Open the wallet side",
-      "resize": "Drag to resize, or to the edge to close"
+      "resize": "Drag to resize, or to the edge to close",
+      "filter": "Filter",
+      "filters": {
+        "when": "When",
+        "anyTime": "Any time",
+        "today": "Today",
+        "d7": "Last 7 days",
+        "d30": "Last 30 days",
+        "method": "Paid with",
+        "any": "Any",
+        "card": "Card",
+        "wallet": "Wallet",
+        "order": "Order",
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "reset": "Reset filters"
+      }
     }
   }
 }

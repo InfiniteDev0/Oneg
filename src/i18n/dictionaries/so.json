@@ -1580,7 +1580,23 @@
       "showAll": "Muuji dhaqdhaqaaqa oo dhan",
       "hideSide": "Xir dhinaca boorsada",
       "showSide": "Fur dhinaca boorsada",
-      "resize": "Jiid si aad u beddesho cabbirka, ama geeska si aad u xirto"
+      "resize": "Jiid si aad u beddesho cabbirka, ama geeska si aad u xirto",
+      "filter": "Shaandhee",
+      "filters": {
+        "when": "Goorma",
+        "anyTime": "Wakhti kasta",
+        "today": "Maanta",
+        "d7": "7-dii maalmood ee la soo dhaafay",
+        "d30": "30-kii maalmood ee la soo dhaafay",
+        "method": "Lagu bixiyay",
+        "any": "Mid kasta",
+        "card": "Kaar",
+        "wallet": "Boorso",
+        "order": "Kala horreyn",
+        "newest": "Kuwa cusub marka hore",
+        "oldest": "Kuwa hore marka hore",
+        "reset": "Ka saar shaandheynta"
+      }
     }
   }
 }

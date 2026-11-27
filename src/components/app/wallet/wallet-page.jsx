@@ -7,9 +7,9 @@
 //   right  Transactions, by day
 // A demo until payments are connected: it starts at KES 0, kept in this browser, and says so.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PanelLeft, ArrowDownToLine, ArrowUpRight, FlaskConical, HeartPulse, Hospital, Pill, Search, Send, ShieldCheck, Stethoscope, TrendingUp, X } from "lucide-react";
+import { PanelLeft, SlidersHorizontal, ArrowDownToLine, ArrowUpRight, FlaskConical, HeartPulse, Hospital, Pill, Search, Send, ShieldCheck, Stethoscope, TrendingUp, X } from "lucide-react";
 import { CardFolder } from "@/components/motion/card-folder";
 import { cn } from "@/lib/utils";
 import { useProfile } from "@/lib/account";
@@ -18,7 +18,8 @@ import { useDoctors } from "@/lib/my-doctors";
 import { useSaved } from "@/lib/collections";
 import { TIERS, clearDemo, kes, loadDemo, useWallet } from "@/lib/wallet";
 import { Bills, TINT } from "./bills";
-import { motion } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { createPreference } from "@/lib/preference";
 import { usePref } from "@/lib/account";
 import { RollNumber } from "@/components/motion/roll-number";
@@ -72,6 +73,18 @@ function Wallet({ w, lang }) {
   // Transactions: what's searched for, and which kind
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
+  // the right side's scroll, for the tab row going under the toolbar: over the first 64px it
+  // fades out, blurs a little and drifts down (slower than the list, so it sinks rather than slides)
+  const rightRef = useRef(null);
+  const { scrollY } = useScroll({ container: rightRef });
+  const tabFade = useTransform(scrollY, [0, 64], [1, 0]);
+  const tabDrift = useTransform(scrollY, [0, 64], [0, 20]);
+  const tabBlur = useTransform(scrollY, [0, 64], ["blur(0px)", "blur(4px)"]);
+  // Filter: when, paid with, and the order
+  const [when, setWhen] = useState("any");
+  const [method, setMethod] = useState("any");
+  const [order, setOrder] = useState("new");
+  const filterCount = (when !== "any") + (method !== "any") + (order !== "new");
   const dueBills = (wallet.bills ?? []).filter((x) => x.status !== "paid");
   const owed = dueBills.reduce((sum, x) => sum + x.amount, 0);
   // the first time the wallet opens empty, it fills with demo health spending and bills
@@ -99,11 +112,15 @@ function Wallet({ w, lang }) {
   const groups = [];
   const q = query.trim().toLowerCase();
   const digitsOnly = q.replace(/[^\d]/g, "");
+  const since = when === "any" ? 0 : when === "today" ? new Date(new Date().toDateString()).getTime() : Date.now() - Number(when) * 86400000;
   const shownTx = wallet.transactions.filter(
     (tx) =>
       (kind === "all" || tx.type === kind) &&
+      Date.parse(tx.at) >= since &&
+      (method === "any" || (method === "wallet" ? tx.method !== "mpesa" && tx.method !== "card" : tx.method === method)) &&
       (!q || [tx.title, tx.sub].some((x) => x?.toLowerCase().includes(q)) || (digitsOnly && String(Math.abs(tx.amount)).includes(digitsOnly)))
   );
+  if (order === "old") shownTx.reverse();
   for (const tx of shownTx) {
     const key = dayOf(tx.at);
     const group = groups.find((g) => g.key === key);
@@ -205,10 +222,14 @@ function Wallet({ w, lang }) {
   );
   // right: bills to pay, then transactions, by day
   const right = (
-          <section className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-hidden">
-            {/* Bills | Transactions, as the topic pages' tabs (the pill slides to the one picked); this
-                row stays put while the list under it scrolls */}
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border pb-3 lg:px-7 lg:pt-7">
+          // one scroll for the whole side: the tab row goes up and away, and (on Transactions) the row of
+          // chips, search and Filter sticks to the top
+          <section ref={rightRef} className="scrollbar-pill flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto">
+            {/* as the list scrolls, the tab row fades, blurs and drifts as it goes under the toolbar */}
+            <motion.div
+              style={{ opacity: tabFade, y: tabDrift, filter: tabBlur }}
+              className={cn("flex flex-wrap items-center justify-between gap-3 pb-3 lg:px-7 lg:pt-7", side === "bills" && "border-b border-border")}
+            >
               <div className="flex items-center gap-2">
               {/* close the wallet's side (or open it again); the drag line closes it at the edge too */}
               <button
@@ -249,8 +270,24 @@ function Wallet({ w, lang }) {
                   {w.bills.owed.split("{amount}").map((part, i) => (i === 0 ? <span key={i}>{part}</span> : <span key={i}><RollNumber value={kes(owed, lang)} className="font-medium text-foreground" />{part}</span>))}
                 </span>
               )}
-              {side === "transactions" && (
-                <label className="flex h-9 w-full items-center gap-2 rounded-lg bg-foreground/[0.05] px-3 focus-within:ring-2 focus-within:ring-ring sm:w-64">
+            </motion.div>
+
+            {side === "transactions" && (
+              <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-canvas py-3 lg:px-7">
+                <div className="scrollbar-none flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
+                  {["all", "topup", "pay", "send", "withdraw"].map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setKind(k)}
+                      aria-pressed={kind === k}
+                      className="h-8 shrink-0 cursor-pointer rounded-full px-3 text-[13px] text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-foreground aria-pressed:font-medium aria-pressed:text-background"
+                    >
+                      {w.kinds[k]}
+                    </button>
+                  ))}
+                </div>
+                <label className="flex h-9 w-full items-center gap-2 rounded-lg bg-foreground/[0.05] px-3 focus-within:ring-2 focus-within:ring-ring sm:w-56">
                   <Search className="size-4 shrink-0 text-muted-foreground" />
                   <input
                     value={query}
@@ -266,25 +303,58 @@ function Wallet({ w, lang }) {
                     </button>
                   )}
                 </label>
-              )}
-              {side === "transactions" && (
-                <div className="scrollbar-none flex w-full gap-1.5 overflow-x-auto">
-                  {["all", "topup", "pay", "send", "withdraw"].map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => setKind(k)}
-                      aria-pressed={kind === k}
-                      className="h-7 shrink-0 cursor-pointer rounded-full px-3 text-[13px] text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-foreground aria-pressed:font-medium aria-pressed:text-background"
-                    >
-                      {w.kinds[k]}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-  
-            <div className="scrollbar-pill flex flex-col gap-3 pt-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-7 lg:pb-7">
+                <Popover>
+                  <PopoverTrigger
+                    render={
+                      <button type="button" className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-foreground/[0.05] px-3 text-sm font-medium transition-colors hover:bg-foreground/[0.09] data-popup-open:bg-foreground/[0.09]">
+                        <SlidersHorizontal className="size-4 text-muted-foreground" />
+                        {w.filter}
+                        {filterCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-foreground text-[11px] font-semibold text-background tabular-nums">{filterCount}</span>}
+                      </button>
+                    }
+                  />
+                  <PopoverContent align="end" sideOffset={6} className="w-72 gap-3 p-3">
+                    {[
+                      ["when", w.filters.when, when, setWhen, [["any", w.filters.anyTime], ["today", w.filters.today], ["7", w.filters.d7], ["30", w.filters.d30]]],
+                      ["method", w.filters.method, method, setMethod, [["any", w.filters.any], ["mpesa", "M-Pesa"], ["card", w.filters.card], ["wallet", w.filters.wallet]]],
+                      ["order", w.filters.order, order, setOrder, [["new", w.filters.newest], ["old", w.filters.oldest]]],
+                    ].map(([key, title, value, setValue, options]) => (
+                      <div key={key} className="flex flex-col gap-1.5">
+                        <span className="text-xs font-medium text-muted-foreground">{title}</span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {options.map(([v, label]) => (
+                            <button
+                              key={v}
+                              type="button"
+                              onClick={() => setValue(v)}
+                              aria-pressed={value === v}
+                              className="h-7 cursor-pointer rounded-full bg-foreground/[0.05] px-2.5 text-xs transition-colors hover:bg-foreground/[0.09] aria-pressed:bg-foreground aria-pressed:font-medium aria-pressed:text-background"
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    {filterCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWhen("any");
+                          setMethod("any");
+                          setOrder("new");
+                        }}
+                        className="self-start text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                      >
+                        {w.filters.reset}
+                      </button>
+                    )}
+                  </PopoverContent>
+                </Popover>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-3 pt-4 lg:px-7 lg:pb-7">
             {side === "bills" ? (
               <Bills bills={wallet.bills ?? []} b={w.bills} lang={lang} onTopUp={() => openFlow("topup")} />
             ) : groups.length === 0 && wallet.transactions.length > 0 ? (
@@ -295,6 +365,8 @@ function Wallet({ w, lang }) {
                   onClick={() => {
                     setQuery("");
                     setKind("all");
+                    setWhen("any");
+                    setMethod("any");
                   }}
                   className="cursor-pointer text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
                 >
