@@ -1641,7 +1641,10 @@
           "pay": "Lacag-bixin",
           "send": "La diray",
           "withdraw": "La saaray"
-        }
+        },
+        "continued": "(sii socota)",
+        "printed": "la daabacay {date}",
+        "page": "Bogga {i} ee {n}"
       },
       "totals": "{n} dhaqdhaqaaq",
       "totalsOut": "baxay",
@@ -1686,7 +1689,9 @@
           "am": "subax",
           "pm": "galab"
         }
-      }
+      },
+      "spent": "Kharash",
+      "moneyIn": "Lacagta soo gashay"
     }
   }
 }

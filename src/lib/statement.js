@@ -3,8 +3,8 @@
 // The wallet's statement, for the transactions shown (whatever is filtered):
 //   CSV  date, time, what, details, category, kind, method, amount (KES), demo — opens in Excel or
 //        Sheets (a UTF-8 mark first, so Swahili, Somali and Arabic text comes out right)
-//   PDF  a plain statement page (who, the period, money in and out, then every line) opened in a
-//        new window and handed to the print dialog, where "Save as PDF" makes the file
+//   PDF  a real file laid out as Barista's reports (downloadStatementPdf); for Arabic, whose letters
+//        the PDF's fonts can't draw, a statement page handed to the print dialog (printStatement)
 
 import { categoryOf } from "./wallet";
 
@@ -14,7 +14,11 @@ const csvCell = (v) => {
 };
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const stamp = () => new Date().toISOString().slice(0, 10);
+// today's date, local (not UTC: just after midnight in Nairobi is still yesterday in UTC)
+const stamp = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
 function save(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -48,6 +52,60 @@ export function downloadCsv(transactions, w, cats, lang) {
   });
   const csv = "﻿" + [head.map(csvCell).join(","), ...lines].join("\r\n") + "\r\n";
   save(new Blob([csv], { type: "text/csv;charset=utf-8" }), `oneg-wallet-statement-${stamp()}.csv`);
+}
+
+/**
+ * The statement as a real PDF file (Barista's report layout, lib/list-pdf.js): Oneg small at the
+ * top, the title, who and which period, the summary, every line ruled, money out and in as totals,
+ * numbered pages. Not for Arabic (the PDF fonts are Latin only): that uses printStatement.
+ * methods: { mpesa, card, wallet } labels; scope: what's filtered beyond the dates, e.g. "Pharmacy".
+ */
+export async function downloadStatementPdf(transactions, w, cats, lang, { name, period, scope, methods }) {
+  const { exportListPdf } = await import("./list-pdf");
+  const money = (n) => `KES ${Math.abs(n).toLocaleString(lang, { maximumFractionDigits: 0 })}`;
+  const moneyIn = transactions.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0);
+  const moneyOut = transactions.filter((t) => t.amount < 0).reduce((s, t) => s - t.amount, 0);
+  const AMOUNT = 6;
+  await exportListPdf({
+    appName: "Oneg",
+    title: w.title,
+    scopeLabel: [name, period, scope].filter(Boolean).join("  |  "),
+    summary: `${w.count}: ${transactions.length}  |  ${w.out}: ${money(moneyOut)}  |  ${w.in}: ${money(moneyIn)}`,
+    note: transactions.some((t) => t.demo) ? w.demoNote : undefined,
+    fileName: `oneg-wallet-statement-${stamp()}`,
+    columns: [
+      { label: w.cols.date, width: 11 },
+      { label: w.cols.time, width: 7, muted: true },
+      { label: w.cols.what, width: 22, bold: true },
+      { label: w.cols.details, width: 24, muted: true },
+      { label: w.cols.category, width: 13 },
+      { label: w.cols.method, width: 9, muted: true },
+      { label: w.cols.amount, width: 14, align: "right", bold: true },
+    ],
+    rows: transactions.map((tx) => {
+      const at = new Date(tx.at);
+      return [
+        at.toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" }),
+        at.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }),
+        tx.title,
+        tx.sub,
+        cats[categoryOf(tx)] ?? "",
+        methods[tx.method] ?? methods.wallet,
+        `${tx.amount > 0 ? "+" : "-"}${money(tx.amount)}`,
+      ];
+    }),
+    // money in, green
+    tones: (i, j) => (j === AMOUNT && transactions[i].amount > 0 ? "green" : undefined),
+    totals: [
+      { label: w.out, labelColumn: 2, value: `-${money(moneyOut)}`, valueColumn: AMOUNT },
+      { label: w.in, labelColumn: 2, value: `+${money(moneyIn)}`, valueColumn: AMOUNT, tone: "green" },
+    ],
+    labels: {
+      continued: w.continued,
+      printed: w.printed.replace("{date}", new Date().toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" })),
+      page: w.page,
+    },
+  });
 }
 
 /** opens the statement page and the print dialog (Save as PDF); false if the window was blocked */

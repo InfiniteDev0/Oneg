@@ -1641,7 +1641,10 @@
           "pay": "Payment",
           "send": "Sent",
           "withdraw": "Withdrawal"
-        }
+        },
+        "continued": "(continued)",
+        "printed": "printed {date}",
+        "page": "Page {i} of {n}"
       },
       "totals": "{n} transactions",
       "totalsOut": "out",
@@ -1686,7 +1689,9 @@
           "am": "am",
           "pm": "pm"
         }
-      }
+      },
+      "spent": "Spent",
+      "moneyIn": "Money in"
     }
   }
 }

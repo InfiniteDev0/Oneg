@@ -19,7 +19,7 @@ import { useSaved } from "@/lib/collections";
 import { SPEND_CATEGORIES, TIERS, categoryOf, clearDemo, kes, loadDemo, useWallet } from "@/lib/wallet";
 import { Bills, TINT } from "./bills";
 import { NO_FILTERS, TransactionFilters, countFilters, momentOf } from "./transaction-filters";
-import { downloadCsv, printStatement } from "@/lib/statement";
+import { downloadCsv, downloadStatementPdf, printStatement } from "@/lib/statement";
 import { gooeyToast } from "goey-toast";
 import { motion, useScroll, useTransform } from "motion/react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -136,7 +136,23 @@ function Wallet({ w, lang }) {
   // what's shown, in money: out and in
   const outTotal = shownTx.filter((tx) => tx.amount < 0).reduce((sum, tx) => sum - tx.amount, 0);
   const inTotal = shownTx.filter((tx) => tx.amount > 0).reduce((sum, tx) => sum + tx.amount, 0);
-  const narrowed = filterCount > 0 || Boolean(query.trim()) || kind !== "all";
+  // the dates the list covers, for the totals and the statement
+  const dayLabel = (d) => (d ? new Date(`${d}T00:00`).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" }) : "…");
+  const period = filters.fromDate || filters.toDate ? `${dayLabel(filters.fromDate)} – ${dayLabel(filters.toDate)}` : w.filters.anyTime;
+  const downloadPdf = async () => {
+    if (lang === "ar") {
+      // the PDF's fonts can't draw Arabic: the print page, saved as PDF from the print dialog
+      const ok = printStatement(shownTx, w.statement, w.categories, lang, { name: profile.name, period, dir: document.documentElement.dir || "ltr" });
+      if (!ok) gooeyToast.error(w.statement.blocked);
+      return;
+    }
+    await downloadStatementPdf(shownTx, w.statement, w.categories, lang, {
+      name: profile.name,
+      period,
+      scope: [cat !== "any" && w.categories[cat], kind !== "all" && w.kinds[kind]].filter(Boolean).join(", "),
+      methods: { mpesa: "M-Pesa", card: w.filters.card, wallet: w.filters.wallet },
+    });
+  };
   for (const tx of shownTx) {
     const key = dayOf(tx.at);
     const group = groups.find((g) => g.key === key);
@@ -153,9 +169,10 @@ function Wallet({ w, lang }) {
   const tierLabel = w.tiers[wallet.tier];
 
   // the two sides (the right alone, with the left closed)
-  // left: balance, card, tiers, tiles
+  // left: balance, card, tiers, tiles, as three groups spread down the side (the balance, the card,
+  // then the tiers and the actions)
   const left = (
-          <section className="flex flex-col gap-5 lg:p-7">
+          <section className="flex flex-col gap-8 lg:min-h-full lg:justify-between lg:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-bold tracking-tight">{w.title}</h1>
@@ -194,6 +211,7 @@ function Wallet({ w, lang }) {
               />
             </div>
   
+            <div className="flex flex-col gap-5">
             {/* the tiers: Black is Standard; the others come with Oneg's plans */}
             <div className="flex flex-col gap-2">
               <p className="text-sm font-medium">{w.tiersTitle}</p>
@@ -233,6 +251,7 @@ function Wallet({ w, lang }) {
                   <span className="truncate text-[13px] font-semibold">{w.tiles[type]}</span>
                 </button>
               ))}
+            </div>
             </div>
           </section>
   );
@@ -364,12 +383,7 @@ function Wallet({ w, lang }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        const day = (d) => (d ? new Date(`${d}T00:00`).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" }) : "…");
-                        const period = filters.fromDate || filters.toDate ? `${day(filters.fromDate)} – ${day(filters.toDate)}` : w.filters.anyTime;
-                        const ok = printStatement(shownTx, w.statement, w.categories, lang, { name: profile.name, period, dir: document.documentElement.dir || "ltr" });
-                        if (!ok) gooeyToast.error(w.statement.blocked);
-                      }}
+                      onClick={downloadPdf}
                       className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-sm transition-colors hover:bg-foreground/[0.06]"
                     >
                       <FileText className="size-4 text-rose-600 dark:text-rose-400" />
@@ -385,18 +399,32 @@ function Wallet({ w, lang }) {
               <Bills bills={wallet.bills ?? []} b={w.bills} lang={lang} onTopUp={() => openFlow("topup")} />
             ) : (
               <>
-              {narrowed && shownTx.length > 0 && (
-                <p className="text-sm text-muted-foreground">
-                  {w.totals.replace("{n}", shownTx.length)}
-                  {" · "}
-                  <span className="font-medium text-foreground">−{kes(outTotal, lang)}</span> {w.totalsOut}
-                  {inTotal > 0 && (
-                    <>
-                      {" · "}
-                      <span className="font-medium text-emerald-600 dark:text-emerald-400">+{kes(inTotal, lang)}</span> {w.totalsIn}
-                    </>
-                  )}
-                </p>
+              {/* the totals of what's listed, always in sight at the top: spent (or the category's
+                  name, with one picked) and money in, rolling as the filters change */}
+              {wallet.transactions.length > 0 && (
+                <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-border pb-4">
+                  <div className="flex flex-wrap gap-x-10 gap-y-3">
+                    {kind !== "topup" && (
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-xs font-medium text-muted-foreground">{cat !== "any" ? w.categories[cat] : w.spent}</span>
+                        <span className="text-3xl font-bold tracking-tight">
+                          <RollNumber value={`−${kes(outTotal, lang)}`} />
+                        </span>
+                      </div>
+                    )}
+                    {(inTotal > 0 || kind === "topup") && (
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-xs font-medium text-muted-foreground">{w.moneyIn}</span>
+                        <span className="text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+                          <RollNumber value={`+${kes(inTotal, lang)}`} />
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {w.totals.replace("{n}", shownTx.length)} · {period}
+                  </span>
+                </div>
               )}
               {groups.length === 0 && wallet.transactions.length > 0 ? (
               <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">

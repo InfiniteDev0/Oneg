@@ -1641,7 +1641,10 @@
           "pay": "Malipo",
           "send": "Kutuma",
           "withdraw": "Kutoa"
-        }
+        },
+        "continued": "(inaendelea)",
+        "printed": "imechapishwa {date}",
+        "page": "Ukurasa {i} kati ya {n}"
       },
       "totals": "Miamala {n}",
       "totalsOut": "zilitoka",
@@ -1686,7 +1689,9 @@
           "am": "asubuhi",
           "pm": "jioni"
         }
-      }
+      },
+      "spent": "Matumizi",
+      "moneyIn": "Pesa iliyoingia"
     }
   }
 }
