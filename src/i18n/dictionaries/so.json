@@ -1595,7 +1595,97 @@
         "order": "Kala horreyn",
         "newest": "Kuwa cusub marka hore",
         "oldest": "Kuwa hore marka hore",
-        "reset": "Ka saar shaandheynta"
+        "reset": "Ka saar shaandheynta",
+        "category": "Qayb"
+      },
+      "categories": {
+        "consultation": "La-tashiga dhakhtarka",
+        "lab": "Baaritaanno shaybaar",
+        "pharmacy": "Farmashiye",
+        "therapy": "Daaweyn",
+        "insurance": "Caymis",
+        "hospital": "Isbitaal",
+        "other": "Daryeel kale",
+        "family": "Loo diray qoyska",
+        "withdraw": "La saaray",
+        "topup": "Lacag-shubid"
+      },
+      "statement": {
+        "button": "Warbixin",
+        "covers": "{n} dhaqdhaqaaq, sida loo shaandheeyay",
+        "csv": "Soo deji CSV (Excel)",
+        "pdf": "Soo deji PDF",
+        "blocked": "U oggolow daaqadaha soo booda Oneg si aad u kaydiso PDF-ka",
+        "title": "Warbixinta boorsada Oneg",
+        "generated": "La sameeyay",
+        "in": "Lacagta soo gashay",
+        "out": "Lacagta baxday",
+        "count": "Dhaqdhaqaaq",
+        "demoNote": "Boorso tijaabo ah: kuwani waa tusaalooyin, lacag dhab ah ma dhaqaaqin.",
+        "empty": "Dhaqdhaqaaq ma jiro.",
+        "demo": "Tijaabo",
+        "yes": "haa",
+        "cols": {
+          "date": "Taariikh",
+          "time": "Saacad",
+          "what": "Dhaqdhaqaaq",
+          "details": "Faahfaahin",
+          "category": "Qayb",
+          "kind": "Nooc",
+          "method": "Hab",
+          "amount": "Qaddar (KES)",
+          "demo": "Tijaabo"
+        },
+        "kinds": {
+          "topup": "Lacag-shubid",
+          "pay": "Lacag-bixin",
+          "send": "La diray",
+          "withdraw": "La saaray"
+        }
+      },
+      "totals": "{n} dhaqdhaqaaq",
+      "totalsOut": "baxay",
+      "totalsIn": "soo galay",
+      "filterColumn": {
+        "title": "Shaandheyaal",
+        "close": "Xir shaandheyaasha",
+        "search": "Raadi",
+        "searchPh": "Farmashiye, baaritaan, qaddar…",
+        "activity": "Hawl",
+        "anyCategory": "Qayb kasta",
+        "amount": "Qaddar",
+        "min": "Ugu yar KES",
+        "max": "Ugu badan KES",
+        "any": "Mid kasta",
+        "date": "Taariikh iyo saacad",
+        "from": "Laga bilaabo",
+        "to": "Ilaa",
+        "time": "saacad",
+        "anyDay": "Maalin kasta",
+        "anyTime": "Wakhti kasta",
+        "quick": {
+          "today": "Maanta",
+          "d7": "7-dii maalmood ee la soo dhaafay",
+          "d30": "30-kii maalmood ee la soo dhaafay",
+          "month": "Bishan"
+        },
+        "biggest": "Kuwa ugu waaweyn marka hore",
+        "results": "Natiijooyin ({n})",
+        "clear": "Tirtir",
+        "fields": {
+          "search": "Raadi",
+          "none": "Waxba kuma habboona",
+          "clear": "Tirtir",
+          "today": "Maanta",
+          "prev": "Bishii hore",
+          "next": "Bisha xigta",
+          "hour": "Saacad",
+          "minute": "Daqiiqad",
+          "ampm": "Subax ama galab",
+          "done": "Dhammaad",
+          "am": "subax",
+          "pm": "galab"
+        }
       }
     }
   }

@@ -1595,7 +1595,97 @@
         "order": "Mpangilio",
         "newest": "Mpya kwanza",
         "oldest": "Za zamani kwanza",
-        "reset": "Ondoa vichujio"
+        "reset": "Ondoa vichujio",
+        "category": "Aina"
+      },
+      "categories": {
+        "consultation": "Ushauri wa daktari",
+        "lab": "Vipimo vya maabara",
+        "pharmacy": "Duka la dawa",
+        "therapy": "Tiba",
+        "insurance": "Bima",
+        "hospital": "Hospitali",
+        "other": "Huduma nyingine",
+        "family": "Kwa familia",
+        "withdraw": "Zilizotolewa",
+        "topup": "Za kuongeza"
+      },
+      "statement": {
+        "button": "Taarifa",
+        "covers": "Miamala {n}, kama ilivyochujwa",
+        "csv": "Pakua CSV (Excel)",
+        "pdf": "Pakua PDF",
+        "blocked": "Ruhusu madirisha ibukizi kwa Oneg ili kuhifadhi PDF",
+        "title": "Taarifa ya pochi ya Oneg",
+        "generated": "Imetengenezwa",
+        "in": "Pesa iliyoingia",
+        "out": "Pesa iliyotoka",
+        "count": "Miamala",
+        "demoNote": "Pochi ya majaribio: hii ni miamala ya mfano na hakuna pesa halisi iliyohamishwa.",
+        "empty": "Hakuna miamala.",
+        "demo": "Majaribio",
+        "yes": "ndiyo",
+        "cols": {
+          "date": "Tarehe",
+          "time": "Saa",
+          "what": "Muamala",
+          "details": "Maelezo",
+          "category": "Aina",
+          "kind": "Namna",
+          "method": "Njia",
+          "amount": "Kiasi (KES)",
+          "demo": "Majaribio"
+        },
+        "kinds": {
+          "topup": "Kuongeza",
+          "pay": "Malipo",
+          "send": "Kutuma",
+          "withdraw": "Kutoa"
+        }
+      },
+      "totals": "Miamala {n}",
+      "totalsOut": "zilitoka",
+      "totalsIn": "ziliingia",
+      "filterColumn": {
+        "title": "Vichujio",
+        "close": "Funga vichujio",
+        "search": "Tafuta",
+        "searchPh": "Duka la dawa, kipimo, kiasi…",
+        "activity": "Shughuli",
+        "anyCategory": "Aina yoyote",
+        "amount": "Kiasi",
+        "min": "Chini KES",
+        "max": "Juu KES",
+        "any": "Yoyote",
+        "date": "Tarehe na saa",
+        "from": "Kuanzia",
+        "to": "Hadi",
+        "time": "saa",
+        "anyDay": "Siku yoyote",
+        "anyTime": "Wakati wowote",
+        "quick": {
+          "today": "Leo",
+          "d7": "Siku 7 zilizopita",
+          "d30": "Siku 30 zilizopita",
+          "month": "Mwezi huu"
+        },
+        "biggest": "Kubwa kwanza",
+        "results": "Matokeo ({n})",
+        "clear": "Futa",
+        "fields": {
+          "search": "Tafuta",
+          "none": "Hakuna kinacholingana",
+          "clear": "Futa",
+          "today": "Leo",
+          "prev": "Mwezi uliopita",
+          "next": "Mwezi ujao",
+          "hour": "Saa",
+          "minute": "Dakika",
+          "ampm": "Asubuhi au jioni",
+          "done": "Sawa",
+          "am": "asubuhi",
+          "pm": "jioni"
+        }
       }
     }
   }

@@ -1595,7 +1595,97 @@
         "order": "Order",
         "newest": "Newest first",
         "oldest": "Oldest first",
-        "reset": "Reset filters"
+        "reset": "Reset filters",
+        "category": "Category"
+      },
+      "categories": {
+        "consultation": "Consultations",
+        "lab": "Lab tests",
+        "pharmacy": "Pharmacy",
+        "therapy": "Therapy",
+        "insurance": "Insurance",
+        "hospital": "Hospital",
+        "other": "Other care",
+        "family": "Sent to family",
+        "withdraw": "Withdrawn",
+        "topup": "Top ups"
+      },
+      "statement": {
+        "button": "Statement",
+        "covers": "{n} transactions, as filtered",
+        "csv": "Download CSV (Excel)",
+        "pdf": "Download PDF",
+        "blocked": "Allow pop-ups for Oneg to save the PDF",
+        "title": "Oneg wallet statement",
+        "generated": "Made",
+        "in": "Money in",
+        "out": "Money out",
+        "count": "Transactions",
+        "demoNote": "Demo wallet: these are sample movements and no real money moved.",
+        "empty": "No transactions.",
+        "demo": "Demo",
+        "yes": "yes",
+        "cols": {
+          "date": "Date",
+          "time": "Time",
+          "what": "Transaction",
+          "details": "Details",
+          "category": "Category",
+          "kind": "Kind",
+          "method": "Method",
+          "amount": "Amount (KES)",
+          "demo": "Demo"
+        },
+        "kinds": {
+          "topup": "Top up",
+          "pay": "Payment",
+          "send": "Sent",
+          "withdraw": "Withdrawal"
+        }
+      },
+      "totals": "{n} transactions",
+      "totalsOut": "out",
+      "totalsIn": "in",
+      "filterColumn": {
+        "title": "Filters",
+        "close": "Close filters",
+        "search": "Search",
+        "searchPh": "A pharmacy, a test, an amount…",
+        "activity": "Activity",
+        "anyCategory": "Any category",
+        "amount": "Amount",
+        "min": "Min KES",
+        "max": "Max KES",
+        "any": "Any",
+        "date": "Date & time",
+        "from": "From",
+        "to": "To",
+        "time": "time",
+        "anyDay": "Any day",
+        "anyTime": "Any time",
+        "quick": {
+          "today": "Today",
+          "d7": "Last 7 days",
+          "d30": "Last 30 days",
+          "month": "This month"
+        },
+        "biggest": "Biggest first",
+        "results": "Results ({n})",
+        "clear": "Clear",
+        "fields": {
+          "search": "Search",
+          "none": "Nothing matches",
+          "clear": "Clear",
+          "today": "Today",
+          "prev": "Previous month",
+          "next": "Next month",
+          "hour": "Hour",
+          "minute": "Minute",
+          "ampm": "Am or pm",
+          "done": "Done",
+          "am": "am",
+          "pm": "pm"
+        }
       }
     }
   }

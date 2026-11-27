@@ -208,6 +208,20 @@ export function clearDemo() {
   });
 }
 
+// ---- categories: what money went on (or came from)
+// care: consultation, lab, pharmacy, therapy, insurance, hospital (and other care paid with Pay)
+// the rest: family (sent), withdraw, topup
+export const SPEND_CATEGORIES = ["consultation", "lab", "pharmacy", "therapy", "insurance", "hospital", "other", "family", "withdraw"];
+export function categoryOf(tx) {
+  if (tx.category) return tx.category;
+  if (tx.type === "topup") return "topup";
+  if (tx.type === "send") return "family";
+  if (tx.type === "withdraw") return "withdraw";
+  if (tx.method === "doctor") return "consultation";
+  if (tx.method === "hospital") return "hospital";
+  return "other";
+}
+
 /** a Kenyan mobile number as typed → "2547XXXXXXXX", or null */
 export function mpesaNumber(s) {
   const d = String(s ?? "").replace(/\D/g, "");

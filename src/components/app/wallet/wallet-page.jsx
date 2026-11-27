@@ -9,15 +9,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PanelLeft, SlidersHorizontal, ArrowDownToLine, ArrowUpRight, FlaskConical, HeartPulse, Hospital, Pill, Search, Send, ShieldCheck, Stethoscope, TrendingUp, X } from "lucide-react";
+import { Download, FileSpreadsheet, FileText, PanelLeft, SlidersHorizontal, ArrowDownToLine, ArrowUpRight, FlaskConical, HeartPulse, Hospital, Pill, Search, Send, ShieldCheck, Stethoscope, TrendingUp, X } from "lucide-react";
 import { CardFolder } from "@/components/motion/card-folder";
 import { cn } from "@/lib/utils";
 import { useProfile } from "@/lib/account";
 import { useFamily } from "@/lib/planner";
 import { useDoctors } from "@/lib/my-doctors";
 import { useSaved } from "@/lib/collections";
-import { TIERS, clearDemo, kes, loadDemo, useWallet } from "@/lib/wallet";
+import { SPEND_CATEGORIES, TIERS, categoryOf, clearDemo, kes, loadDemo, useWallet } from "@/lib/wallet";
 import { Bills, TINT } from "./bills";
+import { NO_FILTERS, TransactionFilters, countFilters, momentOf } from "./transaction-filters";
+import { downloadCsv, printStatement } from "@/lib/statement";
+import { gooeyToast } from "goey-toast";
 import { motion, useScroll, useTransform } from "motion/react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { createPreference } from "@/lib/preference";
@@ -71,8 +74,13 @@ function Wallet({ w, lang }) {
     }
   };
   // Transactions: what's searched for, and which kind
-  const [query, setQuery] = useState("");
-  const [kind, setKind] = useState("all");
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const setFilter = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
+  const { query, kind, cat, method, order } = filters;
+  const setQuery = (v) => setFilter("query", v);
+  const setKind = (v) => setFilter("kind", v);
+  // the filter column, open or not
+  const [filtering, setFiltering] = useState(false);
   // the right side's scroll, for the tab row going under the toolbar: over the first 64px it
   // fades out, blurs a little and drifts down (slower than the list, so it sinks rather than slides)
   const rightRef = useRef(null);
@@ -80,11 +88,7 @@ function Wallet({ w, lang }) {
   const tabFade = useTransform(scrollY, [0, 64], [1, 0]);
   const tabDrift = useTransform(scrollY, [0, 64], [0, 20]);
   const tabBlur = useTransform(scrollY, [0, 64], ["blur(0px)", "blur(4px)"]);
-  // Filter: when, paid with, and the order
-  const [when, setWhen] = useState("any");
-  const [method, setMethod] = useState("any");
-  const [order, setOrder] = useState("new");
-  const filterCount = (when !== "any") + (method !== "any") + (order !== "new");
+  const filterCount = countFilters(filters);
   const dueBills = (wallet.bills ?? []).filter((x) => x.status !== "paid");
   const owed = dueBills.reduce((sum, x) => sum + x.amount, 0);
   // the first time the wallet opens empty, it fills with demo health spending and bills
@@ -112,15 +116,27 @@ function Wallet({ w, lang }) {
   const groups = [];
   const q = query.trim().toLowerCase();
   const digitsOnly = q.replace(/[^\d]/g, "");
-  const since = when === "any" ? 0 : when === "today" ? new Date(new Date().toDateString()).getTime() : Date.now() - Number(when) * 86400000;
-  const shownTx = wallet.transactions.filter(
+  const from = momentOf(filters.fromDate, filters.fromTime, false);
+  const to = momentOf(filters.toDate, filters.toTime, true);
+  const minAmount = filters.min === "" ? null : Number(filters.min);
+  const maxAmount = filters.max === "" ? null : Number(filters.max);
+  const periodTx = wallet.transactions.filter(
     (tx) =>
       (kind === "all" || tx.type === kind) &&
-      Date.parse(tx.at) >= since &&
+      (from === null || Date.parse(tx.at) >= from) &&
+      (to === null || Date.parse(tx.at) <= to) &&
+      (minAmount === null || Math.abs(tx.amount) >= minAmount) &&
+      (maxAmount === null || Math.abs(tx.amount) <= maxAmount) &&
       (method === "any" || (method === "wallet" ? tx.method !== "mpesa" && tx.method !== "card" : tx.method === method)) &&
       (!q || [tx.title, tx.sub].some((x) => x?.toLowerCase().includes(q)) || (digitsOnly && String(Math.abs(tx.amount)).includes(digitsOnly)))
   );
+  const shownTx = periodTx.filter((tx) => cat === "any" || categoryOf(tx) === cat);
   if (order === "old") shownTx.reverse();
+  if (order === "big") shownTx.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+  // what's shown, in money: out and in
+  const outTotal = shownTx.filter((tx) => tx.amount < 0).reduce((sum, tx) => sum - tx.amount, 0);
+  const inTotal = shownTx.filter((tx) => tx.amount > 0).reduce((sum, tx) => sum + tx.amount, 0);
+  const narrowed = filterCount > 0 || Boolean(query.trim()) || kind !== "all";
   for (const tx of shownTx) {
     const key = dayOf(tx.at);
     const group = groups.find((g) => g.key === key);
@@ -222,8 +238,20 @@ function Wallet({ w, lang }) {
   );
   // right: bills to pay, then transactions, by day
   const right = (
-          // one scroll for the whole side: the tab row goes up and away, and (on Transactions) the row of
-          // chips, search and Filter sticks to the top
+    <div className="flex min-h-0 min-w-0 flex-1">
+      {/* Transactions' filter column, sliding open beside the list (as Barista's activity log) */}
+      <TransactionFilters
+        open={filtering && side === "transactions"}
+        filters={filters}
+        setFilter={setFilter}
+        setFilters={setFilters}
+        results={shownTx.length}
+        onClose={() => setFiltering(false)}
+        w={w}
+        lang={lang}
+      />
+          {/* one scroll for the whole side: the tab row goes up and away, and (on Transactions) the row of
+              chips, search and Filter sticks to the top */}
           <section ref={rightRef} className="scrollbar-pill flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto">
             {/* as the list scrolls, the tab row fades, blurs and drifts as it goes under the toolbar */}
             <motion.div
@@ -303,52 +331,45 @@ function Wallet({ w, lang }) {
                     </button>
                   )}
                 </label>
+                <button
+                  type="button"
+                  onClick={() => setFiltering((v) => !v)}
+                  aria-pressed={filtering}
+                  className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-foreground/[0.05] px-3 text-sm font-medium transition-colors hover:bg-foreground/[0.09] aria-pressed:bg-foreground aria-pressed:text-background"
+                >
+                  <SlidersHorizontal className="size-4" />
+                  {w.filter}
+                  {filterCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-background/20 text-[11px] font-semibold tabular-nums">{filterCount}</span>}
+                </button>
+                {/* the statement for what's shown: a CSV for Excel, or a page to save as PDF */}
                 <Popover>
                   <PopoverTrigger
                     render={
                       <button type="button" className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-foreground/[0.05] px-3 text-sm font-medium transition-colors hover:bg-foreground/[0.09] data-popup-open:bg-foreground/[0.09]">
-                        <SlidersHorizontal className="size-4 text-muted-foreground" />
-                        {w.filter}
-                        {filterCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-foreground text-[11px] font-semibold text-background tabular-nums">{filterCount}</span>}
+                        <Download className="size-4 text-muted-foreground" />
+                        {w.statement.button}
                       </button>
                     }
                   />
-                  <PopoverContent align="end" sideOffset={6} className="w-72 gap-3 p-3">
-                    {[
-                      ["when", w.filters.when, when, setWhen, [["any", w.filters.anyTime], ["today", w.filters.today], ["7", w.filters.d7], ["30", w.filters.d30]]],
-                      ["method", w.filters.method, method, setMethod, [["any", w.filters.any], ["mpesa", "M-Pesa"], ["card", w.filters.card], ["wallet", w.filters.wallet]]],
-                      ["order", w.filters.order, order, setOrder, [["new", w.filters.newest], ["old", w.filters.oldest]]],
-                    ].map(([key, title, value, setValue, options]) => (
-                      <div key={key} className="flex flex-col gap-1.5">
-                        <span className="text-xs font-medium text-muted-foreground">{title}</span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {options.map(([v, label]) => (
-                            <button
-                              key={v}
-                              type="button"
-                              onClick={() => setValue(v)}
-                              aria-pressed={value === v}
-                              className="h-7 cursor-pointer rounded-full bg-foreground/[0.05] px-2.5 text-xs transition-colors hover:bg-foreground/[0.09] aria-pressed:bg-foreground aria-pressed:font-medium aria-pressed:text-background"
-                            >
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                    {filterCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setWhen("any");
-                          setMethod("any");
-                          setOrder("new");
-                        }}
-                        className="self-start text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                      >
-                        {w.filters.reset}
-                      </button>
-                    )}
+                  <PopoverContent align="end" sideOffset={6} className="w-64 gap-0.5 p-1.5">
+                    <p className="px-2.5 pt-1 pb-1.5 text-xs text-muted-foreground">{w.statement.covers.replace("{n}", shownTx.length)}</p>
+                    <button type="button" onClick={() => downloadCsv(shownTx, w.statement, w.categories, lang)} className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-sm transition-colors hover:bg-foreground/[0.06]">
+                      <FileSpreadsheet className="size-4 text-emerald-600 dark:text-emerald-400" />
+                      {w.statement.csv}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const day = (d) => (d ? new Date(`${d}T00:00`).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" }) : "…");
+                        const period = filters.fromDate || filters.toDate ? `${day(filters.fromDate)} – ${day(filters.toDate)}` : w.filters.anyTime;
+                        const ok = printStatement(shownTx, w.statement, w.categories, lang, { name: profile.name, period, dir: document.documentElement.dir || "ltr" });
+                        if (!ok) gooeyToast.error(w.statement.blocked);
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-sm transition-colors hover:bg-foreground/[0.06]"
+                    >
+                      <FileText className="size-4 text-rose-600 dark:text-rose-400" />
+                      {w.statement.pdf}
+                    </button>
                   </PopoverContent>
                 </Popover>
               </div>
@@ -357,16 +378,28 @@ function Wallet({ w, lang }) {
             <div className="flex flex-col gap-3 pt-4 lg:px-7 lg:pb-7">
             {side === "bills" ? (
               <Bills bills={wallet.bills ?? []} b={w.bills} lang={lang} onTopUp={() => openFlow("topup")} />
-            ) : groups.length === 0 && wallet.transactions.length > 0 ? (
+            ) : (
+              <>
+              {narrowed && shownTx.length > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  {w.totals.replace("{n}", shownTx.length)}
+                  {" · "}
+                  <span className="font-medium text-foreground">−{kes(outTotal, lang)}</span> {w.totalsOut}
+                  {inTotal > 0 && (
+                    <>
+                      {" · "}
+                      <span className="font-medium text-emerald-600 dark:text-emerald-400">+{kes(inTotal, lang)}</span> {w.totalsIn}
+                    </>
+                  )}
+                </p>
+              )}
+              {groups.length === 0 && wallet.transactions.length > 0 ? (
               <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
                 <p className="font-semibold">{w.noMatch}</p>
                 <button
                   type="button"
                   onClick={() => {
-                    setQuery("");
-                    setKind("all");
-                    setWhen("any");
-                    setMethod("any");
+                    setFilters(NO_FILTERS);
                   }}
                   className="cursor-pointer text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
                 >
@@ -420,8 +453,11 @@ function Wallet({ w, lang }) {
                 </div>
               ))
             )}
+            </>
+            )}
             </div>
           </section>
+    </div>
   );
 
   return (
