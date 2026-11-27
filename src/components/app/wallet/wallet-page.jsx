@@ -84,10 +84,11 @@ function Wallet({ w, lang }) {
   const tierLabel = w.tiers[wallet.tier];
 
   return (
-    <div className="scrollbar-pill absolute inset-0 overflow-y-auto">
-      <div className="grid min-h-full gap-8 p-6 lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:gap-10 lg:p-8">
+    // two sides, each scrolling on its own on a computer (one page on a phone)
+    <div className="scrollbar-pill absolute inset-0 overflow-y-auto lg:overflow-hidden">
+      <div className="grid gap-8 p-6 lg:h-full lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-0 lg:p-0">
         {/* left: balance, card, tiers, tiles */}
-        <section className="flex flex-col gap-6">
+        <section className="scrollbar-pill flex flex-col gap-5 lg:overflow-y-auto lg:border-e lg:border-border lg:p-7">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">{w.title}</h1>
@@ -118,7 +119,7 @@ function Wallet({ w, lang }) {
               detailsVisible={details}
               onDetailsVisibleChange={setDetails}
               labels={w.card}
-              className="w-full max-w-[26rem]"
+              className="w-full max-w-[22rem]"
               card={<CardArt tier={wallet.tier} tierLabel={tierLabel} name={profile.name} number={wallet.card.number} detailsVisible={details} healthLabel={w.cardHealth} />}
             />
           </div>
@@ -148,25 +149,25 @@ function Wallet({ w, lang }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             {TILES.map(({ type, icon: Icon }) => (
               <button
                 key={type}
                 type="button"
                 onClick={() => openFlow(type)}
-                className="flex h-24 cursor-pointer flex-col justify-between rounded-2xl border border-border bg-card p-3.5 text-start transition-colors hover:bg-foreground/[0.04]"
+                className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl bg-foreground/[0.04] px-3 text-start transition-colors hover:bg-foreground/[0.08]"
               >
-                <span className="grid size-8 place-items-center rounded-full bg-foreground/[0.08] text-muted-foreground">
-                  <Icon className="size-4" />
+                <span className="grid size-7 place-items-center rounded-full bg-foreground/[0.08] text-muted-foreground">
+                  <Icon className="size-3.5" />
                 </span>
-                <span className="text-[1.0625rem] font-semibold">{w.tiles[type]}</span>
+                <span className="truncate text-[13px] font-semibold">{w.tiles[type]}</span>
               </button>
             ))}
           </div>
         </section>
 
         {/* right: bills to pay, then transactions, by day */}
-        <section className="flex min-w-0 flex-col gap-3">
+        <section className="scrollbar-pill flex min-w-0 flex-col gap-3 lg:overflow-y-auto lg:p-7">
           <Bills bills={wallet.bills ?? []} b={w.bills} lang={lang} onTopUp={() => openFlow("topup")} />
           <h2 className="mt-4 text-xl font-semibold">{w.transactions}</h2>
           {groups.length === 0 ? (
