@@ -15,14 +15,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { DEFAULT_HOURS, photoFrom } from "@/lib/my-doctors";
 import { DoctorAvatar } from "@/components/app/doctor-avatar";
+import { DoctorHours } from "@/components/app/doctor-hours";
 import { OPEN_LARA } from "@/components/lara/lara-chat";
 import { areaLabel, describeFilters, emptyFilters, ProviderEmpty, ProviderFilters } from "../search-providers";
-import { TimePick } from "./event-dialog";
 
 const FIELD = "h-10 w-full rounded-lg bg-foreground/[0.05] px-3 text-sm outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring";
-// Monday first, as surgeries list them
-const ORDER = [1, 2, 3, 4, 5, 6, 0];
-const weekday = (d, lang) => new Date(2026, 10, 1 + d).toLocaleDateString(lang, { weekday: "long" }); // 1 Nov 2026 is a Sunday
 
 // What they do, picked from a list: the search page's specialties, then therapists and other
 // carers; a word to narrow it; "Something else…" to type one that isn't there
@@ -159,12 +156,6 @@ export function DoctorDialog({ open, initial, lang, t, search, onClose, onSave, 
   };
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
-  const setDay = (day, range) => {
-    const hours = { ...form.hours };
-    if (range) hours[day] = [range];
-    else delete hours[day];
-    set({ hours });
-  };
   const save = (e) => {
     e.preventDefault();
     if (!form.name.trim()) return;
@@ -176,7 +167,7 @@ export function DoctorDialog({ open, initial, lang, t, search, onClose, onSave, 
     <DialogPrimitive.Root open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/40 duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Popup className="fixed start-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-white text-foreground shadow-2xl outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 rtl:translate-x-1/2 dark:bg-[oklch(0.222_0.004_84.4)]">
+        <DialogPrimitive.Popup className="fixed start-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-white text-foreground shadow-2xl outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 rtl:translate-x-1/2 dark:bg-[oklch(0.222_0.004_84.4)]">
           <form onSubmit={save} className="flex min-h-0 flex-col">
             <div className="scrollbar-pill flex min-h-0 flex-col gap-4 overflow-y-auto p-6">
               <div className="flex items-start justify-between gap-4">
@@ -282,37 +273,10 @@ export function DoctorDialog({ open, initial, lang, t, search, onClose, onSave, 
                 {d.online}
               </button>
 
-              {/* when they see patients: each day on or off, from – to */}
-              <div className="flex flex-col gap-1">
+              {/* when they see patients: beUI's Availability Scheduler (each day on or off, its ranges, copy to other days) */}
+              <div className="flex flex-col gap-2">
                 <span className="text-[13px] font-medium text-foreground/80">{d.hours}</span>
-                {ORDER.map((day) => {
-                  const range = form.hours[day]?.[0];
-                  return (
-                    <div key={day} className="flex h-10 items-center gap-3">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={!!range}
-                        onClick={() => setDay(day, range ? null : [540, 1020])}
-                        className="flex w-36 shrink-0 cursor-pointer items-center gap-2.5 text-start text-sm"
-                      >
-                        <span className={cn("flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors", range ? "justify-end bg-foreground" : "justify-start bg-foreground/20")}>
-                          <span className="size-4 rounded-full bg-background shadow" />
-                        </span>
-                        {weekday(day, lang)}
-                      </button>
-                      {range ? (
-                        <span className="flex items-center gap-1">
-                          <TimePick h={Math.floor(range[0] / 60)} m={range[0] % 60} lang={lang} onPick={(h, m) => setDay(day, [h * 60 + m, Math.max(range[1], h * 60 + m + 15)])} />
-                          <span className="text-muted-foreground">–</span>
-                          <TimePick h={Math.floor(range[1] / 60)} m={range[1] % 60} lang={lang} after={range[0]} onPick={(h, m) => setDay(day, [range[0], h * 60 + m])} />
-                        </span>
-                      ) : (
-                        <span className="text-sm text-muted-foreground">{d.closed}</span>
-                      )}
-                    </div>
-                  );
-                })}
+                <DoctorHours hours={form.hours} onChange={(hours) => set({ hours })} lang={lang} labels={d.scheduler} />
               </div>
               </>
               )}

@@ -13,11 +13,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { gooeyToast } from "goey-toast";
-import { ChevronRight, Clock, History, MapPin, Pencil, Stethoscope, X } from "lucide-react";
+import { Bookmark, ChevronRight, Clock, History, MapPin, Pencil, Stethoscope, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { removeDoctor, saveDoctor, useDoctors } from "@/lib/my-doctors";
 import { endOf, startOf, timeLabel, useEvents } from "@/lib/planner";
 import { DoctorAvatar } from "./doctor-avatar";
+import { DoctorHours } from "./doctor-hours";
 import { doctorStatus, statusTone } from "./planner/planner-side";
 import { DoctorDialog } from "./planner/doctor-dialog";
 
@@ -154,6 +155,10 @@ function LaraButton({ label, onClick }) {
   );
 }
 
+// a round icon button beside the read's main button (as Dribbble's like and save)
+const ROUND =
+  "grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-border text-foreground transition-colors hover:bg-foreground/[0.06]";
+
 const LINE = "flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground [&>svg]:size-3.5 [&>svg]:shrink-0";
 
 const fmtTime = (m, lang) => new Date(2000, 0, 1, Math.floor(m / 60), m % 60).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
@@ -178,22 +183,6 @@ function todayChips(doc, lang, y) {
   const today = doc.hours?.[new Date().getDay()] ?? [];
   if (!today.length) return [];
   return [doc.online ? y.online : null, `${y.inPerson.replace("{place}", doc.place || y.theirPlace)} · ${ranges(today, lang)}`].filter(Boolean);
-}
-
-/** the week, days with the same hours run together: "Monday – Friday  9:00 AM – 5:00 PM" */
-function scheduleOf(doc, lang) {
-  const groups = [];
-  for (const day of [1, 2, 3, 4, 5, 6, 0]) {
-    const list = doc.hours?.[day] ?? [];
-    const key = JSON.stringify(list);
-    const last = groups.at(-1);
-    if (last && last.key === key) last.days.push(day);
-    else groups.push({ key, days: [day], list });
-  }
-  const name = (d) => new Date(2000, 0, 2 + d).toLocaleDateString(lang, { weekday: "long" }); // 2 Jan 2000 was a Sunday
-  return groups
-    .filter((g) => g.list.length)
-    .map((g) => ({ label: g.days.length > 1 ? `${name(g.days[0])} – ${name(g.days.at(-1))}` : name(g.days[0]), times: g.list.map(([a, b]) => `${fmtTime(a, lang)} – ${fmtTime(b, lang)}`) }));
 }
 
 // the badge's colours (as the stat cards' badges), by availability
@@ -242,6 +231,7 @@ function DoctorCard({ doc, status, y, planner, editLabel, lang, selected, onRead
   const fee = feeOf(doc, lang);
   return (
     <div
+      data-doctor-card
       className={cn(
         "flex w-full flex-col gap-3 rounded-xl bg-white p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-shadow dark:bg-neutral-900",
         selected ? "ring-2 ring-action/70" : "hover:shadow-md"
@@ -269,7 +259,7 @@ function DoctorCard({ doc, status, y, planner, editLabel, lang, selected, onRead
             <span className="text-[15px] font-semibold tabular-nums">{fee}</span>
           </span>
         )}
-        <span className="ms-auto flex shrink-0 items-center gap-1 text-xs font-medium text-action opacity-0 transition-opacity group-hover/next:opacity-100 group-focus-visible/next:opacity-100">
+        <span className="ms-auto flex h-7 shrink-0 items-center gap-1 rounded-md bg-foreground ps-2.5 pe-2 text-xs font-semibold text-background opacity-0 transition-opacity group-hover/next:opacity-100 group-focus-visible/next:opacity-100">
           {y.viewSchedule}
           <ChevronRight className="size-3.5 rtl:rotate-180" />
         </span>
@@ -300,31 +290,36 @@ function DoctorCard({ doc, status, y, planner, editLabel, lang, selected, onRead
 }
 
 /**
- * A doctor's read, in the search page's right pane where the map was: the photo, name and what
- * they do • experience, Book an appointment at the top; where and the fee; available today; the
- * schedule; and your plans with them, coming and gone.
+ * A doctor's read, in the search page's right pane where the map was, the pane's whole width:
+ * the photo, name, badge, what they do • experience and when they're next free, Book an
+ * appointment at the far end; where and the fee; how they see patients today; their hours in the
+ * Availability Scheduler (yours to change: it saves as you go); your plans with them. Beside Book,
+ * round buttons: saved in your Collections, and edit.
+ * Each part its own band, ruled off from the next.
  */
 export function DoctorRead({ id, s, planner, lang }) {
   const doctors = useDoctors();
   const events = useEvents();
+  const [editing, setEditing] = useState(false);
   const doc = doctors.find((d) => d.id === id);
   const y = s.yourDoctors;
   if (!doc) return null;
   const status = doctorStatus(doc, events, lang, planner);
   const fee = feeOf(doc, lang);
-  const week = scheduleOf(doc, lang);
+  const today = todayChips(doc, lang, y);
   const now = new Date();
   const withThem = events.filter((ev) => ev.doctorId === doc.id).sort((a, b) => startOf(a) - startOf(b));
   const coming = withThem.filter((ev) => endOf(ev) >= now);
   const gone = withThem.filter((ev) => endOf(ev) < now).reverse();
   const when = (ev) => `${startOf(ev).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })}, ${timeLabel(ev.startHour, ev.startMin, lang)}`;
   const LABEL_SM = "text-xs text-muted-foreground";
+  const BAND = "flex flex-col gap-3 py-7";
 
   return (
     <div className="scrollbar-pill flex min-h-0 flex-1 flex-col overflow-y-auto duration-200 animate-in fade-in-0">
-      <div className="flex w-full max-w-2xl flex-col gap-6 p-6">
-        {/* who: photo, name, what they do • experience; Book an appointment */}
-        <div className="flex flex-wrap items-start gap-4">
+      <div className="flex w-full flex-col divide-y divide-border px-8">
+        {/* who: photo, name and badge, what they do • experience, next free; Book an appointment */}
+        <div className="flex flex-wrap items-start gap-5 py-7">
           <DoctorAvatar doc={doc} className="size-20 shrink-0 rounded-xl text-2xl" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex flex-wrap items-center gap-2.5">
@@ -334,73 +329,78 @@ export function DoctorRead({ id, s, planner, lang }) {
             {lineOf(doc, y) && <p className="text-sm text-muted-foreground">{lineOf(doc, y)}</p>}
             <p className={cn("text-sm", status.free ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{status.label}</p>
           </div>
-          <Link
-            href={`/${lang}/app/planner?book=${encodeURIComponent(doc.id)}`}
-            className="flex h-10 shrink-0 items-center rounded-full bg-action px-5 text-sm font-semibold text-white transition-colors hover:bg-action-hover"
-          >
-            {y.bookAppointment}
-          </Link>
+          {/* saved (in your Collections) and edit, round, then the main thing: Book an appointment */}
+          <div className="flex shrink-0 items-center gap-2">
+            <Link href={`/${lang}/app/collections`} aria-label={y.inCollections} title={y.inCollections} className={ROUND}>
+              <Bookmark className="size-4 fill-current" />
+            </Link>
+            <button type="button" onClick={() => setEditing(true)} aria-label={planner.doctors.edit.replace("{name}", doc.name)} title={planner.doctors.edit.replace("{name}", doc.name)} className={ROUND}>
+              <Pencil className="size-4" />
+            </button>
+            <Link
+              href={`/${lang}/app/planner?book=${encodeURIComponent(doc.id)}`}
+              className="flex h-10 items-center rounded-lg bg-action px-5 text-sm font-semibold text-white transition-colors hover:bg-action-hover"
+            >
+              {y.bookAppointment}
+            </Link>
+          </div>
         </div>
 
-        {/* where, and the fee */}
-        {(doc.place || fee) && (
-          <div className="grid grid-cols-2 gap-4">
+        {/* where, the fee, online too */}
+        {(doc.place || fee || doc.online) && (
+          <div className="grid grid-cols-2 gap-x-8 gap-y-5 py-7 sm:grid-cols-3">
             {doc.place && (
-              <div className="flex flex-col gap-0.5">
+              <div className="flex flex-col gap-1">
                 <span className={LABEL_SM}>{y.where}</span>
-                <span className="flex items-center gap-1.5 text-sm font-medium">
-                  <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
+                <span className="flex items-center gap-1.5 text-[15px] font-semibold">
+                  <MapPin className="size-4 shrink-0 text-muted-foreground" />
                   {doc.place}
                 </span>
               </div>
             )}
             {fee && (
-              <div className="flex flex-col gap-0.5">
+              <div className="flex flex-col gap-1">
                 <span className={LABEL_SM}>{y.fee}</span>
-                <span className="text-sm font-medium tabular-nums">{fee}</span>
+                <span className="text-[15px] font-semibold tabular-nums">{fee}</span>
+              </div>
+            )}
+            {doc.online && (
+              <div className="flex flex-col gap-1">
+                <span className={LABEL_SM}>{y.consults}</span>
+                <span className="text-[15px] font-semibold">{y.onlineToo}</span>
               </div>
             )}
           </div>
         )}
 
         {/* how they see patients today, when they do (the badge says whether) */}
-        {todayChips(doc, lang, y).length > 0 && (
-          <div className="flex flex-col gap-1.5">
+        {today.length > 0 && (
+          <div className={BAND}>
             <span className={LABEL_SM}>{y.availableToday}</span>
-            <Chips list={todayChips(doc, lang, y)} />
+            <Chips list={today} />
           </div>
         )}
 
-        {/* the week, days with the same hours together */}
-        <div className="flex flex-col gap-1.5">
-          <span className={LABEL_SM}>{y.schedule}</span>
-          {week.length === 0 ? (
-            <span className="text-sm text-muted-foreground">{y.noHours}</span>
-          ) : (
-            week.map((g) => (
-              <div key={g.label} className="flex gap-4 text-sm">
-                <span className="w-44 shrink-0 font-semibold">{g.label}</span>
-                <span className="flex flex-col text-muted-foreground tabular-nums">
-                  {g.times.map((t) => (
-                    <span key={t}>{t}</span>
-                  ))}
-                </span>
-              </div>
-            ))
-          )}
-        </div>
+        {/* their hours, in the Availability Scheduler: changes save as you make them */}
+        <section className={cn(BAND, "gap-4")}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-[15px] font-semibold">{y.hoursTitle}</h3>
+            <span className={LABEL_SM}>{y.savesAsYouGo}</span>
+          </div>
+          <DoctorHours hours={doc.hours} onChange={(hours) => saveDoctor({ ...doc, hours })} lang={lang} labels={planner.doctors.dialog.scheduler} />
+        </section>
 
         {/* your plans with them */}
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-semibold">{y.plansWith.replace("{name}", doc.name)}</span>
+        <section className={BAND}>
+          <h3 className="text-[15px] font-semibold">{y.plansWith.replace("{name}", doc.name)}</h3>
           {withThem.length === 0 ? (
             <p className="text-sm text-muted-foreground">{y.noPlans}</p>
           ) : (
-            <div className="flex flex-col rounded-xl border border-border px-4">
+            <div className="flex flex-col rounded-lg bg-foreground/[0.03] px-4">
               {[...coming, ...gone].map((ev) => {
                 const done = endOf(ev) < now;
                 return (
-                  <span key={ev.id} className={cn("flex items-center justify-between gap-3 border-b border-border py-2.5 text-sm last:border-0", done && "text-muted-foreground")}>
+                  <span key={ev.id} className={cn("flex items-center justify-between gap-3 border-b border-border py-3 text-sm last:border-0", done && "text-muted-foreground")}>
                     <span className="truncate">{ev.title}</span>
                     <span className="shrink-0 text-xs tabular-nums">{done ? `${y.was} · ${when(ev)}` : when(ev)}</span>
                   </span>
@@ -408,12 +408,22 @@ export function DoctorRead({ id, s, planner, lang }) {
               })}
             </div>
           )}
-        </div>
+        </section>
 
-        <Link href={`/${lang}/app/collections`} className="w-fit text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
-          {y.manage}
-        </Link>
       </div>
+      <DoctorDialog
+        open={editing}
+        initial={doc}
+        lang={lang}
+        t={planner}
+        search={s}
+        onClose={() => setEditing(false)}
+        onSave={saveDoctor}
+        onRemove={(gone) => {
+          const doctor = removeDoctor(gone);
+          if (doctor) gooeyToast(planner.doctors.removed, { description: doctor.name, action: { label: planner.dialog.undo, successLabel: planner.dialog.restored, onClick: () => saveDoctor(doctor) } });
+        }}
+      />
     </div>
   );
 }

@@ -432,7 +432,13 @@ export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, t
           )}
 
           {/* Commands and results */}
-          <div ref={listRef} role="listbox" className="scrollbar-pill min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+          {/* a click on the empty space (not a card, a button, a link or a field) puts a doctor's read away */}
+          <div
+            ref={listRef}
+            role="listbox"
+            onClick={(e) => reading && !e.target.closest("[data-doctor-card], button, a, input, [role=dialog]") && setReading(null)}
+            className="scrollbar-pill min-h-0 flex-1 overflow-y-auto px-2 pb-2"
+          >
             {/* a provider tab: your recent searches on it, its note (and Ask Lara), and on Doctors, yours */}
             {!onOneg && <RecentSearches history={history} tab={tab} s={s} lang={lang} onPick={pickRecent} onForget={forget} />}
             {/* the tab's note ("… are joining Oneg", Ask Lara), set aside on Doctors for your doctors' cards:

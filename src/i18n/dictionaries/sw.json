@@ -601,7 +601,12 @@
         "noHours": "Bado hakuna saa zilizoongezwa.",
         "showMap": "Onyesha ramani",
         "viewSchedule": "Tazama ratiba",
-        "nextLabel": "Anapatikana tena"
+        "nextLabel": "Anapatikana tena",
+        "hoursTitle": "Wanapowaona wagonjwa",
+        "savesAsYouGo": "Mabadiliko yanahifadhiwa unapoyafanya",
+        "consults": "Ushauri",
+        "onlineToo": "Ana kwa ana na mtandaoni",
+        "inCollections": "Kwenye Mikusanyiko yako"
       }
     },
     "rail": {
@@ -1342,7 +1347,20 @@
           "fee": "Ada ya ushauri (KES)",
           "feeFrom": "Kuanzia",
           "feeTo": "Hadi",
-          "online": "Pia huona wagonjwa mtandaoni"
+          "online": "Pia huona wagonjwa mtandaoni",
+          "scheduler": {
+            "toggleDay": "Washa au zima {day}",
+            "unavailable": "Haoni wagonjwa",
+            "addTime": "Ongeza muda",
+            "addRange": "Ongeza muda kwa {day}",
+            "remove": "Ondoa",
+            "removeRange": "Ondoa muda",
+            "copyTimes": "Nakili saa",
+            "copyDay": "Nakili saa za {day} kwa siku nyingine",
+            "copyTo": "Nakili saa kwa",
+            "everyDay": "Kila siku",
+            "apply": "Tumia"
+          }
         },
         "tone": {
           "now": "Yuko huru sasa",
@@ -1350,9 +1368,9 @@
           "notToday": "Haoni wagonjwa leo"
         },
         "badge": {
-          "now": "Yuko huru",
-          "later": "Baadaye leo",
-          "notToday": "Si leo"
+          "now": "Anapatikana sasa",
+          "later": "Atapatikana baadaye",
+          "notToday": "Hapatikani leo"
         }
       },
       "stats": {

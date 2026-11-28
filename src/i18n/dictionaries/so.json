@@ -601,7 +601,12 @@
         "noHours": "Wali saacado lama gelin.",
         "showMap": "Tus khariidadda",
         "viewSchedule": "Eeg jadwalka",
-        "nextLabel": "Marka xigta ee bannaan"
+        "nextLabel": "Marka xigta ee bannaan",
+        "hoursTitle": "Goorta ay bukaannada arkaan",
+        "savesAsYouGo": "Isbeddelladu way kaydsamaan markaad samayso",
+        "consults": "La-tashiyada",
+        "onlineToo": "Fool ka fool iyo online",
+        "inCollections": "Ku jira Ururintaada"
       }
     },
     "rail": {
@@ -1342,7 +1347,20 @@
           "fee": "Lacagta la-tashiga (KES)",
           "feeFrom": "Laga bilaabo",
           "feeTo": "Ilaa",
-          "online": "Bukaanka online-ka sidoo kale wuu arkaa"
+          "online": "Bukaanka online-ka sidoo kale wuu arkaa",
+          "scheduler": {
+            "toggleDay": "Shid ama dami {day}",
+            "unavailable": "Bukaan ma arko",
+            "addTime": "Ku dar waqti",
+            "addRange": "Ku dar waqti {day}",
+            "remove": "Ka saar",
+            "removeRange": "Ka saar waqtiga",
+            "copyTimes": "Koobi saacadaha",
+            "copyDay": "Koobi saacadaha {day} maalmaha kale",
+            "copyTo": "Koobi saacadaha u dir",
+            "everyDay": "Maalin kasta",
+            "apply": "Dabaq"
+          }
         },
         "tone": {
           "now": "Hadda waa bannaan yahay",
@@ -1350,9 +1368,9 @@
           "notToday": "Maanta bukaan ma arko"
         },
         "badge": {
-          "now": "Hadda bannaan",
-          "later": "Maanta dambe",
-          "notToday": "Maanta maya"
+          "now": "Hadda waa la heli karaa",
+          "later": "Goor dambe ayaa la heli karaa",
+          "notToday": "Maanta lama heli karo"
         }
       },
       "stats": {

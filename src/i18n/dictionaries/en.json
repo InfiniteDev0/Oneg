@@ -601,7 +601,12 @@
         "noHours": "No hours added yet.",
         "showMap": "Show map",
         "viewSchedule": "View schedule",
-        "nextLabel": "Next free"
+        "nextLabel": "Next free",
+        "hoursTitle": "When they see patients",
+        "savesAsYouGo": "Changes save as you make them",
+        "consults": "Consultations",
+        "onlineToo": "In person and online",
+        "inCollections": "In your Collections"
       }
     },
     "rail": {
@@ -1342,7 +1347,20 @@
           "fee": "Consultation fee (KES)",
           "feeFrom": "From",
           "feeTo": "To",
-          "online": "Also sees patients online"
+          "online": "Also sees patients online",
+          "scheduler": {
+            "toggleDay": "Toggle {day} availability",
+            "unavailable": "Not seeing patients",
+            "addTime": "Add time",
+            "addRange": "Add time range to {day}",
+            "remove": "Remove",
+            "removeRange": "Remove time range",
+            "copyTimes": "Copy times",
+            "copyDay": "Copy {day} hours to other days",
+            "copyTo": "Copy times to",
+            "everyDay": "Every day",
+            "apply": "Apply"
+          }
         },
         "tone": {
           "now": "Free now",
@@ -1350,9 +1368,9 @@
           "notToday": "Not seeing patients today"
         },
         "badge": {
-          "now": "Free now",
-          "later": "Later today",
-          "notToday": "Not today"
+          "now": "Available now",
+          "later": "Available later",
+          "notToday": "Unavailable today"
         }
       },
       "stats": {
