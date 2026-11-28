@@ -69,7 +69,7 @@ function NowToday({ minutes, label }) {
 /** who or what a plan is with: the doctor, or (not yours) the person */
 function faceOf(ev, doctors, who) {
   const doc = ev.doctorId ? doctors.find((d) => d.id === ev.doctorId) : null;
-  if (doc) return { name: doc.name, colour: null };
+  if (doc) return { name: doc.name, colour: null, photo: doc.photo };
   if (who && ev.who !== "me") return { name: who.name, colour: who.colour };
   return null;
 }
@@ -109,12 +109,17 @@ function EventCard({ ev, lane, lanes: count, who, doctors, kinds, lang, onOpen }
       {height > 62 && sub && <span className="truncate text-[11px] text-muted-foreground">{sub}</span>}
       {height > 84 && face && (
         <span className="mt-auto flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-foreground/80">
-          <span
-            className={cn("grid size-5 shrink-0 place-items-center rounded-full text-[8px] font-bold", face.colour ? "text-white" : "bg-foreground/10")}
-            style={face.colour ? { background: face.colour } : undefined}
-          >
-            {initialsOf(face.name)}
-          </span>
+          {face.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a data: URL kept in the browser
+            <img src={face.photo} alt="" className="size-5 shrink-0 rounded-full object-cover" />
+          ) : (
+            <span
+              className={cn("grid size-5 shrink-0 place-items-center rounded-full text-[8px] font-bold", face.colour ? "text-white" : "bg-foreground/10")}
+              style={face.colour ? { background: face.colour } : undefined}
+            >
+              {initialsOf(face.name)}
+            </span>
+          )}
           <span className="truncate">{face.name}</span>
         </span>
       )}
@@ -230,8 +235,9 @@ export function TimeGrid({ days, events, people, doctors = [], kinds, lang, nowM
 
 // the month: the weekdays along the top, each day's number at its top end ("November 1" on a
 // month's first), today's in a red badge with its cell lit, holidays as green chips, then up to
-// 3 plans and "+N more". Weekends can be left out; week numbers can run down the start.
-export function MonthGrid({ anchor, events, people, lang, more, holidays, weekends, weekNumbers, onAdd, onOpen }) {
+// 3 plans and "+N more" (which, like the day's number, opens that day). Weekends can be left out;
+// week numbers can run down the start.
+export function MonthGrid({ anchor, events, people, lang, more, holidays, weekends, weekNumbers, onDay, onAdd, onOpen }) {
   const y = anchor.getFullYear();
   const m = anchor.getMonth();
   // from the Sunday on or before the 1st, whole weeks to the end of the month
@@ -293,7 +299,15 @@ export function MonthGrid({ anchor, events, people, lang, more, holidays, weeken
                 <span className="flex items-center justify-between px-1 select-none">
                   {/* a + on hover, to add a plan that day */}
                   <Plus className="size-3.5 text-red-500 opacity-0 transition-opacity group-hover/day:opacity-100" />
-                  <span className={cn("text-[13px] tabular-nums", outside ? "text-muted-foreground/45" : "text-foreground/85")}>
+                  {/* the day's number opens that day, its plans as cards */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDay?.(d);
+                    }}
+                    className={cn("cursor-pointer rounded-full text-[13px] tabular-nums transition-colors hover:text-foreground hover:underline underline-offset-2", outside ? "text-muted-foreground/45" : "text-foreground/85")}
+                  >
                     {isToday(d) ? (
                       <span className="grid h-6 min-w-6 place-items-center rounded-full bg-red-500 px-1.5 font-semibold text-white">{d.getDate()}</span>
                     ) : d.getDate() === 1 ? (
@@ -301,7 +315,7 @@ export function MonthGrid({ anchor, events, people, lang, more, holidays, weeken
                     ) : (
                       d.getDate()
                     )}
-                  </span>
+                  </button>
                 </span>
                 {holiday && <Holiday name={holiday} />}
                 {mine.slice(0, shownCount).map((ev) => {
@@ -323,7 +337,18 @@ export function MonthGrid({ anchor, events, people, lang, more, holidays, weeken
                     </button>
                   );
                 })}
-                {mine.length > shownCount && <span className="px-1 text-[11px] font-medium text-muted-foreground">{more.replace("{n}", mine.length - shownCount)}</span>}
+                {mine.length > shownCount && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDay?.(d);
+                    }}
+                    className="cursor-pointer self-start rounded px-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                  >
+                    {more.replace("{n}", mine.length - shownCount)}
+                  </button>
+                )}
               </div>
             );
           }),

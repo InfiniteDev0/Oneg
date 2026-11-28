@@ -1,0 +1,346 @@
+"use client";
+
+// What a provider tab (Doctors, Hospitals…) shows before there are providers on Oneg:
+//   Recent searches  what you looked for on this tab, newest first, with when ("5 min ago");
+//                    a click puts it back in the search box
+//   (the tab's own note: "Doctors are joining Oneg", and Ask Lara)
+//   Your doctors     on Doctors: the ones you keep (My doctors) as cards: their photo, what they do,
+//                    where, when they're free; Book (the Planner, at their next free time) and
+//                    Detail. What's typed and the filters narrow them.
+//   DoctorRead       a click on a doctor reads on them in the right pane, where the map was
+// (Doctors' own note, "Doctors are joining Oneg", is set aside there: see search-page.jsx.)
+
+import Link from "next/link";
+import { ChevronLeft, Clock, History, MapPin, Stethoscope, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useDoctors } from "@/lib/my-doctors";
+import { endOf, startOf, timeLabel, useEvents } from "@/lib/planner";
+import { DoctorAvatar } from "./doctor-avatar";
+import { doctorStatus } from "./planner/planner-side";
+
+const LABEL = "px-3 pt-4 pb-1.5 text-xs font-medium text-muted-foreground";
+
+/** "just now", "5 min ago", "3 hr ago", then the day */
+function ago(at, lang) {
+  if (!at) return "";
+  const then = new Date(at);
+  const mins = Math.round((Date.now() - then) / 60000);
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" });
+  if (mins < 1) return rtf.format(0, "minute");
+  if (mins < 60) return rtf.format(-mins, "minute");
+  if (mins < 24 * 60) return rtf.format(-Math.round(mins / 60), "hour");
+  return then.toLocaleDateString(lang, { day: "numeric", month: "short" });
+}
+
+export function RecentSearches({ history, tab, s, lang, onPick, onForget }) {
+  const mine = history.filter((h) => h.tab === tab).slice(0, 5);
+  if (mine.length === 0) return null;
+  return (
+    <div className="flex flex-col">
+      <p className={LABEL}>{s.recent.title}</p>
+      {mine.map((h) => (
+        <div key={`${h.text}${h.at}`} className="group flex h-10 items-center gap-3 rounded-lg px-3 transition-colors hover:bg-muted/60">
+          <History className="size-4 shrink-0 text-muted-foreground" />
+          <button type="button" onClick={() => onPick(h.text)} className="min-w-0 flex-1 cursor-pointer truncate text-start text-[0.9375rem]">
+            {h.text}
+          </button>
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{ago(h.at, lang)}</span>
+          <button
+            type="button"
+            onClick={() => onForget(h.text)}
+            aria-label={s.recent.forget}
+            className="grid size-6 shrink-0 cursor-pointer place-items-center rounded text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100"
+          >
+            <X className="size-3.5" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** does a kept doctor match what's typed and the filters picked (specialty, when) */
+function matches(doc, words, filters, specialties, status) {
+  const text = [doc.name, doc.specialty, doc.place].filter(Boolean).join(" ").toLowerCase();
+  if (!words.every((w) => text.includes(w))) return false;
+  if (filters.what && doc.specialty !== specialties[filters.what]) return false;
+  const today = new Date().toDateString();
+  if (filters.when === "now" && !status.free) return false;
+  if (filters.when === "today" && !(status.free || status.next?.date?.toDateString?.() === today)) return false;
+  if (filters.when === "weekend" && !(doc.hours?.[0]?.length || doc.hours?.[6]?.length)) return false;
+  return true;
+}
+
+/**
+ * Your doctors, as cards (a photo large at the start; the name, what they do, where, when they're
+ * free; then Book now and Detail; a click reads on them, on the right), narrowed by what's typed and the Specialty and
+ * Availability filters. Nothing matching: said so, with Ask Lara to look further.
+ */
+export function YourDoctors({ s, planner, lang, query, filters, selected, onAsk, onRead }) {
+  const doctors = useDoctors();
+  const events = useEvents();
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const narrowed = words.length > 0 || Boolean(filters.what || filters.when);
+  const shown = doctors
+    .map((doc) => ({ doc, status: doctorStatus(doc, events, lang, planner) }))
+    .filter(({ doc, status }) => matches(doc, words, filters, s.providers.specialties, status));
+  const y = s.yourDoctors;
+
+  return (
+    <div className="flex flex-col">
+      <p className={LABEL}>{narrowed ? y.matching.replace("{n}", shown.length) : y.title}</p>
+      {doctors.length === 0 ? (
+        <div className="mx-1 flex items-center gap-3 rounded-xl border border-dashed border-border px-4 py-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted">
+            <Stethoscope className="size-4 text-emerald-500" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-sm">{y.empty}</span>
+            <Link href={`/${lang}/app/collections`} className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+              {y.manage}
+            </Link>
+          </span>
+        </div>
+      ) : shown.length === 0 ? (
+        <div className="mx-1 flex flex-col items-start gap-3 rounded-xl border border-dashed border-border px-4 py-4">
+          <span className="text-sm text-muted-foreground">{y.none}</span>
+          <LaraButton label={y.askLara} onClick={onAsk} />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2.5 px-1">
+          {shown.map(({ doc, status }) => (
+            <DoctorCard key={doc.id} doc={doc} status={status} y={y} lang={lang} selected={doc.id === selected} onRead={() => onRead(doc)} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LaraButton({ label, onClick }) {
+  return (
+    <button type="button" onClick={onClick} className="oneg-lara-pill h-9 cursor-pointer">
+      <span className="flex h-full items-center gap-2 px-4 text-sm font-medium">
+        {label}
+        <span className="oneg-lara-face size-[1.1rem] rounded-[5px]" aria-hidden="true">
+          <span className="flex gap-[2px]">
+            <span className="h-[5px] w-[3px] rounded-full bg-white" />
+            <span className="h-[5px] w-[3px] rounded-full bg-white" />
+          </span>
+        </span>
+      </span>
+    </button>
+  );
+}
+
+const LINE = "flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground [&>svg]:size-3.5 [&>svg]:shrink-0";
+
+const fmtTime = (m, lang) => new Date(2000, 0, 1, Math.floor(m / 60), m % 60).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
+const ranges = (list, lang) => list.map(([a, b]) => `${fmtTime(a, lang)} – ${fmtTime(b, lang)}`).join(", ");
+
+/** "Psychiatry • 5 years experience" */
+const lineOf = (doc, y) =>
+  [doc.specialty, doc.years > 0 ? (doc.years === 1 ? y.oneYear : y.years.replace("{n}", doc.years)) : null].filter(Boolean).join(" • ");
+
+/** the consultation fee, "KES 1,500 – 3,000" (or one figure); null when none was added */
+function feeOf(doc, lang) {
+  const n = (x) => Number(x).toLocaleString(lang);
+  const from = doc.feeFrom > 0 ? doc.feeFrom : null;
+  const to = doc.feeTo > 0 ? doc.feeTo : null;
+  if (from && to && to !== from) return `KES ${n(from)} – ${n(to)}`;
+  if (from || to) return `KES ${n(from ?? to)}`;
+  return null;
+}
+
+/** today, as chips: online (when they take online consultations) and in person at their place, with the hours */
+function todayChips(doc, lang, y) {
+  const today = doc.hours?.[new Date().getDay()] ?? [];
+  if (!today.length) return [];
+  return [doc.online ? y.online : null, `${y.inPerson.replace("{place}", doc.place || y.theirPlace)} · ${ranges(today, lang)}`].filter(Boolean);
+}
+
+/** the week, days with the same hours run together: "Monday – Friday  9:00 AM – 5:00 PM" */
+function scheduleOf(doc, lang) {
+  const groups = [];
+  for (const day of [1, 2, 3, 4, 5, 6, 0]) {
+    const list = doc.hours?.[day] ?? [];
+    const key = JSON.stringify(list);
+    const last = groups.at(-1);
+    if (last && last.key === key) last.days.push(day);
+    else groups.push({ key, days: [day], list });
+  }
+  const name = (d) => new Date(2000, 0, 2 + d).toLocaleDateString(lang, { weekday: "long" }); // 2 Jan 2000 was a Sunday
+  return groups
+    .filter((g) => g.list.length)
+    .map((g) => ({ label: g.days.length > 1 ? `${name(g.days[0])} – ${name(g.days.at(-1))}` : name(g.days[0]), times: g.list.map(([a, b]) => `${fmtTime(a, lang)} – ${fmtTime(b, lang)}`) }));
+}
+
+function Chips({ list, empty }) {
+  if (!list.length) return <span className="text-xs text-muted-foreground">{empty}</span>;
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {list.map((c) => (
+        <span key={c} className="flex items-center gap-1.5 rounded-md bg-foreground/[0.05] px-2 py-1 text-xs">
+          <span className="size-1 shrink-0 rounded-full bg-foreground" />
+          {c}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** a doctor in the list: photo, name, what they do • experience; available today; the fee. A click reads on them. */
+function DoctorCard({ doc, status, y, lang, selected, onRead }) {
+  const fee = feeOf(doc, lang);
+  return (
+    <button
+      type="button"
+      onClick={onRead}
+      aria-pressed={selected}
+      className={cn(
+        "flex w-full cursor-pointer flex-col gap-3 rounded-xl border bg-white p-3 text-start transition-colors dark:bg-neutral-900",
+        selected ? "border-action ring-1 ring-action" : "border-border hover:border-foreground/25"
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-3">
+        <span className="relative shrink-0">
+          <DoctorAvatar doc={doc} className="size-14 rounded-lg text-lg" />
+          <span className={cn("absolute -end-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-white dark:ring-neutral-900", status.free ? "bg-emerald-500" : "bg-foreground/25")} />
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate font-semibold">{doc.name}</span>
+          <span className="truncate text-[13px] text-muted-foreground">{lineOf(doc, y)}</span>
+        </span>
+      </span>
+      <span className="flex flex-col gap-1.5">
+        <span className="text-xs text-muted-foreground">{y.availableToday}</span>
+        <Chips list={todayChips(doc, lang, y)} empty={y.notToday} />
+      </span>
+      <span className="flex items-end justify-between gap-3 border-t border-border pt-2.5">
+        <span className={cn("truncate text-xs", !fee && status.free ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{fee ? y.fee : status.label}</span>
+        {fee && <span className="shrink-0 text-base font-semibold tabular-nums">{fee}</span>}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * A doctor's read, in the search page's right pane where the map was: the photo, name and what
+ * they do • experience, Book an appointment at the top; where and the fee; available today; the
+ * schedule; and your plans with them, coming and gone.
+ */
+export function DoctorRead({ id, s, planner, lang, onBack }) {
+  const doctors = useDoctors();
+  const events = useEvents();
+  const doc = doctors.find((d) => d.id === id);
+  const y = s.yourDoctors;
+  if (!doc) return null;
+  const status = doctorStatus(doc, events, lang, planner);
+  const fee = feeOf(doc, lang);
+  const week = scheduleOf(doc, lang);
+  const now = new Date();
+  const withThem = events.filter((ev) => ev.doctorId === doc.id).sort((a, b) => startOf(a) - startOf(b));
+  const coming = withThem.filter((ev) => endOf(ev) >= now);
+  const gone = withThem.filter((ev) => endOf(ev) < now).reverse();
+  const when = (ev) => `${startOf(ev).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })}, ${timeLabel(ev.startHour, ev.startMin, lang)}`;
+  const LABEL_SM = "text-xs text-muted-foreground";
+
+  return (
+    <div className="scrollbar-pill flex min-h-0 flex-1 flex-col overflow-y-auto duration-200 animate-in fade-in-0">
+      <div className="flex w-full max-w-2xl flex-col gap-6 p-6">
+        <button type="button" onClick={onBack} className="flex w-fit cursor-pointer items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <ChevronLeft className="size-4 rtl:rotate-180" />
+          {y.backToMap}
+        </button>
+
+        {/* who: photo, name, what they do • experience; Book an appointment */}
+        <div className="flex flex-wrap items-start gap-4">
+          <span className="relative shrink-0">
+            <DoctorAvatar doc={doc} className="size-20 rounded-xl text-2xl" />
+            <span className={cn("absolute -end-1 -bottom-1 size-3.5 rounded-full ring-2 ring-canvas", status.free ? "bg-emerald-500" : "bg-foreground/25")} />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h2 className="text-2xl font-semibold tracking-tight">{doc.name}</h2>
+            {lineOf(doc, y) && <p className="text-sm text-muted-foreground">{lineOf(doc, y)}</p>}
+            <p className={cn("text-sm", status.free ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{status.label}</p>
+          </div>
+          <Link
+            href={`/${lang}/app/planner?book=${encodeURIComponent(doc.id)}`}
+            className="flex h-10 shrink-0 items-center rounded-full bg-action px-5 text-sm font-semibold text-white transition-colors hover:bg-action-hover"
+          >
+            {y.bookAppointment}
+          </Link>
+        </div>
+
+        {/* where, and the fee */}
+        {(doc.place || fee) && (
+          <div className="grid grid-cols-2 gap-4">
+            {doc.place && (
+              <div className="flex flex-col gap-0.5">
+                <span className={LABEL_SM}>{y.where}</span>
+                <span className="flex items-center gap-1.5 text-sm font-medium">
+                  <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
+                  {doc.place}
+                </span>
+              </div>
+            )}
+            {fee && (
+              <div className="flex flex-col gap-0.5">
+                <span className={LABEL_SM}>{y.fee}</span>
+                <span className="text-sm font-medium tabular-nums">{fee}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-col gap-1.5">
+          <span className={LABEL_SM}>{y.availableToday}</span>
+          <Chips list={todayChips(doc, lang, y)} empty={y.notToday} />
+        </div>
+
+        {/* the week, days with the same hours together */}
+        <div className="flex flex-col gap-1.5">
+          <span className={LABEL_SM}>{y.schedule}</span>
+          {week.length === 0 ? (
+            <span className="text-sm text-muted-foreground">{y.noHours}</span>
+          ) : (
+            week.map((g) => (
+              <div key={g.label} className="flex gap-4 text-sm">
+                <span className="w-44 shrink-0 font-semibold">{g.label}</span>
+                <span className="flex flex-col text-muted-foreground tabular-nums">
+                  {g.times.map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* your plans with them */}
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-semibold">{y.plansWith.replace("{name}", doc.name)}</span>
+          {withThem.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{y.noPlans}</p>
+          ) : (
+            <div className="flex flex-col rounded-xl border border-border px-4">
+              {[...coming, ...gone].map((ev) => {
+                const done = endOf(ev) < now;
+                return (
+                  <span key={ev.id} className={cn("flex items-center justify-between gap-3 border-b border-border py-2.5 text-sm last:border-0", done && "text-muted-foreground")}>
+                    <span className="truncate">{ev.title}</span>
+                    <span className="shrink-0 text-xs tabular-nums">{done ? `${y.was} · ${when(ev)}` : when(ev)}</span>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <Link href={`/${lang}/app/collections`} className="w-fit text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+          {y.manage}
+        </Link>
+      </div>
+    </div>
+  );
+}

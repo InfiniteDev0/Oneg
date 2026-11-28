@@ -40,6 +40,7 @@ function Health({ t, kinds, lang }) {
     const doc = ev.doctorId ? doctors.find((d) => d.id === ev.doctorId) : null;
     return {
       name: doc?.name ?? ev.title ?? kinds[ev.kind],
+      photo: doc?.photo,
       sub: doc ? [doc.specialty, ev.title && ev.title !== doc.name ? ev.title : null].filter(Boolean).join(" · ") : kinds[ev.kind] ?? kinds.other,
     };
   };
@@ -173,7 +174,12 @@ function Health({ t, kinds, lang }) {
 function Row({ ev, face, person, day, time, t, ruled }) {
   return (
     <div className={cn("flex items-center gap-3 py-3", ruled && "border-b border-border last:border-0")}>
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-sm font-semibold">{initialsOf(face.name)}</span>
+      {face.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a data: URL kept in the browser
+        <img src={face.photo} alt="" className="size-11 shrink-0 rounded-xl object-cover" />
+      ) : (
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-sm font-semibold">{initialsOf(face.name)}</span>
+      )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-semibold">{face.name}</span>
         <span className="truncate text-sm text-muted-foreground">

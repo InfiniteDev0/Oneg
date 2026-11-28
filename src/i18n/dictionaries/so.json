@@ -560,6 +560,36 @@
         "allOf": "{country} oo dhan",
         "changeCountry": "Beddel dalka",
         "countries": "Dalal"
+      },
+      "recent": {
+        "title": "Raadintii u dambaysay",
+        "forget": "Ka saar raadintii u dambaysay"
+      },
+      "yourDoctors": {
+        "title": "Dhakhaatiirtaada",
+        "empty": "Dhakhaatiirta aad kaydsato halkan ayay ka muuqdaan, iyo goorta ay bannaan yihiin.",
+        "manage": "Mid ku dar Ururinta",
+        "matching": "Dhakhaatiirtaada ({n})",
+        "none": "Dhakhaatiirtaada midna ma waafaqsana. Lara ayaa sii raadin karta.",
+        "askLara": "Weydii Lara inay dhakhtar kuu raadiso",
+        "bookNow": "Ballan qabso",
+        "detail": "Faahfaahin",
+        "backToMap": "Khariidad",
+        "plansWith": "Qorshayaashaada {name}",
+        "noPlans": "Wali wax lalama qorsheyn.",
+        "was": "Dhammaaday",
+        "availableToday": "Maanta waa diyaar:",
+        "notToday": "Maanta bukaan ma arko",
+        "online": "La-tashi online ah",
+        "inPerson": "Fool ka fool, {place}",
+        "theirPlace": "rugtiisa",
+        "years": "{n} sano oo khibrad ah",
+        "oneYear": "1 sano oo khibrad ah",
+        "fee": "Lacagta la-tashiga",
+        "schedule": "Jadwalka:",
+        "where": "Halkee",
+        "bookAppointment": "Ballan qabso",
+        "noHours": "Wali saacado lama gelin."
       }
     },
     "rail": {
@@ -1290,7 +1320,17 @@
             "occupational": "Daaweeyaha shaqada",
             "nursing": "Kalkaaliye",
             "pharmacist": "Farmashiiste"
-          }
+          },
+          "photo": "Sawir",
+          "addPhoto": "Ku dar sawir",
+          "changePhoto": "Beddel sawirka",
+          "removePhoto": "Ka saar",
+          "photoFailed": "Sawirkaas lama isticmaali karo",
+          "years": "Sanadaha khibradda",
+          "fee": "Lacagta la-tashiga (KES)",
+          "feeFrom": "Laga bilaabo",
+          "feeTo": "Ilaa",
+          "online": "Bukaanka online-ka sidoo kale wuu arkaa"
         }
       },
       "stats": {

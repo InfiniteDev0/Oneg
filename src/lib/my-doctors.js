@@ -2,7 +2,10 @@
 
 // My doctors: the doctors you keep (saved from search, from a doctor's page, or added by hand),
 // each with when they see patients, so the planner knows when they're free:
-//   { id, name, specialty, place, hours: { "1": [[540, 1020]], … } }
+//   { id, name, specialty, place, photo?, hours: { "1": [[540, 1020]], … } }
+// photo: a small square picture (a data: URL, made by photoFrom), kept with the doctor.
+// Optional: years (of experience), feeFrom / feeTo (the consultation fee in KES), online (they
+// also see patients online).
 // hours: by weekday (0 Sunday … 6 Saturday), each a list of [from, to] in minutes after midnight.
 // Kept on this device until accounts (and doctors' own Oneg calendars) are on Supabase.
 
@@ -64,6 +67,11 @@ export function saveDoctor(doc) {
     specialty: String(doc.specialty ?? "").trim().slice(0, 80),
     place: String(doc.place ?? "").trim().slice(0, 120),
     hours: doc.hours ?? DEFAULT_HOURS,
+    photo: isPhoto(doc.photo) ? doc.photo : undefined,
+    years: whole(doc.years, 70),
+    feeFrom: whole(doc.feeFrom, 10_000_000),
+    feeTo: whole(doc.feeTo, 10_000_000),
+    online: Boolean(doc.online),
   };
   if (!next.name) return null;
   const list = readDoctors();
@@ -71,6 +79,34 @@ export function saveDoctor(doc) {
   write(at >= 0 ? list.map((d) => (d.id === next.id ? next : d)) : [...list, next]);
   return next;
 }
+// a whole number from 0 to max, or undefined (left blank, or not a number)
+const whole = (x, max) => {
+  const n = Math.round(Number(x));
+  return x === "" || x == null || !Number.isFinite(n) || n < 0 ? undefined : Math.min(n, max);
+};
+
+// a picture small enough to keep in the browser (well under its few megabytes)
+const isPhoto = (x) => typeof x === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(x) && x.length < 150_000;
+
+/** a picked image file → a 192px square (the middle of it), as a JPEG data: URL; null if unreadable */
+export async function photoFrom(file) {
+  if (!file?.type?.startsWith("image/")) return null;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const side = Math.min(bitmap.width, bitmap.height);
+    const SIZE = 192;
+    const canvas = document.createElement("canvas");
+    canvas.width = SIZE;
+    canvas.height = SIZE;
+    canvas.getContext("2d").drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, SIZE, SIZE);
+    bitmap.close?.();
+    const url = canvas.toDataURL("image/jpeg", 0.85);
+    return isPhoto(url) ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 export function removeDoctor(id) {
   const gone = readDoctors().find((d) => d.id === id) ?? null;
   write(readDoctors().filter((d) => d.id !== id));

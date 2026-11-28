@@ -264,7 +264,8 @@ function Planner({ t, search, lang }) {
             people={people}
             doctors={doctors}
             hidden={hidden}
-            onPick={(d) => go(d)}
+            // a day with plans opens on its own, with its cards; any other just moves the calendar
+            onPick={(d) => go(d, shown.some((ev) => ev.date === dayKey(d)) ? "day" : view)}
             onAdd={(extra) => addWith(extra)}
             onDoctor={bookDoctor}
             onEditDoctor={setDoctorEditing}
@@ -277,8 +278,9 @@ function Planner({ t, search, lang }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Week ▾ · Today · ‹ › on the right; the folded sides' buttons at the ends */}
-        <div className="flex h-12 shrink-0 items-center justify-between gap-2 px-3">
+        {/* Week ▾ · Today · ‹ › on the right; the folded sides' buttons at the ends (clear of the
+            right side, which floats over the calendar below) */}
+        <div className={cn("flex h-12 shrink-0 items-center justify-between gap-2 px-3", right && "xl:pe-[20.75rem]")}>
           <span>
             {!left && (
               <button type="button" onClick={() => LEFT.set("open")} aria-label={t.side.unfold} title={t.side.unfold} className={cn(ICON_BUTTON, "hidden lg:grid")}>
@@ -348,6 +350,7 @@ function Planner({ t, search, lang }) {
             holidays={holidays}
             weekends={weekends}
             weekNumbers={weekNumbers}
+            onDay={(d) => go(d, "day")}
             onAdd={openAdd}
             onOpen={setEditing}
           />
@@ -371,8 +374,9 @@ function Planner({ t, search, lang }) {
         </div>
       </div>
 
+      {/* the right side floats over the calendar (it doesn't squeeze it), sliding in from the end */}
       {right && (
-        <div className="hidden xl:flex">
+        <div className="absolute inset-y-0 end-0 z-30 hidden bg-background shadow-[-12px_0_32px_-12px_rgb(0_0_0/0.25)] duration-200 animate-in slide-in-from-right-8 fade-in-0 xl:flex rtl:slide-in-from-left-8">
           <PlannerRight
             ref={searchRef}
             t={t}

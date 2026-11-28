@@ -9,10 +9,12 @@
 
 import { useEffect, useState } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { Check, ChevronDown, Plus, Search as SearchIcon, Stethoscope, X } from "lucide-react";
+import { gooeyToast } from "goey-toast";
+import { Camera, Check, ChevronDown, Plus, Search as SearchIcon, Stethoscope, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { DEFAULT_HOURS } from "@/lib/my-doctors";
+import { DEFAULT_HOURS, photoFrom } from "@/lib/my-doctors";
+import { DoctorAvatar } from "@/components/app/doctor-avatar";
 import { OPEN_LARA } from "@/components/lara/lara-chat";
 import { areaLabel, describeFilters, emptyFilters, ProviderEmpty, ProviderFilters } from "../search-providers";
 import { TimePick } from "./event-dialog";
@@ -212,6 +214,37 @@ export function DoctorDialog({ open, initial, lang, t, search, onClose, onSave, 
                 <FindDoctor search={search} query={query} onQuery={setQuery} filters={filters} onFilters={setFilters} onAsk={askLara} d={d} />
               ) : (
               <>
+              {/* their photo: picked (made small to keep in the browser), changed or taken away */}
+              <div className="flex items-center gap-4">
+                <DoctorAvatar doc={{ name: form.name, photo: form.photo }} className="size-16 text-lg" />
+                <div className="flex flex-col items-start gap-1.5">
+                  <span className="text-[13px] font-medium text-foreground/80">{d.photo}</span>
+                  <div className="flex items-center gap-1">
+                    <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-foreground/[0.06] px-3 text-[13px] font-medium transition-colors hover:bg-foreground/[0.1] focus-within:ring-2 focus-within:ring-ring">
+                      <Camera className="size-3.5 text-muted-foreground" />
+                      {form.photo ? d.changePhoto : d.addPhoto}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          const photo = await photoFrom(file);
+                          if (photo) set({ photo });
+                          else gooeyToast.error(d.photoFailed);
+                        }}
+                      />
+                    </label>
+                    {form.photo && (
+                      <button type="button" onClick={() => set({ photo: undefined })} className="h-8 cursor-pointer rounded-md px-2.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
+                        {d.removePhoto}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
               <label className="flex flex-col gap-1.5">
                 <span className="text-[13px] font-medium text-foreground/80">{d.name}</span>
                 <input autoFocus value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder={d.namePh} className={FIELD} />
@@ -226,6 +259,28 @@ export function DoctorDialog({ open, initial, lang, t, search, onClose, onSave, 
                   <input value={form.place} onChange={(e) => set({ place: e.target.value })} placeholder={d.placePh} className={FIELD} />
                 </label>
               </div>
+
+              {/* optional: years of experience, the consultation fee (KES, from – to), online too */}
+              <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-medium text-foreground/80">{d.years}</span>
+                  <input type="number" inputMode="numeric" min={0} max={70} value={form.years ?? ""} onChange={(e) => set({ years: e.target.value })} placeholder="0" className={FIELD} />
+                </label>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-medium text-foreground/80">{d.fee}</span>
+                  <span className="flex items-center gap-2">
+                    <input type="number" inputMode="numeric" min={0} value={form.feeFrom ?? ""} onChange={(e) => set({ feeFrom: e.target.value })} placeholder={d.feeFrom} aria-label={d.feeFrom} className={FIELD} />
+                    <span className="text-muted-foreground">–</span>
+                    <input type="number" inputMode="numeric" min={0} value={form.feeTo ?? ""} onChange={(e) => set({ feeTo: e.target.value })} placeholder={d.feeTo} aria-label={d.feeTo} className={FIELD} />
+                  </span>
+                </div>
+              </div>
+              <button type="button" role="switch" aria-checked={!!form.online} onClick={() => set({ online: !form.online })} className="flex w-fit cursor-pointer items-center gap-2.5 text-start text-sm">
+                <span className={cn("flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors", form.online ? "justify-end bg-foreground" : "justify-start bg-foreground/20")}>
+                  <span className="size-4 rounded-full bg-background shadow" />
+                </span>
+                {d.online}
+              </button>
 
               {/* when they see patients: each day on or off, from – to */}
               <div className="flex flex-col gap-1">

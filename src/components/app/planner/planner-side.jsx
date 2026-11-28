@@ -10,6 +10,7 @@
 import { useState } from "react";
 import { CalendarArrowUp, PanelLeft, Pencil, PenSquare, Plus, Search, UserRound, Video, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DoctorAvatar } from "@/components/app/doctor-avatar";
 import { DEMO_ACCOUNT } from "@/lib/demo-account";
 import { addDays, addMember, isEmail, removeMember, sameDay, toggleHidden } from "@/lib/planner";
 import { availableNow, isFree, nextFree } from "@/lib/my-doctors";
@@ -20,17 +21,6 @@ export const ICON_BUTTON =
 const ROW = "flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] transition-colors hover:bg-foreground/[0.04]";
 
 // a doctor's initials, on a round chip
-function DoctorChip({ name }) {
-  const letters = name
-    .replace(/^(dr|dkt|dr\.)\s+/i, "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-  return <span className="grid size-7 shrink-0 place-items-center rounded-full bg-foreground/[0.08] text-[11px] font-semibold">{letters}</span>;
-}
 
 // "Available now · until 5:00 PM" or "Next free: Tue 9:00 AM"
 export function doctorStatus(doc, events, lang, t, now = new Date()) {
@@ -150,7 +140,7 @@ export function PlannerSide({ t, lang, anchor, events, people, doctors, hidden, 
                       }}
                       className={cn(ROW, "cursor-pointer text-start")}
                     >
-                      <DoctorChip name={doc.name} />
+                      <DoctorAvatar doc={doc} />
                       <span className="flex-1 truncate">{doc.name}</span>
                       <span className="text-[11px] text-muted-foreground">{t.doctors.book}</span>
                     </button>
@@ -186,7 +176,7 @@ export function PlannerSide({ t, lang, anchor, events, people, doctors, hidden, 
               <div key={doc.id} className="group flex items-center gap-1 rounded-md transition-colors hover:bg-foreground/[0.04]">
                 <button type="button" onClick={() => onDoctor(doc)} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 px-2 py-1.5 text-start">
                   <span className="relative">
-                    <DoctorChip name={doc.name} />
+                    <DoctorAvatar doc={doc} />
                     <span className={cn("absolute -end-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-background", status.free ? "bg-emerald-500" : "bg-foreground/25")} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">

@@ -560,6 +560,36 @@
         "allOf": "All of {country}",
         "changeCountry": "Change country",
         "countries": "Countries"
+      },
+      "recent": {
+        "title": "Recent searches",
+        "forget": "Remove from recent searches"
+      },
+      "yourDoctors": {
+        "title": "Your doctors",
+        "empty": "Doctors you keep show here, with when they're free.",
+        "manage": "Add one in Collections",
+        "matching": "Your doctors ({n})",
+        "none": "None of your doctors match. Lara can look further.",
+        "askLara": "Ask Lara to find a doctor",
+        "bookNow": "Book now",
+        "detail": "Detail",
+        "backToMap": "Map",
+        "plansWith": "Your plans with {name}",
+        "noPlans": "Nothing planned with them yet.",
+        "was": "Done",
+        "availableToday": "Available today:",
+        "notToday": "Not seeing patients today",
+        "online": "Online consultation",
+        "inPerson": "In person at {place}",
+        "theirPlace": "their practice",
+        "years": "{n} years experience",
+        "oneYear": "1 year experience",
+        "fee": "Consultation fee",
+        "schedule": "Schedule:",
+        "where": "Where",
+        "bookAppointment": "Book an appointment",
+        "noHours": "No hours added yet."
       }
     },
     "rail": {
@@ -1290,7 +1320,17 @@
             "occupational": "Occupational therapist",
             "nursing": "Nurse",
             "pharmacist": "Pharmacist"
-          }
+          },
+          "photo": "Photo",
+          "addPhoto": "Add photo",
+          "changePhoto": "Change photo",
+          "removePhoto": "Remove",
+          "photoFailed": "That picture couldn't be used",
+          "years": "Years of experience",
+          "fee": "Consultation fee (KES)",
+          "feeFrom": "From",
+          "feeTo": "To",
+          "online": "Also sees patients online"
         }
       },
       "stats": {

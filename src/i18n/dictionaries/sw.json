@@ -560,6 +560,36 @@
         "allOf": "{country} nzima",
         "changeCountry": "Badilisha nchi",
         "countries": "Nchi"
+      },
+      "recent": {
+        "title": "Utafutaji wa hivi karibuni",
+        "forget": "Ondoa kwenye utafutaji wa hivi karibuni"
+      },
+      "yourDoctors": {
+        "title": "Madaktari wako",
+        "empty": "Madaktari unaowahifadhi wataonekana hapa, pamoja na wanapopatikana.",
+        "manage": "Ongeza mmoja kwenye Mikusanyiko",
+        "matching": "Madaktari wako ({n})",
+        "none": "Hakuna daktari wako anayelingana. Lara anaweza kutafuta zaidi.",
+        "askLara": "Mwombe Lara atafute daktari",
+        "bookNow": "Weka miadi",
+        "detail": "Maelezo",
+        "backToMap": "Ramani",
+        "plansWith": "Mipango yako na {name}",
+        "noPlans": "Bado hakuna mipango nao.",
+        "was": "Imekamilika",
+        "availableToday": "Anapatikana leo:",
+        "notToday": "Haoni wagonjwa leo",
+        "online": "Ushauri mtandaoni",
+        "inPerson": "Ana kwa ana, {place}",
+        "theirPlace": "kliniki yake",
+        "years": "Uzoefu wa miaka {n}",
+        "oneYear": "Uzoefu wa mwaka 1",
+        "fee": "Ada ya ushauri",
+        "schedule": "Ratiba:",
+        "where": "Wapi",
+        "bookAppointment": "Weka miadi",
+        "noHours": "Bado hakuna saa zilizoongezwa."
       }
     },
     "rail": {
@@ -1290,7 +1320,17 @@
             "occupational": "Mtaalamu wa tiba ya kazi",
             "nursing": "Muuguzi",
             "pharmacist": "Mfamasia"
-          }
+          },
+          "photo": "Picha",
+          "addPhoto": "Ongeza picha",
+          "changePhoto": "Badilisha picha",
+          "removePhoto": "Ondoa",
+          "photoFailed": "Picha hiyo haikuweza kutumika",
+          "years": "Miaka ya uzoefu",
+          "fee": "Ada ya ushauri (KES)",
+          "feeFrom": "Kuanzia",
+          "feeTo": "Hadi",
+          "online": "Pia huona wagonjwa mtandaoni"
         }
       },
       "stats": {

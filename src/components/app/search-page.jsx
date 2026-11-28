@@ -21,7 +21,8 @@
 // The tab you're on is kept in the address too (&in=doctors).
 // It closes with Esc, its ✕, Ctrl+K again, a command run, or going to another
 // page. The app hands it its spot over the panel as `target`.
-// Ask Lara (or a question nothing matched) brings Lara into the right pane, as
+// Searching never asks Lara by itself: Enter searches (and keeps the search); only Ask Lara (the
+// field's button, or the one offered when nothing matched) brings Lara into the right pane, as
 // she always looks, at its size; put away, the search is back.
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -67,6 +68,7 @@ import { cn } from "@/lib/utils";
 import { WorkspaceBadge } from "./app-icons";
 import { SplitPane } from "./split-pane";
 import { areaLabel, describeFilters, emptyFilters, isProviderTab, ProviderEmpty, ProviderFilters } from "./search-providers";
+import { DoctorRead, RecentSearches, YourDoctors } from "./search-recent";
 import { HealthMap } from "./health-map";
 import { areaView } from "@/lib/areas";
 
@@ -125,12 +127,13 @@ function ScrollRow({ className, children, ...props }) {
   );
 }
 
-// What you've looked for, newest first, kept in this browser
+// What you've looked for, newest first, kept in this browser: { text, at, tab } (older copies
+// kept plain words; they come back as { text })
 const HISTORY = "oneg.search.history";
 function readHistory() {
   try {
     const list = JSON.parse(localStorage.getItem(HISTORY) ?? "[]");
-    return Array.isArray(list) ? list : [];
+    return Array.isArray(list) ? list.map((h) => (typeof h === "string" ? { text: h } : h)).filter((h) => h?.text) : [];
   } catch {
     return [];
   }
@@ -188,16 +191,29 @@ export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, t
   const [historyOpen, setHistoryOpen] = useState(false);
   useEffect(() => {
     if (open) setHistory(readHistory());
-  }, [open]);
+  }, [open, tab]);
   const remember = (text) => {
-    const next = [text, ...readHistory().filter((h) => h !== text)].slice(0, 20);
+    const next = [{ text, at: new Date().toISOString(), tab }, ...readHistory().filter((h) => h.text !== text)].slice(0, 20);
     writeHistory(next);
     setHistory(next);
+  };
+  const forget = (text) => {
+    const next = readHistory().filter((h) => h.text !== text);
+    writeHistory(next);
+    setHistory(next);
+  };
+  const pickRecent = (text) => {
+    setQuery(text);
+    setLara(null);
+    window.setTimeout(() => inputRef.current?.focus(), 0);
   };
 
   // Lara in the right pane: what to ask her, and the place she's handed
   const [lara, setLara] = useState(null);
   const [dock, setDock] = useState(null);
+  // the doctor being read on, in the right pane where the map was (gone on another tab)
+  const [reading, setReading] = useState(null);
+  useEffect(() => setReading(null), [tab, open]);
   const askLara = (ask) => setLara({ ask });
   useEffect(() => {
     if (!lara || !dock) return;
@@ -234,7 +250,8 @@ export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, t
   const q = query.trim().toLowerCase();
   const results = q ? COMMANDS.filter((cmd) => cmd.label.toLowerCase().includes(q)) : COMMANDS;
   // Nothing matched: offer to ask Lara instead
-  const rows = q && results.length === 0 ? [{ id: "ask", icon: LaraMini, label: s.askAbout.replace("{query}", query.trim()), run: () => askLara(query.trim()) }] : results;
+  // what's found; nothing found is said so (Lara is asked only with her button, never by Enter)
+  const rows = results;
 
   useEffect(() => setIndex(0), [query, tab]);
   // closed: cleared for next time (only on closing, not before the first open)
@@ -290,8 +307,10 @@ export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, t
       setIndex((i) => Math.max(0, i - 1));
     } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      if (tab !== "oneg") return askProviders();
+      // a provider tab: the search is kept (Recent searches) and narrows the list; Lara isn't asked
+      if (tab !== "oneg") return query.trim() && remember(query.trim());
       if (rows[index]) run(rows[index]);
+      else if (query.trim()) remember(query.trim());
     }
   };
 
@@ -413,8 +432,21 @@ export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, t
 
           {/* Commands and results */}
           <div ref={listRef} role="listbox" className="scrollbar-pill min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-            {!onOneg && <ProviderEmpty tab={tab} icon={TABS.find((x) => x.id === tab)?.icon} s={s} onAsk={askProviders} />}
-            {onOneg && q && results.length === 0 && <p className="px-4 pt-3 pb-1 text-sm text-muted-foreground">{s.empty.replace("{query}", query.trim())}</p>}
+            {/* a provider tab: your recent searches on it, its note (and Ask Lara), and on Doctors, yours */}
+            {!onOneg && <RecentSearches history={history} tab={tab} s={s} lang={lang} onPick={pickRecent} onForget={forget} />}
+            {/* the tab's note ("… are joining Oneg", Ask Lara), set aside on Doctors for your doctors' cards:
+            {!onOneg && <ProviderEmpty tab={tab} icon={TABS.find((x) => x.id === tab)?.icon} s={s} onAsk={askProviders} />} */}
+            {!onOneg && tab !== "doctors" && <ProviderEmpty tab={tab} icon={TABS.find((x) => x.id === tab)?.icon} s={s} onAsk={askProviders} />}
+            {tab === "doctors" && <YourDoctors s={s} planner={t.planner} lang={lang} query={query} filters={filters} selected={reading} onAsk={askProviders} onRead={(doc) => setReading(doc.id)} />}
+            {onOneg && q && results.length === 0 && (
+              <div className="flex flex-col items-start gap-2 px-4 pt-3 pb-1">
+                <p className="text-sm text-muted-foreground">{s.empty.replace("{query}", query.trim())}</p>
+                <button type="button" onClick={() => askLara(query.trim())} className="flex h-8 cursor-pointer items-center gap-2 rounded-full border border-border ps-3 pe-2 text-sm transition-colors hover:bg-muted">
+                  {s.askAbout.replace("{query}", query.trim())}
+                  <LaraMini />
+                </button>
+              </div>
+            )}
             {onOneg && rows.map((row, i) => {
               const Icon = row.icon;
               return (
@@ -514,7 +546,7 @@ export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, t
                     <p className="px-3 py-6 text-center text-sm text-muted-foreground">{s.history.empty}</p>
                   ) : (
                     <>
-                      {history.map((text) => (
+                      {history.map(({ text }) => (
                         <button
                           key={text}
                           type="button"
@@ -556,7 +588,11 @@ export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, t
                 <X className="size-4" />
               </button>
             </div>
-            <HealthMap view={mapView} me={me} meLabel={where.place?.label} />
+            {reading ? (
+              <DoctorRead id={reading} s={s} planner={t.planner} lang={lang} onBack={() => setReading(null)} />
+            ) : (
+              <HealthMap view={mapView} me={me} meLabel={where.place?.label} />
+            )}
           </>
         }
       />

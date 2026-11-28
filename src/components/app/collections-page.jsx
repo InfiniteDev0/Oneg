@@ -19,6 +19,7 @@ import { BookOpen, Bookmark, Building2, CalendarPlus, ChevronRight, ExternalLink
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OPEN_LARA } from "@/components/lara/lara-chat";
 import { cn } from "@/lib/utils";
+import { DoctorAvatar } from "./doctor-avatar";
 import { addCat, readSaved, removeCat, restore, restoreCat, unsave, useCats, useSaved } from "@/lib/collections";
 import { hoursSummary, removeDoctor, saveDoctor, useDoctors } from "@/lib/my-doctors";
 import { useEvents } from "@/lib/planner";
@@ -35,16 +36,6 @@ const ICONS = { doctor: Stethoscope, hospital: Hospital, university: GraduationC
 const ask = (text) => window.dispatchEvent(new CustomEvent(OPEN_LARA, { detail: { ask: text } }));
 const find = (tab) => window.dispatchEvent(new CustomEvent(OPEN_SEARCH, { detail: { tab } }));
 
-function initials(name) {
-  return name
-    .replace(/^(dr|dkt)\.?\s+/i, "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
 
 // a doctor: who, what, where, when they're free; Book and Edit
 function DoctorCard({ doc, events, planner, lang, t, onBook, onEdit }) {
@@ -53,7 +44,7 @@ function DoctorCard({ doc, events, planner, lang, t, onBook, onEdit }) {
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <div className="flex items-start gap-3">
         <span className="relative">
-          <span className="grid size-11 place-items-center rounded-full bg-foreground/[0.08] text-sm font-semibold">{initials(doc.name)}</span>
+          <DoctorAvatar doc={doc} className="size-11 text-sm" />
           <span className={cn("absolute end-0 bottom-0 size-3 rounded-full ring-2 ring-card", status.free ? "bg-emerald-500" : "bg-foreground/25")} />
         </span>
         <div className="min-w-0 flex-1">
