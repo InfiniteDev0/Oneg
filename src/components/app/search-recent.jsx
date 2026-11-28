@@ -11,12 +11,15 @@
 // (Doctors' own note, "Doctors are joining Oneg", is set aside there: see search-page.jsx.)
 
 import Link from "next/link";
-import { ChevronLeft, Clock, History, MapPin, Stethoscope, X } from "lucide-react";
+import { useState } from "react";
+import { gooeyToast } from "goey-toast";
+import { ChevronLeft, Clock, History, MapPin, Pencil, Stethoscope, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useDoctors } from "@/lib/my-doctors";
+import { removeDoctor, saveDoctor, useDoctors } from "@/lib/my-doctors";
 import { endOf, startOf, timeLabel, useEvents } from "@/lib/planner";
 import { DoctorAvatar } from "./doctor-avatar";
 import { doctorStatus } from "./planner/planner-side";
+import { DoctorDialog } from "./planner/doctor-dialog";
 
 const LABEL = "px-3 pt-4 pb-1.5 text-xs font-medium text-muted-foreground";
 
@@ -85,9 +88,16 @@ export function YourDoctors({ s, planner, lang, query, filters, selected, onAsk,
     .map((doc) => ({ doc, status: doctorStatus(doc, events, lang, planner) }))
     .filter(({ doc, status }) => matches(doc, words, filters, s.providers.specialties, status));
   const y = s.yourDoctors;
+  // your doctor open to change (photo, what they do, hours…)
+  const [editing, setEditing] = useState(null);
+  const drop = (id) => {
+    const gone = removeDoctor(id);
+    if (gone) gooeyToast(planner.doctors.removed, { description: gone.name, action: { label: planner.dialog.undo, successLabel: planner.dialog.restored, onClick: () => saveDoctor(gone) } });
+  };
 
   return (
     <div className="flex flex-col">
+      <DoctorDialog open={editing != null} initial={editing} lang={lang} t={planner} search={s} onClose={() => setEditing(null)} onSave={saveDoctor} onRemove={drop} />
       <p className={LABEL}>{narrowed ? y.matching.replace("{n}", shown.length) : y.title}</p>
       {doctors.length === 0 ? (
         <div className="mx-1 flex items-center gap-3 rounded-xl border border-dashed border-border px-4 py-4">
@@ -109,7 +119,17 @@ export function YourDoctors({ s, planner, lang, query, filters, selected, onAsk,
       ) : (
         <div className="flex flex-col gap-2.5 px-1">
           {shown.map(({ doc, status }) => (
-            <DoctorCard key={doc.id} doc={doc} status={status} y={y} lang={lang} selected={doc.id === selected} onRead={() => onRead(doc)} />
+            <DoctorCard
+              key={doc.id}
+              doc={doc}
+              status={status}
+              y={y}
+              editLabel={planner.doctors.edit.replace("{name}", doc.name)}
+              lang={lang}
+              selected={doc.id === selected}
+              onRead={() => onRead(doc)}
+              onEdit={() => setEditing(doc)}
+            />
           ))}
         </div>
       )}
@@ -189,19 +209,20 @@ function Chips({ list, empty }) {
   );
 }
 
-/** a doctor in the list: photo, name, what they do • experience; available today; the fee. A click reads on them. */
-function DoctorCard({ doc, status, y, lang, selected, onRead }) {
+/**
+ * a doctor in the list: photo, name, what they do • experience; available today; the fee (a click
+ * on these reads on them); then Book now, Detail and Edit (yours to change, there and then)
+ */
+function DoctorCard({ doc, status, y, editLabel, lang, selected, onRead, onEdit }) {
   const fee = feeOf(doc, lang);
   return (
-    <button
-      type="button"
-      onClick={onRead}
-      aria-pressed={selected}
+    <div
       className={cn(
-        "flex w-full cursor-pointer flex-col gap-3 rounded-xl border bg-white p-3 text-start transition-colors dark:bg-neutral-900",
-        selected ? "border-action ring-1 ring-action" : "border-border hover:border-foreground/25"
+        "flex w-full flex-col gap-3 rounded-xl bg-white p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-shadow dark:bg-neutral-900",
+        selected ? "ring-2 ring-action/70" : "hover:shadow-md"
       )}
     >
+    <button type="button" onClick={onRead} aria-pressed={selected} className="flex w-full cursor-pointer flex-col gap-3 text-start">
       <span className="flex min-w-0 items-center gap-3">
         <span className="relative shrink-0">
           <DoctorAvatar doc={doc} className="size-14 rounded-lg text-lg" />
@@ -216,11 +237,32 @@ function DoctorCard({ doc, status, y, lang, selected, onRead }) {
         <span className="text-xs text-muted-foreground">{y.availableToday}</span>
         <Chips list={todayChips(doc, lang, y)} empty={y.notToday} />
       </span>
-      <span className="flex items-end justify-between gap-3 border-t border-border pt-2.5">
+      <span className="flex items-end justify-between gap-3 pt-1">
         <span className={cn("truncate text-xs", !fee && status.free ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{fee ? y.fee : status.label}</span>
         {fee && <span className="shrink-0 text-base font-semibold tabular-nums">{fee}</span>}
       </span>
     </button>
+      <div className="flex gap-2">
+        <Link
+          href={`/${lang}/app/planner?book=${encodeURIComponent(doc.id)}`}
+          className="flex h-9 flex-1 items-center justify-center rounded-lg bg-action text-[13px] font-semibold text-white transition-colors hover:bg-action-hover"
+        >
+          {y.bookNow}
+        </Link>
+        <button type="button" onClick={onRead} className="h-9 flex-1 cursor-pointer rounded-lg bg-foreground/[0.06] text-[13px] font-semibold transition-colors hover:bg-foreground/[0.1]">
+          {y.detail}
+        </button>
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={editLabel}
+          title={editLabel}
+          className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg bg-foreground/[0.06] text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground"
+        >
+          <Pencil className="size-4" />
+        </button>
+      </div>
+    </div>
   );
 }
 
