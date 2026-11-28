@@ -1,54 +1,51 @@
 "use client";
 
-// Home's frame: along the top, the view you're on — Your Health or Educational —
-// a click opening the menu to switch, then a line across the whole panel.
-//   Your Health today's appointment, my appointments, my family (your-health.jsx)
-//   Educational the health sciences to learn, as Spotify's Browse (edu-browse.jsx)
-//
-// For You and Following (the health news feed) are set aside for now, commented out
-// below, not deleted, so they can come back:
+// Home's frame: along the top, the view you're on — For You, Following or
+// Education — a click opening the menu to switch, then a line across the whole
+// panel, and under it the two panes with VS Code's drag line (SplitPane).
 //   For You     the health news feed (Twitter's timeline) on the left, and
 //               Twitter's side column on the right: who to follow, trending
 //   Following   the same, with only the sources you follow — before you follow
 //               anyone, the whole list of who to follow in their place
 //   Educational the health sciences to learn, as Spotify's Browse (edu-browse.jsx);
 //               one page, no drag line
+// Your Health (today's appointment, my appointments, my family: your-health.jsx) is set aside
+// for now, commented out below, not deleted.
 // Each pane scrolls on its own; Home fills the main panel exactly. A pick in the
 // side column (a source, a topic) narrows the feed until it's cleared. The view
 // you chose is kept in this browser.
 
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, GraduationCap, HeartPulse } from "lucide-react";
-// import { Sparkles, Users } from "lucide-react";
+import { Check, ChevronDown, GraduationCap, Sparkles, Users } from "lucide-react";
 import { MorphPopover, MorphPopoverContent, MorphPopoverTrigger } from "@/components/motion/popover-morph";
 import { cn } from "@/lib/utils";
 import { EduBrowse } from "./edu-browse";
-import { YourHealth } from "./your-health";
-// For You and Following, set aside:
-// import { FeedSidebar, FollowSuggestions, useFollows } from "./feed-sidebar";
-// import { HealthFeed, useHealthFeed } from "./health-feed";
-// import { SplitPane } from "./split-pane";
+import { FeedSidebar, FollowSuggestions, useFollows } from "./feed-sidebar";
+import { HealthFeed, useHealthFeed } from "./health-feed";
+import { SplitPane } from "./split-pane";
+// Your Health, set aside:
+// import { HeartPulse } from "lucide-react";
+// import { YourHealth } from "./your-health";
 
 const VIEW_KEY = "oneg.app.home-view";
-const VIEWS = ["health", "education"]; // was ["forYou", "following", "education"]
+const VIEWS = ["forYou", "following", "education"]; // with Your Health: ["health", "forYou", "following", "education"]
 // the menu's small rows: rounded, no lines, a little space between them
 const VIEW_ROW =
   "flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-start text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground";
 
-export function HomeView({ t, kinds, lang }) {
+export function HomeView({ t, lang }) {
   const views = [
-    { key: "health", icon: HeartPulse, label: t.views.health },
-    // { key: "forYou", icon: Sparkles, label: t.views.forYou },
-    // { key: "following", icon: Users, label: t.views.following },
+    // { key: "health", icon: HeartPulse, label: t.views.health },
+    { key: "forYou", icon: Sparkles, label: t.views.forYou },
+    { key: "following", icon: Users, label: t.views.following },
     { key: "education", icon: GraduationCap, label: t.views.education },
   ];
-  const [view, setView] = useState("health");
+  const [view, setView] = useState("forYou");
   const [open, setOpen] = useState(false);
-  // For You and Following, set aside:
-  // const [filter, setFilter] = useState(null);
-  // const { follows, toggle } = useFollows();
-  // const isFeed = view !== "education";
-  // const feed = useHealthFeed(lang, isFeed);
+  const [filter, setFilter] = useState(null);
+  const { follows, toggle } = useFollows();
+  const isFeed = view !== "education";
+  const feed = useHealthFeed(lang, isFeed);
 
   useEffect(() => {
     // a link can ask for a view (?view=education, from Collections); it's remembered like a pick
@@ -69,12 +66,13 @@ export function HomeView({ t, kinds, lang }) {
       const saved = localStorage.getItem(VIEW_KEY);
       if (VIEWS.includes(saved)) setView(saved);
     } catch {
-      // storage blocked: Your Health
+      // storage blocked: For You
     }
   }, []);
 
   const choose = (key) => {
     setView(key);
+    setFilter(null);
     setOpen(false);
     try {
       localStorage.setItem(VIEW_KEY, key);
@@ -112,52 +110,46 @@ export function HomeView({ t, kinds, lang }) {
         </MorphPopover>
       </div>
 
-      {view === "education" ? (
+      {/* Your Health, set aside (pass kinds to HomeView again with it):
+      {view === "health" && <YourHealth t={t.health} kinds={kinds} lang={lang} />} */}
+      {!isFeed ? (
         // Educational: one page, no drag line
         <EduBrowse t={t.edu} lang={lang} />
       ) : (
-        <YourHealth t={t.health} kinds={kinds} lang={lang} />
-      )}
-      {/* For You and Following, set aside (the feed beside its side column, with the drag line):
-            {!isFeed ? (
-              // Educational: one page, no drag line
-              <EduBrowse t={t.edu} lang={lang} />
-            ) : (
-            <SplitPane
-              storageKey="oneg.app.home-split"
-              initial={65}
-              label={t.resize}
-              startClassName="scrollbar-pill lg:overflow-y-auto"
-              endClassName="scrollbar-pill px-4 py-5 lg:overflow-y-auto lg:pt-5 lg:ps-8 lg:pe-5"
-              start={
-                view === "following" && follows.size === 0 ? (
-                  <FollowSuggestions feed={feed} t={t.side} intro={t.feed.followingEmpty} follows={follows} onToggleFollow={toggle} />
-                ) : (
-                  <HealthFeed
-                    feed={feed}
-                    t={t.feed}
-                    lang={lang}
-                    filter={filter}
-                    onClearFilter={() => setFilter(null)}
-                    scope={view === "following" ? (p) => follows.has(p.source.handle) : null}
-                    empty={view === "following" ? t.feed.followingEmpty : undefined}
-                  />
-                )
-              }
-              end={
-                <FeedSidebar
-                  feed={feed}
-                  t={t.side}
-                  filter={filter}
-                  onFilter={setFilter}
-                  follows={follows}
-                  onToggleFollow={toggle}
-                  hideFollow={view === "following" && follows.size === 0}
-                />
-              }
+      <SplitPane
+        storageKey="oneg.app.home-split"
+        initial={65}
+        label={t.resize}
+        startClassName="scrollbar-pill lg:overflow-y-auto"
+        endClassName="scrollbar-pill px-4 py-5 lg:overflow-y-auto lg:pt-5 lg:ps-8 lg:pe-5"
+        start={
+          view === "following" && follows.size === 0 ? (
+            <FollowSuggestions feed={feed} t={t.side} intro={t.feed.followingEmpty} follows={follows} onToggleFollow={toggle} />
+          ) : (
+            <HealthFeed
+              feed={feed}
+              t={t.feed}
+              lang={lang}
+              filter={filter}
+              onClearFilter={() => setFilter(null)}
+              scope={view === "following" ? (p) => follows.has(p.source.handle) : null}
+              empty={view === "following" ? t.feed.followingEmpty : undefined}
             />
-            )}
-      */}
+          )
+        }
+        end={
+          <FeedSidebar
+            feed={feed}
+            t={t.side}
+            filter={filter}
+            onFilter={setFilter}
+            follows={follows}
+            onToggleFollow={toggle}
+            hideFollow={view === "following" && follows.size === 0}
+          />
+        }
+      />
+      )}
     </div>
   );
 }
