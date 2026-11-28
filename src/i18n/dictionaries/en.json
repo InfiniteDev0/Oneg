@@ -278,7 +278,10 @@
         "recent": "Recent chats",
         "empty": "Your chats will show up here.",
         "untitled": "New chat",
-        "delete": "Delete chat"
+        "delete": "Delete chat",
+        "deleted": "Chat deleted",
+        "undo": "Undo",
+        "restored": "Back"
       },
       "newChatKeys": "Ctrl+Shift+;",
       "menu": {
@@ -286,13 +289,20 @@
         "sidebar": "Sidebar",
         "floating": "Floating",
         "fullscreen": "Full screen",
-        "linkCopied": "Link copied"
+        "linkCopied": "Link copied",
+        "deleteChat": "Delete this chat"
       },
       "starterHints": {
         "symptoms": "Tell Lara how you're feeling",
         "findDoctor": "Verified doctors near you",
         "book": "Pick a time with a doctor",
         "library": "Conditions, medicines and care"
+      },
+      "temp": {
+        "start": "Temporary chat",
+        "leave": "Leave temporary chat",
+        "title": "Temporary chat",
+        "note": "Temporary chat: it isn't saved or listed in your chats, and it's gone once you leave it."
       }
     }
   },
@@ -574,7 +584,6 @@
         "askLara": "Ask Lara to find a doctor",
         "bookNow": "Book now",
         "detail": "Detail",
-        "backToMap": "Map",
         "plansWith": "Your plans with {name}",
         "noPlans": "Nothing planned with them yet.",
         "was": "Done",
@@ -589,7 +598,8 @@
         "schedule": "Schedule:",
         "where": "Where",
         "bookAppointment": "Book an appointment",
-        "noHours": "No hours added yet."
+        "noHours": "No hours added yet.",
+        "showMap": "Show map"
       }
     },
     "rail": {
@@ -1331,6 +1341,16 @@
           "feeFrom": "From",
           "feeTo": "To",
           "online": "Also sees patients online"
+        },
+        "tone": {
+          "now": "Free now",
+          "later": "Seeing patients later today",
+          "notToday": "Not seeing patients today"
+        },
+        "badge": {
+          "now": "Free now",
+          "later": "Later today",
+          "notToday": "Not today"
         }
       },
       "stats": {

@@ -278,7 +278,10 @@
         "recent": "Sheekooyinkii u dambeeyay",
         "empty": "Sheekooyinkaagu halkan ayay ka muuqan doonaan.",
         "untitled": "Sheeko cusub",
-        "delete": "Tirtir sheekada"
+        "delete": "Tirtir sheekada",
+        "deleted": "Sheekada waa la tirtiray",
+        "undo": "Ka noqo",
+        "restored": "Waa soo laabatay"
       },
       "newChatKeys": "Ctrl+Shift+;",
       "menu": {
@@ -286,13 +289,20 @@
         "sidebar": "Dhinac",
         "floating": "Sabeynaya",
         "fullscreen": "Shaashad buuxda",
-        "linkCopied": "Xiriirka waa la koobiyeeyay"
+        "linkCopied": "Xiriirka waa la koobiyeeyay",
+        "deleteChat": "Tirtir sheekadan"
       },
       "starterHints": {
         "symptoms": "U sheeg Lara sida aad dareemayso",
         "findDoctor": "Dhakhaatiir la xaqiijiyay oo kuu dhow",
         "book": "Dooro waqti dhakhtar",
         "library": "Cudurrada, daawooyinka iyo daryeelka"
+      },
+      "temp": {
+        "start": "Sheeko ku meel gaar ah",
+        "leave": "Ka bax sheekada ku meel gaarka ah",
+        "title": "Sheeko ku meel gaar ah",
+        "note": "Sheeko ku meel gaar ah: lama kaydiyo, kuma jirto sheekooyinkaaga, wayna baaba'daa marka aad ka baxdo."
       }
     }
   },
@@ -574,7 +584,6 @@
         "askLara": "Weydii Lara inay dhakhtar kuu raadiso",
         "bookNow": "Ballan qabso",
         "detail": "Faahfaahin",
-        "backToMap": "Khariidad",
         "plansWith": "Qorshayaashaada {name}",
         "noPlans": "Wali wax lalama qorsheyn.",
         "was": "Dhammaaday",
@@ -589,7 +598,8 @@
         "schedule": "Jadwalka:",
         "where": "Halkee",
         "bookAppointment": "Ballan qabso",
-        "noHours": "Wali saacado lama gelin."
+        "noHours": "Wali saacado lama gelin.",
+        "showMap": "Tus khariidadda"
       }
     },
     "rail": {
@@ -1331,6 +1341,16 @@
           "feeFrom": "Laga bilaabo",
           "feeTo": "Ilaa",
           "online": "Bukaanka online-ka sidoo kale wuu arkaa"
+        },
+        "tone": {
+          "now": "Hadda waa bannaan yahay",
+          "later": "Maanta goor dambe ayuu bukaan arkaa",
+          "notToday": "Maanta bukaan ma arko"
+        },
+        "badge": {
+          "now": "Hadda bannaan",
+          "later": "Maanta dambe",
+          "notToday": "Maanta maya"
         }
       },
       "stats": {

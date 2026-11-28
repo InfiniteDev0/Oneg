@@ -27,7 +27,7 @@ import { CollectionsGlyph } from "./more-apps";
 import { TopicCard } from "./edu-browse";
 import { TOPICS } from "./learn-data";
 import { DoctorDialog } from "./planner/doctor-dialog";
-import { doctorStatus } from "./planner/planner-side";
+import { doctorStatus, statusTone } from "./planner/planner-side";
 import { OPEN_SEARCH } from "./search-page";
 import { ItemDialog } from "./collection-item-dialog";
 
@@ -45,7 +45,7 @@ function DoctorCard({ doc, events, planner, lang, t, onBook, onEdit }) {
       <div className="flex items-start gap-3">
         <span className="relative">
           <DoctorAvatar doc={doc} className="size-11 text-sm" />
-          <span className={cn("absolute end-0 bottom-0 size-3 rounded-full ring-2 ring-card", status.free ? "bg-emerald-500" : "bg-foreground/25")} />
+          <span className={cn("absolute end-0 bottom-0 size-3 rounded-full ring-2 ring-card", statusTone(doc, status).dot)} title={statusTone(doc, status, planner).label} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{doc.name}</p>

@@ -59,6 +59,7 @@ import {
   LocateFixed,
   MapPin,
   Trash2,
+  Map as MapIcon,
 } from "lucide-react";
 import { OPEN_LARA, UNDOCK_LARA } from "@/components/lara/lara-chat";
 import { OnegMark } from "@/components/landing/logo";
@@ -516,19 +517,31 @@ export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, t
           <>
             {/* The map's top bar: where you are; your history and ✕ */}
             <div className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-3">
-              <button
-                type="button"
-                onClick={where.locate}
-                title={l.refresh}
-                className="flex h-8 min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {where.status === "finding" ? (
-                  <LocateFixed className="size-4 shrink-0 animate-pulse text-action" />
-                ) : (
-                  <MapPin className={cn("size-4 shrink-0", where.place ? "text-action" : "text-muted-foreground")} />
-                )}
-                <span className="truncate font-semibold">{placeText}</span>
-              </button>
+              {/* reading on a doctor: a clear way back to the map; else where you are */}
+              {reading ? (
+                <button
+                  type="button"
+                  onClick={() => setReading(null)}
+                  className="flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-foreground ps-3 pe-3.5 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+                >
+                  <MapIcon className="size-4" />
+                  {s.yourDoctors.showMap}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={where.locate}
+                  title={l.refresh}
+                  className="flex h-8 min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {where.status === "finding" ? (
+                    <LocateFixed className="size-4 shrink-0 animate-pulse text-action" />
+                  ) : (
+                    <MapPin className={cn("size-4 shrink-0", where.place ? "text-action" : "text-muted-foreground")} />
+                  )}
+                  <span className="truncate font-semibold">{placeText}</span>
+                </button>
+              )}
 
               <span className="flex-1" />
               <MorphPopover open={historyOpen} onOpenChange={setHistoryOpen}>
@@ -589,7 +602,7 @@ export function SearchPage({ open, onOpenChange, t, lang, go, onToggleSidebar, t
               </button>
             </div>
             {reading ? (
-              <DoctorRead id={reading} s={s} planner={t.planner} lang={lang} onBack={() => setReading(null)} />
+              <DoctorRead id={reading} s={s} planner={t.planner} lang={lang} />
             ) : (
               <HealthMap view={mapView} me={me} meLabel={where.place?.label} />
             )}

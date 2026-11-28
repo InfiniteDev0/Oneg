@@ -13,12 +13,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { gooeyToast } from "goey-toast";
-import { ChevronLeft, Clock, History, MapPin, Pencil, Stethoscope, X } from "lucide-react";
+import { Clock, History, MapPin, Pencil, Stethoscope, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { removeDoctor, saveDoctor, useDoctors } from "@/lib/my-doctors";
 import { endOf, startOf, timeLabel, useEvents } from "@/lib/planner";
 import { DoctorAvatar } from "./doctor-avatar";
-import { doctorStatus } from "./planner/planner-side";
+import { doctorStatus, statusTone } from "./planner/planner-side";
 import { DoctorDialog } from "./planner/doctor-dialog";
 
 const LABEL = "px-3 pt-4 pb-1.5 text-xs font-medium text-muted-foreground";
@@ -124,6 +124,7 @@ export function YourDoctors({ s, planner, lang, query, filters, selected, onAsk,
               doc={doc}
               status={status}
               y={y}
+              planner={planner}
               editLabel={planner.doctors.edit.replace("{name}", doc.name)}
               lang={lang}
               selected={doc.id === selected}
@@ -195,6 +196,23 @@ function scheduleOf(doc, lang) {
     .map((g) => ({ label: g.days.length > 1 ? `${name(g.days[0])} – ${name(g.days.at(-1))}` : name(g.days[0]), times: g.list.map(([a, b]) => `${fmtTime(a, lang)} – ${fmtTime(b, lang)}`) }));
 }
 
+// the badge's colours (as the stat cards' badges), by availability
+const BADGE = {
+  now: "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
+  later: "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  notToday: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
+};
+/** "Free now" (green), "Later today" (amber), "Not today" (red); its title says it in full */
+function AvailabilityBadge({ doc, status, planner, className }) {
+  const tone = statusTone(doc, status, planner);
+  return (
+    <span title={tone.label} className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium", BADGE[tone.key], className)}>
+      <span className={cn("size-1.5 rounded-full", tone.dot)} />
+      {planner.doctors.badge[tone.key]}
+    </span>
+  );
+}
+
 function Chips({ list, empty }) {
   if (!list.length) return <span className="text-xs text-muted-foreground">{empty}</span>;
   return (
@@ -210,10 +228,11 @@ function Chips({ list, empty }) {
 }
 
 /**
- * a doctor in the list: photo, name, what they do • experience; available today; the fee (a click
+ * a doctor in the list: photo, name, what they do • experience, and a badge for whether they're
+ * free (now, later today, not today); how they see patients today; next free and the fee (a click
  * on these reads on them); then Book now, Detail and Edit (yours to change, there and then)
  */
-function DoctorCard({ doc, status, y, editLabel, lang, selected, onRead, onEdit }) {
+function DoctorCard({ doc, status, y, planner, editLabel, lang, selected, onRead, onEdit }) {
   const fee = feeOf(doc, lang);
   return (
     <div
@@ -223,22 +242,17 @@ function DoctorCard({ doc, status, y, editLabel, lang, selected, onRead, onEdit 
       )}
     >
     <button type="button" onClick={onRead} aria-pressed={selected} className="flex w-full cursor-pointer flex-col gap-3 text-start">
-      <span className="flex min-w-0 items-center gap-3">
-        <span className="relative shrink-0">
-          <DoctorAvatar doc={doc} className="size-14 rounded-lg text-lg" />
-          <span className={cn("absolute -end-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-white dark:ring-neutral-900", status.free ? "bg-emerald-500" : "bg-foreground/25")} />
-        </span>
-        <span className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 items-start gap-3">
+        <DoctorAvatar doc={doc} className="size-14 shrink-0 rounded-lg text-lg" />
+        <span className="flex min-w-0 flex-1 flex-col pt-1">
           <span className="truncate font-semibold">{doc.name}</span>
           <span className="truncate text-[13px] text-muted-foreground">{lineOf(doc, y)}</span>
         </span>
+        <AvailabilityBadge doc={doc} status={status} planner={planner} />
       </span>
-      <span className="flex flex-col gap-1.5">
-        <span className="text-xs text-muted-foreground">{y.availableToday}</span>
-        <Chips list={todayChips(doc, lang, y)} empty={y.notToday} />
-      </span>
-      <span className="flex items-end justify-between gap-3 pt-1">
-        <span className={cn("truncate text-xs", !fee && status.free ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{fee ? y.fee : status.label}</span>
+      {todayChips(doc, lang, y).length > 0 && <Chips list={todayChips(doc, lang, y)} />}
+      <span className="flex items-end justify-between gap-3">
+        <span className={cn("truncate text-xs", status.free ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{status.label}</span>
         {fee && <span className="shrink-0 text-base font-semibold tabular-nums">{fee}</span>}
       </span>
     </button>
@@ -271,7 +285,7 @@ function DoctorCard({ doc, status, y, editLabel, lang, selected, onRead, onEdit 
  * they do • experience, Book an appointment at the top; where and the fee; available today; the
  * schedule; and your plans with them, coming and gone.
  */
-export function DoctorRead({ id, s, planner, lang, onBack }) {
+export function DoctorRead({ id, s, planner, lang }) {
   const doctors = useDoctors();
   const events = useEvents();
   const doc = doctors.find((d) => d.id === id);
@@ -290,19 +304,14 @@ export function DoctorRead({ id, s, planner, lang, onBack }) {
   return (
     <div className="scrollbar-pill flex min-h-0 flex-1 flex-col overflow-y-auto duration-200 animate-in fade-in-0">
       <div className="flex w-full max-w-2xl flex-col gap-6 p-6">
-        <button type="button" onClick={onBack} className="flex w-fit cursor-pointer items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-          <ChevronLeft className="size-4 rtl:rotate-180" />
-          {y.backToMap}
-        </button>
-
         {/* who: photo, name, what they do • experience; Book an appointment */}
         <div className="flex flex-wrap items-start gap-4">
-          <span className="relative shrink-0">
-            <DoctorAvatar doc={doc} className="size-20 rounded-xl text-2xl" />
-            <span className={cn("absolute -end-1 -bottom-1 size-3.5 rounded-full ring-2 ring-canvas", status.free ? "bg-emerald-500" : "bg-foreground/25")} />
-          </span>
+          <DoctorAvatar doc={doc} className="size-20 shrink-0 rounded-xl text-2xl" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h2 className="text-2xl font-semibold tracking-tight">{doc.name}</h2>
+            <span className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-2xl font-semibold tracking-tight">{doc.name}</h2>
+              <AvailabilityBadge doc={doc} status={status} planner={planner} />
+            </span>
             {lineOf(doc, y) && <p className="text-sm text-muted-foreground">{lineOf(doc, y)}</p>}
             <p className={cn("text-sm", status.free ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{status.label}</p>
           </div>
@@ -335,10 +344,13 @@ export function DoctorRead({ id, s, planner, lang, onBack }) {
           </div>
         )}
 
-        <div className="flex flex-col gap-1.5">
-          <span className={LABEL_SM}>{y.availableToday}</span>
-          <Chips list={todayChips(doc, lang, y)} empty={y.notToday} />
-        </div>
+        {/* how they see patients today, when they do (the badge says whether) */}
+        {todayChips(doc, lang, y).length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            <span className={LABEL_SM}>{y.availableToday}</span>
+            <Chips list={todayChips(doc, lang, y)} />
+          </div>
+        )}
 
         {/* the week, days with the same hours together */}
         <div className="flex flex-col gap-1.5">

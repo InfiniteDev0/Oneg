@@ -36,6 +36,18 @@ export function doctorStatus(doc, events, lang, t, now = new Date()) {
   return { free: false, label: d.nextFree.replace("{when}", `${day} ${time(next.start)}`), next };
 }
 
+/**
+ * a doctor's dot: green, free now; amber, seeing patients later today; red, not today. With the
+ * planner's words (t), also what it means, for a title.
+ */
+export function statusTone(doc, status, t, now = new Date()) {
+  const minute = now.getHours() * 60 + now.getMinutes();
+  const later = (doc.hours?.[now.getDay()] ?? []).some(([, to]) => to > minute);
+  const key = status.free ? "now" : later ? "later" : "notToday";
+  const dot = { now: "bg-emerald-500", later: "bg-amber-500", notToday: "bg-red-500" }[key];
+  return { key, dot, label: t?.doctors?.tone?.[key] };
+}
+
 export function PlannerSide({ t, lang, anchor, events, people, doctors, hidden, onPick, onAdd, onDoctor, onEditDoctor, onAddDoctor, onFind, onFold, onExport }) {
   const s = t.side;
   const [naming, setNaming] = useState(null);
@@ -177,7 +189,7 @@ export function PlannerSide({ t, lang, anchor, events, people, doctors, hidden, 
                 <button type="button" onClick={() => onDoctor(doc)} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 px-2 py-1.5 text-start">
                   <span className="relative">
                     <DoctorAvatar doc={doc} />
-                    <span className={cn("absolute -end-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-background", status.free ? "bg-emerald-500" : "bg-foreground/25")} />
+                    <span className={cn("absolute -end-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-background", statusTone(doc, status).dot)} title={statusTone(doc, status, t).label} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-[13px] font-medium">{doc.name}</span>

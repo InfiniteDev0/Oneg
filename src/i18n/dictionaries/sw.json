@@ -278,7 +278,10 @@
         "recent": "Mazungumzo ya hivi karibuni",
         "empty": "Mazungumzo yako yataonekana hapa.",
         "untitled": "Mazungumzo mapya",
-        "delete": "Futa mazungumzo"
+        "delete": "Futa mazungumzo",
+        "deleted": "Mazungumzo yamefutwa",
+        "undo": "Tendua",
+        "restored": "Yamerudi"
       },
       "newChatKeys": "Ctrl+Shift+;",
       "menu": {
@@ -286,13 +289,20 @@
         "sidebar": "Upande",
         "floating": "Inayoelea",
         "fullscreen": "Skrini nzima",
-        "linkCopied": "Kiungo kimenakiliwa"
+        "linkCopied": "Kiungo kimenakiliwa",
+        "deleteChat": "Futa mazungumzo haya"
       },
       "starterHints": {
         "symptoms": "Mwambie Lara unavyojisikia",
         "findDoctor": "Madaktari waliothibitishwa karibu nawe",
         "book": "Chagua muda na daktari",
         "library": "Magonjwa, dawa na huduma"
+      },
+      "temp": {
+        "start": "Mazungumzo ya muda",
+        "leave": "Toka kwenye mazungumzo ya muda",
+        "title": "Mazungumzo ya muda",
+        "note": "Mazungumzo ya muda: hayahifadhiwi wala kuonekana kwenye mazungumzo yako, na yanapotea ukiondoka."
       }
     }
   },
@@ -574,7 +584,6 @@
         "askLara": "Mwombe Lara atafute daktari",
         "bookNow": "Weka miadi",
         "detail": "Maelezo",
-        "backToMap": "Ramani",
         "plansWith": "Mipango yako na {name}",
         "noPlans": "Bado hakuna mipango nao.",
         "was": "Imekamilika",
@@ -589,7 +598,8 @@
         "schedule": "Ratiba:",
         "where": "Wapi",
         "bookAppointment": "Weka miadi",
-        "noHours": "Bado hakuna saa zilizoongezwa."
+        "noHours": "Bado hakuna saa zilizoongezwa.",
+        "showMap": "Onyesha ramani"
       }
     },
     "rail": {
@@ -1331,6 +1341,16 @@
           "feeFrom": "Kuanzia",
           "feeTo": "Hadi",
           "online": "Pia huona wagonjwa mtandaoni"
+        },
+        "tone": {
+          "now": "Yuko huru sasa",
+          "later": "Anaona wagonjwa baadaye leo",
+          "notToday": "Haoni wagonjwa leo"
+        },
+        "badge": {
+          "now": "Yuko huru",
+          "later": "Baadaye leo",
+          "notToday": "Si leo"
         }
       },
       "stats": {
