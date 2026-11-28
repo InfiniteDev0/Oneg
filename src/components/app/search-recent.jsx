@@ -11,16 +11,19 @@
 // (Doctors' own note, "Doctors are joining Oneg", is set aside there: see search-page.jsx.)
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import { gooeyToast } from "goey-toast";
-import { Bookmark, ChevronRight, Clock, History, MapPin, Pencil, Stethoscope, X } from "lucide-react";
+import { Bookmark, CalendarDays, ChevronRight, MessageCircle, Phone, Clock, History, MapPin, Pencil, Stethoscope, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { removeDoctor, saveDoctor, useDoctors } from "@/lib/my-doctors";
-import { endOf, startOf, timeLabel, useEvents } from "@/lib/planner";
+import { phoneLinks, removeDoctor, saveDoctor, useDoctors } from "@/lib/my-doctors";
+import { endOf, kindOf, removeEvent, saveEvent, startOf, timeLabel, useEvents } from "@/lib/planner";
 import { DoctorAvatar } from "./doctor-avatar";
 import { DoctorHours } from "./doctor-hours";
 import { doctorStatus, statusTone } from "./planner/planner-side";
 import { DoctorDialog } from "./planner/doctor-dialog";
+import { SwipeNotification, SwipeReveal } from "./notification-swipe";
 
 const LABEL = "px-3 pt-4 pb-1.5 text-xs font-medium text-muted-foreground";
 
@@ -154,6 +157,28 @@ function LaraButton({ label, onClick }) {
     </button>
   );
 }
+
+/** a plan with a doctor, as a card: its kind's dot and name, the kind and place; the day and time */
+function PlanCard({ ev, when, kinds, done }) {
+  return (
+    <div className={cn("flex cursor-grab items-center gap-3 rounded-xl bg-white px-4 py-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.05)] select-none active:cursor-grabbing dark:bg-neutral-900", done && "opacity-70")}>
+      <span className={cn("size-2.5 shrink-0 rounded-full", kindOf(ev.kind).dot)} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-semibold">{ev.title}</span>
+        <span className="truncate text-xs text-muted-foreground">{[kinds?.[ev.kind], ev.place].filter(Boolean).join(" · ")}</span>
+      </span>
+      <span className="shrink-0 text-end text-xs font-medium tabular-nums">{when}</span>
+    </div>
+  );
+}
+
+// phones swipe; computers drag to reveal (as the notifications)
+const PHONE = "(max-width: 767px)";
+const onPhoneChange = (fn) => {
+  const mq = window.matchMedia(PHONE);
+  mq.addEventListener("change", fn);
+  return () => mq.removeEventListener("change", fn);
+};
 
 // a round icon button beside the read's main button (as Dribbble's like and save)
 const ROUND =
@@ -301,11 +326,16 @@ export function DoctorRead({ id, s, planner, lang }) {
   const doctors = useDoctors();
   const events = useEvents();
   const [editing, setEditing] = useState(false);
+  const [plansTab, setPlansTab] = useState("coming");
+  const [revealed, setRevealed] = useState(null); // the card slid open (computers): { id, side }
+  const phone = useSyncExternalStore(onPhoneChange, () => window.matchMedia(PHONE).matches, () => false);
+  const router = useRouter();
   const doc = doctors.find((d) => d.id === id);
   const y = s.yourDoctors;
   if (!doc) return null;
   const status = doctorStatus(doc, events, lang, planner);
   const fee = feeOf(doc, lang);
+  const links = phoneLinks(doc.phone);
   const today = todayChips(doc, lang, y);
   const now = new Date();
   const withThem = events.filter((ev) => ev.doctorId === doc.id).sort((a, b) => startOf(a) - startOf(b));
@@ -314,35 +344,61 @@ export function DoctorRead({ id, s, planner, lang }) {
   const when = (ev) => `${startOf(ev).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })}, ${timeLabel(ev.startHour, ev.startMin, lang)}`;
   const LABEL_SM = "text-xs text-muted-foreground";
   const BAND = "flex flex-col gap-3 py-7";
+  const shownPlans = plansTab === "coming" ? coming : gone;
+  // view: the Planner, on that day; cancel: gone, with Undo
+  const view = (ev) => router.push(`/${lang}/app/planner?date=${ev.date}&view=day`);
+  const cancel = (ev) => {
+    setRevealed(null);
+    const gone = removeEvent(ev.id);
+    if (gone) gooeyToast(y.cancelled, { description: gone.title, action: { label: planner.dialog.undo, successLabel: planner.dialog.restored, onClick: () => saveEvent(gone) } });
+  };
 
   return (
     <div className="scrollbar-pill flex min-h-0 flex-1 flex-col overflow-y-auto duration-200 animate-in fade-in-0">
       <div className="flex w-full flex-col divide-y divide-border px-8">
-        {/* who: photo, name and badge, what they do • experience, next free; Book an appointment */}
+        {/* who: photo, name, what they do • experience (when they're free is the schedule's, below); at the top end the badge, and under
+            it saved (Collections), edit and Book an appointment */}
         <div className="flex flex-wrap items-start gap-5 py-7">
           <DoctorAvatar doc={doc} className="size-20 shrink-0 rounded-xl text-2xl" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-2xl font-semibold tracking-tight">{doc.name}</h2>
-              <AvailabilityBadge doc={doc} status={status} planner={planner} />
-            </span>
+            <h2 className="text-2xl font-semibold tracking-tight">{doc.name}</h2>
             {lineOf(doc, y) && <p className="text-sm text-muted-foreground">{lineOf(doc, y)}</p>}
-            <p className={cn("text-sm", status.free ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{status.label}</p>
           </div>
-          {/* saved (in your Collections) and edit, round, then the main thing: Book an appointment */}
-          <div className="flex shrink-0 items-center gap-2">
-            <Link href={`/${lang}/app/collections`} aria-label={y.inCollections} title={y.inCollections} className={ROUND}>
-              <Bookmark className="size-4 fill-current" />
-            </Link>
-            <button type="button" onClick={() => setEditing(true)} aria-label={planner.doctors.edit.replace("{name}", doc.name)} title={planner.doctors.edit.replace("{name}", doc.name)} className={ROUND}>
-              <Pencil className="size-4" />
-            </button>
-            <Link
-              href={`/${lang}/app/planner?book=${encodeURIComponent(doc.id)}`}
-              className="flex h-10 items-center rounded-lg bg-action px-5 text-sm font-semibold text-white transition-colors hover:bg-action-hover"
-            >
-              {y.bookAppointment}
-            </Link>
+          <div className="flex shrink-0 flex-col items-end gap-3">
+            <AvailabilityBadge doc={doc} status={status} planner={planner} />
+            <div className="flex items-center gap-2">
+              {links ? (
+                <>
+                  <a href={links.tel} aria-label={y.call.replace("{name}", doc.name)} title={y.call.replace("{name}", doc.name)} className={ROUND}>
+                    <Phone className="size-4" />
+                  </a>
+                  <a href={links.whatsapp} target="_blank" rel="noreferrer" aria-label={y.message.replace("{name}", doc.name)} title={y.message.replace("{name}", doc.name)} className={ROUND}>
+                    <MessageCircle className="size-4" />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <button type="button" onClick={() => setEditing(true)} aria-label={y.addPhone} title={y.addPhone} className={cn(ROUND, "text-muted-foreground")}>
+                    <Phone className="size-4" />
+                  </button>
+                  <button type="button" onClick={() => setEditing(true)} aria-label={y.addPhone} title={y.addPhone} className={cn(ROUND, "text-muted-foreground")}>
+                    <MessageCircle className="size-4" />
+                  </button>
+                </>
+              )}
+              <Link href={`/${lang}/app/collections`} aria-label={y.inCollections} title={y.inCollections} className={ROUND}>
+                <Bookmark className="size-4 fill-current" />
+              </Link>
+              <button type="button" onClick={() => setEditing(true)} aria-label={planner.doctors.edit.replace("{name}", doc.name)} title={planner.doctors.edit.replace("{name}", doc.name)} className={ROUND}>
+                <Pencil className="size-4" />
+              </button>
+              <Link
+                href={`/${lang}/app/planner?book=${encodeURIComponent(doc.id)}`}
+                className="flex h-10 items-center rounded-lg bg-action px-5 text-sm font-semibold text-white transition-colors hover:bg-action-hover"
+              >
+                {y.bookAppointment}
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -390,26 +446,67 @@ export function DoctorRead({ id, s, planner, lang }) {
           <DoctorHours hours={doc.hours} onChange={(hours) => saveDoctor({ ...doc, hours })} lang={lang} labels={planner.doctors.dialog.scheduler} />
         </section>
 
-        {/* your plans with them */}
+        {/* your plans with them: Coming up | Done, in the app's own tabs; each card swipes */}
         <section className={BAND}>
-          <h3 className="text-[15px] font-semibold">{y.plansWith.replace("{name}", doc.name)}</h3>
-          {withThem.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{y.noPlans}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div role="tablist" className="flex rounded-md bg-black/[0.06] p-0.5 dark:bg-white/[0.08]">
+              {[
+                ["coming", y.tabComing, coming.length],
+                ["done", y.tabDone, gone.length],
+              ].map(([value, label, n]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={plansTab === value}
+                  onClick={() => setPlansTab(value)}
+                  className={cn(
+                    "relative flex cursor-pointer items-center gap-1.5 rounded-[5px] px-3.5 py-1.5 text-sm font-medium outline-none transition-colors",
+                    plansTab === value ? "text-background" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {plansTab === value && <motion.span layoutId="doctor-plans-tab" transition={{ type: "spring", stiffness: 245, damping: 36, mass: 1.2 }} className="absolute inset-0 rounded-[5px] bg-foreground" />}
+                  <span className="relative">{label}</span>
+                  {n > 0 && <span className="relative text-xs tabular-nums opacity-70">{n}</span>}
+                </button>
+              ))}
+            </div>
+            {shownPlans.length > 0 && <span className={LABEL_SM}>{phone ? y.swipeHintPhone : y.swipeHint}</span>}
+          </div>
+          {/* the same room either way, so changing tabs doesn't make the page jump */}
+          {shownPlans.length === 0 ? (
+            <div className="flex min-h-56 flex-col items-center justify-center gap-2 rounded-xl bg-foreground/[0.03] px-6 text-center">
+              <CalendarDays className="size-5 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">{plansTab === "coming" ? y.noPlans : y.noDone}</p>
+            </div>
           ) : (
-            <div className="flex flex-col rounded-lg bg-foreground/[0.03] px-4">
-              {[...coming, ...gone].map((ev) => {
-                const done = endOf(ev) < now;
-                return (
-                  <span key={ev.id} className={cn("flex items-center justify-between gap-3 border-b border-border py-3 text-sm last:border-0", done && "text-muted-foreground")}>
-                    <span className="truncate">{ev.title}</span>
-                    <span className="shrink-0 text-xs tabular-nums">{done ? `${y.was} · ${when(ev)}` : when(ev)}</span>
-                  </span>
+            <div className="flex min-h-56 flex-col gap-3">
+              {shownPlans.map((ev) => {
+                const card = <PlanCard ev={ev} when={when(ev)} kinds={planner.kinds} done={plansTab === "done"} />;
+                const clearLabel = plansTab === "done" ? y.remove : y.cancel;
+                // phones: swipe right to cancel, left to view; computers: drag to show Cancel or View
+                return phone ? (
+                  <SwipeNotification key={ev.id} pill={false} onClear={() => cancel(ev)} onOpen={() => view(ev)} clearLabel={clearLabel} openLabel={y.view}>
+                    {card}
+                  </SwipeNotification>
+                ) : (
+                  <SwipeReveal
+                    key={ev.id}
+                    pill={false}
+                    revealed={revealed?.id === ev.id ? revealed.side : null}
+                    onRevealChange={(side) => setRevealed(side ? { id: ev.id, side } : null)}
+                    onClear={() => cancel(ev)}
+                    onOpen={() => view(ev)}
+                    clearLabel={clearLabel}
+                    openLabel={y.view}
+                  >
+                    {card}
+                  </SwipeReveal>
                 );
               })}
             </div>
           )}
         </section>
-
       </div>
       <DoctorDialog
         open={editing}

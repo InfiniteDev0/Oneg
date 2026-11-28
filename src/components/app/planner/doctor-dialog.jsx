@@ -240,6 +240,11 @@ export function DoctorDialog({ open, initial, lang, t, search, onClose, onSave, 
                 <span className="text-[13px] font-medium text-foreground/80">{d.name}</span>
                 <input autoFocus value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder={d.namePh} className={FIELD} />
               </label>
+              {/* their number, to call or message them from their page */}
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[13px] font-medium text-foreground/80">{d.phone}</span>
+                <input type="tel" inputMode="tel" autoComplete="off" value={form.phone ?? ""} onChange={(e) => set({ phone: e.target.value })} placeholder={d.phonePh} className={FIELD} />
+              </label>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <span className="text-[13px] font-medium text-foreground/80">{d.specialty}</span>

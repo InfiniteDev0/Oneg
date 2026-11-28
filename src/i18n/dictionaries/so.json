@@ -606,7 +606,19 @@
         "savesAsYouGo": "Isbeddelladu way kaydsamaan markaad samayso",
         "consults": "La-tashiyada",
         "onlineToo": "Fool ka fool iyo online",
-        "inCollections": "Ku jira Ururintaada"
+        "inCollections": "Ku jira Ururintaada",
+        "tabComing": "Soo socda",
+        "tabDone": "Dhammaaday",
+        "noDone": "Wali waxba lagama dhammayn.",
+        "swipeHint": "Jiid qorshe: midig si aad u aragto, bidix si aad u joojiso",
+        "swipeHintPhone": "Bidix u jiid si aad u aragto, midig si aad u joojiso",
+        "view": "Eeg",
+        "cancel": "Jooji",
+        "remove": "Ka saar",
+        "cancelled": "Qorshaha waa la joojiyay",
+        "call": "Wac {name}",
+        "message": "U dir {name} fariin WhatsApp",
+        "addPhone": "Ku dar lambarkiisa si aad u wacdo ama fariin ugu dirto"
       }
     },
     "rail": {
@@ -1360,7 +1372,9 @@
             "copyTo": "Koobi saacadaha u dir",
             "everyDay": "Maalin kasta",
             "apply": "Dabaq"
-          }
+          },
+          "phone": "Telefoon",
+          "phonePh": "07XX XXX XXX"
         },
         "tone": {
           "now": "Hadda waa bannaan yahay",

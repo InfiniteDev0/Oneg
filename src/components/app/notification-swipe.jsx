@@ -88,7 +88,8 @@ export function SwipeNotification({ onClear, onOpen, clearLabel, openLabel, pill
           event.stopPropagation();
           dragged.current = false;
         }}
-        className="cursor-grab active:cursor-grabbing"
+        // above its Clear and Open buttons, so a press anywhere on the card takes the card
+        className="relative z-10 cursor-grab active:cursor-grabbing"
       >
         {children}
       </motion.div>
@@ -186,7 +187,8 @@ export function SwipeReveal({ revealed, onRevealChange, onClear, onOpen, clearLa
             if (revealed) onRevealChange(null);
           }
         }}
-        className="cursor-grab active:cursor-grabbing"
+        // above its Clear and Open buttons, so a press anywhere on the card takes the card
+        className="relative z-10 cursor-grab active:cursor-grabbing"
       >
         {children}
       </motion.div>

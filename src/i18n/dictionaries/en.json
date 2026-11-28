@@ -606,7 +606,19 @@
         "savesAsYouGo": "Changes save as you make them",
         "consults": "Consultations",
         "onlineToo": "In person and online",
-        "inCollections": "In your Collections"
+        "inCollections": "In your Collections",
+        "tabComing": "Coming up",
+        "tabDone": "Done",
+        "noDone": "Nothing done with them yet.",
+        "swipeHint": "Drag a plan: right to view it, left to cancel",
+        "swipeHintPhone": "Swipe left to view, right to cancel",
+        "view": "View",
+        "cancel": "Cancel",
+        "remove": "Remove",
+        "cancelled": "Plan cancelled",
+        "call": "Call {name}",
+        "message": "Message {name} on WhatsApp",
+        "addPhone": "Add their phone number to call or message them"
       }
     },
     "rail": {
@@ -1360,7 +1372,9 @@
             "copyTo": "Copy times to",
             "everyDay": "Every day",
             "apply": "Apply"
-          }
+          },
+          "phone": "Phone",
+          "phonePh": "07XX XXX XXX"
         },
         "tone": {
           "now": "Free now",

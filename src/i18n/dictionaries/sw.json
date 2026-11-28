@@ -606,7 +606,19 @@
         "savesAsYouGo": "Mabadiliko yanahifadhiwa unapoyafanya",
         "consults": "Ushauri",
         "onlineToo": "Ana kwa ana na mtandaoni",
-        "inCollections": "Kwenye Mikusanyiko yako"
+        "inCollections": "Kwenye Mikusanyiko yako",
+        "tabComing": "Inakuja",
+        "tabDone": "Imekamilika",
+        "noDone": "Bado hakuna kilichokamilika nao.",
+        "swipeHint": "Buruta mpango: kulia kuuona, kushoto kuughairi",
+        "swipeHintPhone": "Telezesha kushoto kuona, kulia kughairi",
+        "view": "Ona",
+        "cancel": "Ghairi",
+        "remove": "Ondoa",
+        "cancelled": "Mpango umeghairiwa",
+        "call": "Mpigie {name}",
+        "message": "Mtumie {name} ujumbe kwa WhatsApp",
+        "addPhone": "Ongeza nambari yake ya simu ili umpigie au umtumie ujumbe"
       }
     },
     "rail": {
@@ -1360,7 +1372,9 @@
             "copyTo": "Nakili saa kwa",
             "everyDay": "Kila siku",
             "apply": "Tumia"
-          }
+          },
+          "phone": "Simu",
+          "phonePh": "07XX XXX XXX"
         },
         "tone": {
           "now": "Yuko huru sasa",

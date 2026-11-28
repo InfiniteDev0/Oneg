@@ -5,7 +5,7 @@
 //   { id, name, specialty, place, photo?, hours: { "1": [[540, 1020]], … } }
 // photo: a small square picture (a data: URL, made by photoFrom), kept with the doctor.
 // Optional: years (of experience), feeFrom / feeTo (the consultation fee in KES), online (they
-// also see patients online).
+// also see patients online), phone (to call or message them).
 // hours: by weekday (0 Sunday … 6 Saturday), each a list of [from, to] in minutes after midnight.
 // Kept on this device until accounts (and doctors' own Oneg calendars) are on Supabase.
 
@@ -72,6 +72,7 @@ export function saveDoctor(doc) {
     feeFrom: whole(doc.feeFrom, 10_000_000),
     feeTo: whole(doc.feeTo, 10_000_000),
     online: Boolean(doc.online),
+    phone: String(doc.phone ?? "").replace(/[^\d+ ]/g, "").trim().slice(0, 20) || undefined,
   };
   if (!next.name) return null;
   const list = readDoctors();
@@ -87,6 +88,14 @@ const whole = (x, max) => {
 
 // a picture small enough to keep in the browser (well under its few megabytes)
 const isPhoto = (x) => typeof x === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(x) && x.length < 150_000;
+
+/** a phone number to dial ("tel:+254712…") and for WhatsApp (digits only, Kenya's 07… as 2547…) */
+export function phoneLinks(phone) {
+  const digits = String(phone ?? "").replace(/[^\d+]/g, "");
+  if (digits.replace(/\D/g, "").length < 7) return null;
+  const intl = digits.startsWith("+") ? digits.slice(1) : digits.startsWith("0") ? `254${digits.slice(1)}` : digits;
+  return { tel: `tel:${digits}`, whatsapp: `https://wa.me/${intl}` };
+}
 
 /** a picked image file → a 192px square (the middle of it), as a JPEG data: URL; null if unreadable */
 export async function photoFrom(file) {
