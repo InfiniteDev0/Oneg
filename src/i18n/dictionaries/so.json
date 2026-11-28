@@ -1292,6 +1292,40 @@
             "pharmacist": "Farmashiiste"
           }
         }
+      },
+      "stats": {
+        "one": "1 qorshe",
+        "many": "{n} qorshe",
+        "cards": {
+          "total": "Qorshayaal",
+          "coming": "Soo socda",
+          "done": "Dhammaaday",
+          "family": "Qoyska"
+        },
+        "scope": {
+          "day": {
+            "line": "maalintan",
+            "card": "Maalintan"
+          },
+          "days": {
+            "line": "maalmahan",
+            "card": "Maalmahan"
+          },
+          "week": {
+            "line": "toddobaadkan",
+            "card": "Toddobaadkan"
+          },
+          "month": {
+            "line": "bishan",
+            "card": "Bishan"
+          }
+        },
+        "same": "la mid ah muddadii hore",
+        "change": "{d} marka loo eego muddadii hore",
+        "next": "Xiga: {title}",
+        "nothingLeft": "Wax kale ma soo socdaan",
+        "doneCaption": "Dhammaaday {scope}",
+        "familyCaption": "Qoyskaaga {scope}"
       }
     },
     "collections": {

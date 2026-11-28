@@ -21,6 +21,7 @@ import { holidaysFor } from "@/lib/holidays";
 import { addDays, dayKey, fromDayKey, isoWeek, people as peopleOf, removeEvent, saveEvent, useEvents, useFamily, useHidden } from "@/lib/planner";
 import { BLANK, EventDialog } from "./event-dialog";
 import { MonthGrid, TimeGrid } from "./grids";
+import { PlanStats, planCount } from "./plan-stats";
 import { ICON_BUTTON, PlannerSide } from "./planner-side";
 import { PlannerRight } from "./planner-right";
 import { ViewMenu } from "./view-menu";
@@ -113,6 +114,16 @@ function Planner({ t, search, lang }) {
     view === "month" || view === "day" || days[0].getMonth() === days.at(-1).getMonth()
       ? (view === "month" || view === "day" ? anchor : days[0]).toLocaleDateString(lang, { month: "long", year: "numeric" })
       : `${days[0].toLocaleDateString(lang, { month: "short" })} – ${days.at(-1).toLocaleDateString(lang, { month: "short", year: "numeric" })}`;
+
+  // the span shown (the month, or the days) and the one before it, for the counts above the calendar
+  const spanFrom = view === "month" ? new Date(anchor.getFullYear(), anchor.getMonth(), 1) : days[0];
+  const spanTo = view === "month" ? new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0) : days.at(-1);
+  const spanDays = Math.round((spanTo - spanFrom) / 86400000) + 1;
+  const before =
+    view === "month"
+      ? [new Date(anchor.getFullYear(), anchor.getMonth() - 1, 1), new Date(anchor.getFullYear(), anchor.getMonth(), 0)]
+      : [addDays(spanFrom, -spanDays), addDays(spanFrom, -1)];
+  const inSpan = shown.filter((ev) => ev.date >= dayKey(spanFrom) && ev.date <= dayKey(spanTo)).length;
 
   // a new plan: on a day at an hour, with anything else given (for whom, a meeting…)
   // (a time already gone becomes the next quarter hour from now: no plans in the past)
@@ -316,7 +327,16 @@ function Planner({ t, search, lang }) {
           </div>
         </div>
 
-        <h2 className="shrink-0 px-6 pt-1 pb-3 text-[1.75rem] leading-tight font-bold tracking-tight">{title}</h2>
+        {/* the title, how many plans it holds, and the four counts */}
+        <div className="flex shrink-0 flex-col gap-4 px-6 pt-1 pb-4">
+          <div>
+            <h2 className="text-[1.75rem] leading-tight font-bold tracking-tight">{title}</h2>
+            <p className="text-sm text-muted-foreground">{planCount(inSpan, t.stats, view)}</p>
+          </div>
+          <PlanStats events={shown} from={spanFrom} to={spanTo} before={before} view={view} t={t.stats} />
+        </div>
+
+        <div className="flex min-h-0 flex-1 flex-col px-6 pb-6">
 
         {view === "month" ? (
           <MonthGrid
@@ -337,6 +357,8 @@ function Planner({ t, search, lang }) {
             days={days}
             events={shown}
             people={people}
+            doctors={doctors}
+            kinds={t.kinds}
             lang={lang}
             nowMinutes={nowMinutes}
             allDay={t.allDay}
@@ -346,6 +368,7 @@ function Planner({ t, search, lang }) {
             onOpen={setEditing}
           />
         )}
+        </div>
       </div>
 
       {right && (

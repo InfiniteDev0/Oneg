@@ -14,16 +14,24 @@ const FAMILY_KEY = "oneg:family.v1";
 const HIDDEN_KEY = "oneg:planner-hidden.v1";
 const CHANGED = "oneg:planner-changed";
 
-// what a plan can be, with its colour (light and dark)
+// what a plan can be, with its colour (light and dark): card (the old chip), soft (a card's tint),
+// bar (its coloured edge) and ink (its time and marks)
 export const KINDS = [
-  { key: "appointment", card: "bg-blue-500/12 border-blue-500/30 text-blue-700 dark:text-blue-300", dot: "bg-blue-500" },
-  { key: "checkup", card: "bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300", dot: "bg-emerald-500" },
-  { key: "therapy", card: "bg-violet-500/12 border-violet-500/30 text-violet-700 dark:text-violet-300", dot: "bg-violet-500" },
-  { key: "programme", card: "bg-amber-500/14 border-amber-500/35 text-amber-700 dark:text-amber-300", dot: "bg-amber-500" },
-  { key: "medicine", card: "bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300", dot: "bg-rose-500" },
+  { key: "appointment", card: "bg-blue-500/12 border-blue-500/30 text-blue-700 dark:text-blue-300", dot: "bg-blue-500",
+    soft: "bg-blue-500/10 dark:bg-blue-500/15", bar: "border-blue-500", ink: "text-blue-600 dark:text-blue-400" },
+  { key: "checkup", card: "bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300", dot: "bg-emerald-500",
+    soft: "bg-emerald-500/10 dark:bg-emerald-500/15", bar: "border-emerald-500", ink: "text-emerald-600 dark:text-emerald-400" },
+  { key: "therapy", card: "bg-violet-500/12 border-violet-500/30 text-violet-700 dark:text-violet-300", dot: "bg-violet-500",
+    soft: "bg-violet-500/10 dark:bg-violet-500/15", bar: "border-violet-500", ink: "text-violet-600 dark:text-violet-400" },
+  { key: "programme", card: "bg-amber-500/14 border-amber-500/35 text-amber-700 dark:text-amber-300", dot: "bg-amber-500",
+    soft: "bg-amber-500/10 dark:bg-amber-500/15", bar: "border-amber-500", ink: "text-amber-600 dark:text-amber-400" },
+  { key: "medicine", card: "bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300", dot: "bg-rose-500",
+    soft: "bg-rose-500/10 dark:bg-rose-500/15", bar: "border-rose-500", ink: "text-rose-600 dark:text-rose-400" },
   // a video call (Zoom, Google Meet…): it has a link and guests to invite
-  { key: "meeting", card: "bg-cyan-500/12 border-cyan-500/30 text-cyan-700 dark:text-cyan-300", dot: "bg-cyan-500" },
-  { key: "other", card: "bg-zinc-500/12 border-zinc-500/30 text-zinc-700 dark:text-zinc-300", dot: "bg-zinc-500" },
+  { key: "meeting", card: "bg-cyan-500/12 border-cyan-500/30 text-cyan-700 dark:text-cyan-300", dot: "bg-cyan-500",
+    soft: "bg-cyan-500/10 dark:bg-cyan-500/15", bar: "border-cyan-500", ink: "text-cyan-600 dark:text-cyan-400" },
+  { key: "other", card: "bg-zinc-500/12 border-zinc-500/30 text-zinc-700 dark:text-zinc-300", dot: "bg-zinc-500",
+    soft: "bg-zinc-500/10 dark:bg-zinc-500/15", bar: "border-zinc-500", ink: "text-zinc-600 dark:text-zinc-400" },
 ];
 export const kindOf = (key) => KINDS.find((k) => k.key === key) ?? KINDS[0];
 

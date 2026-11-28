@@ -1,16 +1,21 @@
 "use client";
 
-// The planner's calendars, as Lenzro's (apps/web …/calendar/page.tsx), in Oneg's colours:
-//   TimeGrid   Day, 4 days and Week: the hours down the left, a column a day, the plans as
-//              cards over their hours (side by side when they overlap), a dotted line at now
-//   MonthGrid  the month in weeks, up to 3 plans a day then "+N more"
-// Clicking an empty hour (or day) adds a plan there; clicking a plan opens it.
+// The planner's calendars, framed and ruled like the clean appointments board the user showed:
+//   TimeGrid   Day, N days and Week: the days in a header row (today in red, its column lit), the
+//              hours down the start, every hour ruled; plans as soft cards with a coloured bottom
+//              edge: the time in the kind's colour, the name, the kind (and place), then the doctor
+//              or the person; a check once done; now as a red line with the time in a pill
+//   MonthGrid  the month in weeks, each day's number at its top end (today in a red badge, its
+//              cell lit), up to 3 plans as chips with a coloured edge, then "+N more"
+// Hovering an empty hour (or day) shows a +; clicking it adds a plan there; clicking a plan opens it.
 
 import { useEffect, useRef } from "react";
+import { CircleCheck, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { addDays, dayKey, isoWeek, kindOf, sameDay, timeLabel } from "@/lib/planner";
+import { initialsOf } from "@/lib/account";
+import { addDays, dayKey, endOf, isoWeek, kindOf, sameDay, timeLabel } from "@/lib/planner";
 
-export const ROW = 56; // px per hour
+export const ROW = 92; // px per hour
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 const isToday = (d) => sameDay(d, new Date());
@@ -48,26 +53,36 @@ function zoneLabel() {
   return `GMT${off >= 0 ? "+" : "-"}${Math.abs(h)}${m ? `:${String(m).padStart(2, "0")}` : ""}`;
 }
 
-// now: a faint red line across the days, solid over today, with the time in a red pill
+// now: a faint red line across the other days; over today, solid, with the time in a red pill
 function NowLine({ minutes }) {
-  return (
-    <div className="pointer-events-none absolute inset-x-0 z-20 border-t border-red-500/35" style={{ top: (minutes / 60) * ROW }} />
-  );
+  return <div className="pointer-events-none absolute inset-x-0 z-20 border-t border-red-500/30" style={{ top: (minutes / 60) * ROW }} />;
 }
-function NowToday({ minutes }) {
+function NowToday({ minutes, label }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 z-20 flex items-center" style={{ top: (minutes / 60) * ROW - 1 }}>
-      <span className="h-3 w-0.5 rounded-full bg-red-500" />
-      <span className="h-0.5 flex-1 bg-red-500" />
+    <div className="pointer-events-none absolute inset-x-0 z-20 flex items-center justify-center" style={{ top: (minutes / 60) * ROW }}>
+      <span className="absolute inset-x-0 h-px bg-red-500" />
+      <span className="relative -translate-y-0 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white tabular-nums shadow-sm">{label}</span>
     </div>
   );
 }
 
-function EventCard({ ev, lane, lanes: count, who, lang, onOpen }) {
+/** who or what a plan is with: the doctor, or (not yours) the person */
+function faceOf(ev, doctors, who) {
+  const doc = ev.doctorId ? doctors.find((d) => d.id === ev.doctorId) : null;
+  if (doc) return { name: doc.name, colour: null };
+  if (who && ev.who !== "me") return { name: who.name, colour: who.colour };
+  return null;
+}
+
+function EventCard({ ev, lane, lanes: count, who, doctors, kinds, lang, onOpen }) {
   const start = ev.startHour + ev.startMin / 60;
   const end = ev.endHour + ev.endMin / 60;
-  const height = Math.max((end - start) * ROW, 22);
+  const height = Math.max((end - start) * ROW, 26);
   const width = 100 / count;
+  const kind = kindOf(ev.kind);
+  const done = endOf(ev) < new Date();
+  const face = faceOf(ev, doctors, who);
+  const sub = [kinds?.[ev.kind], ev.place].filter(Boolean).join(" · ");
   return (
     <button
       type="button"
@@ -75,21 +90,32 @@ function EventCard({ ev, lane, lanes: count, who, lang, onOpen }) {
         e.stopPropagation();
         onOpen(ev);
       }}
-      style={{ top: start * ROW + 1, height: height - 2, insetInlineStart: `calc(${lane * width}% + 2px)`, width: `calc(${width}% - 4px)` }}
+      style={{ top: start * ROW + 3, height: height - 6, insetInlineStart: `calc(${lane * width}% + 5px)`, width: `calc(${width}% - 10px)` }}
       className={cn(
-        "absolute z-10 flex cursor-pointer flex-col overflow-hidden rounded-md border px-2 py-1 text-start transition-[filter] hover:brightness-110",
-        kindOf(ev.kind).card
+        "absolute z-10 flex cursor-pointer flex-col gap-0.5 overflow-hidden rounded-lg border-b-[3px] px-2.5 py-1.5 text-start transition-[filter,transform] hover:brightness-[1.04] active:scale-[0.99]",
+        kind.soft,
+        kind.bar,
+        done && "opacity-75"
       )}
     >
-      <span className="flex min-w-0 items-center gap-1.5">
-        {/* whose it is, when it isn't yours */}
-        {who && ev.who !== "me" && <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: who.colour }} />}
-        <span className="truncate text-xs font-semibold leading-tight">{ev.title}</span>
-      </span>
-      {height > 34 && (
-        <span className="truncate text-[11px] opacity-75">
+      <span className="flex min-w-0 items-center justify-between gap-1">
+        <span className={cn("truncate text-[11px] font-semibold tabular-nums", kind.ink)}>
           {timeLabel(ev.startHour, ev.startMin, lang)}
-          {ev.place ? ` · ${ev.place}` : ""}
+          {height > 40 && ` – ${timeLabel(ev.endHour, ev.endMin, lang)}`}
+        </span>
+        {done && <CircleCheck className={cn("size-3.5 shrink-0", kind.ink)} />}
+      </span>
+      {height > 40 && <span className="truncate text-[13px] leading-tight font-semibold text-foreground">{ev.title}</span>}
+      {height > 62 && sub && <span className="truncate text-[11px] text-muted-foreground">{sub}</span>}
+      {height > 84 && face && (
+        <span className="mt-auto flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-foreground/80">
+          <span
+            className={cn("grid size-5 shrink-0 place-items-center rounded-full text-[8px] font-bold", face.colour ? "text-white" : "bg-foreground/10")}
+            style={face.colour ? { background: face.colour } : undefined}
+          >
+            {initialsOf(face.name)}
+          </span>
+          <span className="truncate">{face.name}</span>
         </span>
       )}
     </button>
@@ -99,13 +125,13 @@ function EventCard({ ev, lane, lanes: count, who, lang, onOpen }) {
 // a holiday, as a green all-day chip
 function Holiday({ name }) {
   return (
-    <span className="flex min-w-0 items-center rounded border-s-[3px] border-emerald-500 bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+    <span className="flex min-w-0 items-center rounded-md border-s-[3px] border-emerald-500 bg-emerald-500/12 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
       <span className="truncate">{name}</span>
     </span>
   );
 }
 
-export function TimeGrid({ days, events, people, lang, nowMinutes, allDay, holidays, week, onAdd, onOpen }) {
+export function TimeGrid({ days, events, people, doctors = [], kinds, lang, nowMinutes, allDay, holidays, week, onAdd, onOpen }) {
   const scrollRef = useRef(null);
   // open at about now (or 8 in the morning), once
   useEffect(() => {
@@ -118,70 +144,63 @@ export function TimeGrid({ days, events, people, lang, nowMinutes, allDay, holid
 
   const whoOf = (id) => people.find((p) => p.id === id);
   const showsToday = days.some(isToday);
-  const nowLabel = new Date(2000, 0, 1, Math.floor(nowMinutes / 60), nowMinutes % 60).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
+  const nowLabel = timeLabel(Math.floor(nowMinutes / 60), nowMinutes % 60, lang);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {/* the days along the top ("Sun 22", today's number in red), the time zone in the corner */}
-      <div className="flex shrink-0">
-        <div className="flex w-16 shrink-0 flex-col items-end justify-end pe-2 pb-1.5 text-[10px] font-medium text-muted-foreground select-none">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border">
+      {/* the days in a row ("Sun 22"; today in red, its cell lit), the time zone in the corner */}
+      <div className="flex shrink-0 border-b border-border">
+        <div className="flex w-20 shrink-0 flex-col items-center justify-center py-2 text-[10px] font-medium text-muted-foreground select-none">
           {week && <span className="text-foreground/70">{week}</span>}
           {zoneLabel()}
         </div>
         {days.map((day) => (
-          <div key={dayKey(day)} className="flex flex-1 items-center justify-center gap-1.5 py-2.5 text-sm select-none">
-            <span className={cn(isToday(day) ? "font-semibold text-foreground" : "text-muted-foreground")}>{day.toLocaleDateString(lang, { weekday: "short" })}</span>
-            <span
-              className={cn(
-                "tabular-nums",
-                isToday(day) ? "rounded-md bg-red-500 px-1.5 py-0.5 font-semibold text-white" : "text-muted-foreground"
-              )}
-            >
-              {day.getDate()}
-            </span>
+          <div
+            key={dayKey(day)}
+            className={cn(
+              "flex flex-1 items-center justify-center gap-1 border-s border-border py-3 text-sm select-none",
+              isToday(day) ? "bg-foreground/[0.04] font-semibold text-red-500" : "text-muted-foreground"
+            )}
+          >
+            <span>{day.toLocaleDateString(lang, { weekday: "short" })}</span>
+            <span className="tabular-nums">{day.getDate()}</span>
           </div>
         ))}
       </div>
 
       {/* All-day */}
       <div className="flex shrink-0 border-b border-border">
-        <div className="flex w-16 shrink-0 items-center justify-end pe-2 text-[10px] font-medium text-muted-foreground select-none">{allDay}</div>
+        <div className="flex w-20 shrink-0 items-center justify-center text-[10px] font-medium text-muted-foreground select-none">{allDay}</div>
         {days.map((day) => (
-          <div key={dayKey(day)} className="flex min-h-7 min-w-0 flex-1 flex-col gap-0.5 border-s border-border/70 p-0.5">
+          <div key={dayKey(day)} className={cn("flex min-h-8 min-w-0 flex-1 flex-col gap-0.5 border-s border-border p-1", isToday(day) && "bg-foreground/[0.025]")}>
             {holidays.get(dayKey(day)) && <Holiday name={holidays.get(dayKey(day))} />}
           </div>
         ))}
       </div>
 
-      {/* the hours */}
+      {/* the hours, every one ruled */}
       <div ref={scrollRef} className="scrollbar-pill min-h-0 flex-1 overflow-y-auto">
         <div className="relative flex">
-          <div className="relative w-16 shrink-0 select-none">
+          <div className="w-20 shrink-0 select-none">
             {HOURS.map((h) => (
-              <div key={h} className="relative" style={{ height: ROW }}>
-                {h > 0 && (
-                  <span className="absolute -top-2 end-2 text-[10px] font-medium whitespace-nowrap text-muted-foreground">
-                    {new Date(2000, 0, 1, h).toLocaleTimeString(lang, { hour: "numeric" })}
-                  </span>
+              <div
+                key={h}
+                className={cn(
+                  "flex items-start justify-center border-b border-border pt-2.5 text-[11px] font-medium whitespace-nowrap tabular-nums",
+                  showsToday && Math.floor(nowMinutes / 60) === h ? "text-red-500" : "text-muted-foreground"
                 )}
+                style={{ height: ROW }}
+              >
+                {new Date(2000, 0, 1, h).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}
               </div>
             ))}
-            {/* now, in a red pill beside the hours */}
-            {showsToday && (
-              <span
-                className="absolute end-1 z-30 -translate-y-1/2 rounded-md bg-red-500 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white tabular-nums"
-                style={{ top: (nowMinutes / 60) * ROW }}
-              >
-                {nowLabel}
-              </span>
-            )}
           </div>
 
           {days.map((day) => {
             const key = dayKey(day);
             const mine = events.filter((ev) => ev.date === key);
             return (
-              <div key={key} className="relative flex-1 border-s border-border/70">
+              <div key={key} className={cn("relative min-w-0 flex-1 border-s border-border", isToday(day) && "bg-foreground/[0.025]")}>
                 {HOURS.map((h) => (
                   <div
                     key={h}
@@ -190,12 +209,15 @@ export function TimeGrid({ days, events, people, lang, nowMinutes, allDay, holid
                     aria-label={`${day.toLocaleDateString(lang)} ${h}:00`}
                     onClick={() => onAdd(day, h)}
                     style={{ height: ROW }}
-                    className="cursor-pointer border-b border-border/50 transition-colors hover:bg-foreground/[0.03]"
-                  />
+                    className="group/slot cursor-pointer border-b border-border p-2 transition-colors hover:bg-foreground/[0.025]"
+                  >
+                    {/* a + on an empty hour, to add a plan there */}
+                    <Plus className="size-4 text-red-500 opacity-0 transition-opacity group-hover/slot:opacity-100" />
+                  </div>
                 ))}
-                {showsToday && (isToday(day) ? <NowToday minutes={nowMinutes} /> : <NowLine minutes={nowMinutes} />)}
+                {showsToday && (isToday(day) ? <NowToday minutes={nowMinutes} label={nowLabel} /> : <NowLine minutes={nowMinutes} />)}
                 {lanes(mine).map(({ ev, lane, lanes: count }) => (
-                  <EventCard key={ev.id} ev={ev} lane={lane} lanes={count} who={whoOf(ev.who)} lang={lang} onOpen={onOpen} />
+                  <EventCard key={ev.id} ev={ev} lane={lane} lanes={count} who={whoOf(ev.who)} doctors={doctors} kinds={kinds} lang={lang} onOpen={onOpen} />
                 ))}
               </div>
             );
@@ -206,9 +228,8 @@ export function TimeGrid({ days, events, people, lang, nowMinutes, allDay, holid
   );
 }
 
-
-// the month, as Notion Calendar's: the weekdays plain along the top, each day's number at its
-// top end ("November 1" on a month's first), today's in red, holidays as green chips, then up to
+// the month: the weekdays along the top, each day's number at its top end ("November 1" on a
+// month's first), today's in a red badge with its cell lit, holidays as green chips, then up to
 // 3 plans and "+N more". Weekends can be left out; week numbers can run down the start.
 export function MonthGrid({ anchor, events, people, lang, more, holidays, weekends, weekNumbers, onAdd, onOpen }) {
   const y = anchor.getFullYear();
@@ -224,13 +245,21 @@ export function MonthGrid({ anchor, events, people, lang, more, holidays, weeken
   const cols = weekends ? 7 : 5;
   const template = `${weekNumbers ? "2.5rem " : ""}repeat(${cols}, minmax(0, 1fr))`;
   const whoOf = (id) => people.find((p) => p.id === id);
+  const now = new Date();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border">
       <div className="grid shrink-0 border-b border-border" style={{ gridTemplateColumns: template }}>
         {weekNumbers && <span />}
-        {weeks[0].map((d) => (
-          <div key={d.getDay()} className={cn("py-2 text-center text-[13px] select-none", isToday(d) || d.getDay() === new Date().getDay() ? "font-semibold text-foreground" : "text-muted-foreground")}>
+        {weeks[0].map((d, i) => (
+          <div
+            key={d.getDay()}
+            className={cn(
+              "py-3 text-center text-[13px] select-none",
+              (i > 0 || weekNumbers) && "border-s border-border",
+              d.getDay() === now.getDay() ? "font-semibold text-red-500" : "text-muted-foreground"
+            )}
+          >
             {d.toLocaleDateString(lang, { weekday: "short" })}
           </div>
         ))}
@@ -254,34 +283,47 @@ export function MonthGrid({ anchor, events, people, lang, more, holidays, weeken
               <div
                 key={key}
                 onClick={() => onAdd(d, 9)}
-                className={cn("flex min-w-0 cursor-pointer flex-col gap-1 border-b border-border p-1.5 transition-colors hover:bg-foreground/[0.03]", (i > 0 || weekNumbers) && "border-s")}
+                className={cn(
+                  "group/day flex min-w-0 cursor-pointer flex-col gap-1 border-b border-border p-1.5 transition-colors hover:bg-foreground/[0.025]",
+                  (i > 0 || weekNumbers) && "border-s",
+                  isToday(d) && "bg-foreground/[0.035]",
+                  outside && "bg-foreground/[0.015]"
+                )}
               >
-                <span className={cn("self-end px-1 text-[13px] tabular-nums select-none", outside ? "text-muted-foreground/45" : "text-foreground/85")}>
-                  {d.getDate() === 1 && !isToday(d) ? (
-                    <span className={cn("font-semibold", outside ? "" : "text-foreground")}>{d.toLocaleDateString(lang, { month: "long", day: "numeric" })}</span>
-                  ) : isToday(d) ? (
-                    <span className="rounded-md bg-red-500 px-1.5 py-0.5 font-semibold text-white">{d.getDate()}</span>
-                  ) : (
-                    d.getDate()
-                  )}
+                <span className="flex items-center justify-between px-1 select-none">
+                  {/* a + on hover, to add a plan that day */}
+                  <Plus className="size-3.5 text-red-500 opacity-0 transition-opacity group-hover/day:opacity-100" />
+                  <span className={cn("text-[13px] tabular-nums", outside ? "text-muted-foreground/45" : "text-foreground/85")}>
+                    {isToday(d) ? (
+                      <span className="grid h-6 min-w-6 place-items-center rounded-full bg-red-500 px-1.5 font-semibold text-white">{d.getDate()}</span>
+                    ) : d.getDate() === 1 ? (
+                      <span className={cn("font-semibold", outside ? "" : "text-foreground")}>{d.toLocaleDateString(lang, { month: "long", day: "numeric" })}</span>
+                    ) : (
+                      d.getDate()
+                    )}
+                  </span>
                 </span>
                 {holiday && <Holiday name={holiday} />}
-                {mine.slice(0, shownCount).map((ev) => (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpen(ev);
-                    }}
-                    className={cn("flex min-w-0 cursor-pointer items-center gap-1 rounded border px-1.5 py-0.5 text-start text-[11px] font-medium", kindOf(ev.kind).card)}
-                  >
-                    {ev.who !== "me" && whoOf(ev.who) && <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: whoOf(ev.who).colour }} />}
-                    <span className="shrink-0 tabular-nums opacity-70">{timeLabel(ev.startHour, ev.startMin, lang)}</span>
-                    <span className="truncate">{ev.title}</span>
-                  </button>
-                ))}
-                {mine.length > shownCount && <span className="px-1 text-[11px] text-muted-foreground">{more.replace("{n}", mine.length - shownCount)}</span>}
+                {mine.slice(0, shownCount).map((ev) => {
+                  const kind = kindOf(ev.kind);
+                  const who = whoOf(ev.who);
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpen(ev);
+                      }}
+                      className={cn("flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border-s-[3px] px-1.5 py-1 text-start text-[11px] transition-[filter] hover:brightness-[1.04]", kind.soft, kind.bar, endOf(ev) < now && "opacity-70")}
+                    >
+                      <span className={cn("shrink-0 font-semibold tabular-nums", kind.ink)}>{timeLabel(ev.startHour, ev.startMin, lang)}</span>
+                      <span className="truncate font-medium text-foreground">{ev.title}</span>
+                      {ev.who !== "me" && who && <span className="ms-auto size-1.5 shrink-0 rounded-full" style={{ backgroundColor: who.colour }} />}
+                    </button>
+                  );
+                })}
+                {mine.length > shownCount && <span className="px-1 text-[11px] font-medium text-muted-foreground">{more.replace("{n}", mine.length - shownCount)}</span>}
               </div>
             );
           }),

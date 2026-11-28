@@ -1292,6 +1292,40 @@
             "pharmacist": "Pharmacist"
           }
         }
+      },
+      "stats": {
+        "one": "1 plan",
+        "many": "{n} plans",
+        "cards": {
+          "total": "Plans",
+          "coming": "Coming up",
+          "done": "Completed",
+          "family": "For family"
+        },
+        "scope": {
+          "day": {
+            "line": "this day",
+            "card": "This day"
+          },
+          "days": {
+            "line": "these days",
+            "card": "These days"
+          },
+          "week": {
+            "line": "this week",
+            "card": "This week"
+          },
+          "month": {
+            "line": "this month",
+            "card": "This month"
+          }
+        },
+        "same": "same as before",
+        "change": "{d} on the period before",
+        "next": "Next: {title}",
+        "nothingLeft": "Nothing else to come",
+        "doneCaption": "Done {scope}",
+        "familyCaption": "For your family {scope}"
       }
     },
     "collections": {

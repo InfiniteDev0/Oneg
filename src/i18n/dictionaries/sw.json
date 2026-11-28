@@ -1292,6 +1292,40 @@
             "pharmacist": "Mfamasia"
           }
         }
+      },
+      "stats": {
+        "one": "Mpango 1",
+        "many": "Mipango {n}",
+        "cards": {
+          "total": "Mipango",
+          "coming": "Inakuja",
+          "done": "Imekamilika",
+          "family": "Kwa familia"
+        },
+        "scope": {
+          "day": {
+            "line": "siku hii",
+            "card": "Siku hii"
+          },
+          "days": {
+            "line": "siku hizi",
+            "card": "Siku hizi"
+          },
+          "week": {
+            "line": "wiki hii",
+            "card": "Wiki hii"
+          },
+          "month": {
+            "line": "mwezi huu",
+            "card": "Mwezi huu"
+          }
+        },
+        "same": "sawa na kipindi kilichopita",
+        "change": "{d} ukilinganisha na kipindi kilichopita",
+        "next": "Ifuatayo: {title}",
+        "nothingLeft": "Hakuna kingine kinachokuja",
+        "doneCaption": "Imekamilika {scope}",
+        "familyCaption": "Kwa familia yako {scope}"
       }
     },
     "collections": {
