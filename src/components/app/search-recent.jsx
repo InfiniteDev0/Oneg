@@ -13,7 +13,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { gooeyToast } from "goey-toast";
-import { Clock, History, MapPin, Pencil, Stethoscope, X } from "lucide-react";
+import { ChevronRight, Clock, History, MapPin, Pencil, Stethoscope, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { removeDoctor, saveDoctor, useDoctors } from "@/lib/my-doctors";
 import { endOf, startOf, timeLabel, useEvents } from "@/lib/planner";
@@ -213,6 +213,12 @@ function AvailabilityBadge({ doc, status, planner, className }) {
   );
 }
 
+/** "Next free: Mon 10:30" → { label: "Next free", value: "Mon 10:30" } ("Available now · until 5 PM" alike) */
+function freeParts(status, y) {
+  const [label, ...rest] = status.label.split(/:\s|\s·\s/);
+  return rest.length ? { label, value: rest.join(" · ") } : { label: y.nextLabel, value: status.label };
+}
+
 function Chips({ list, empty }) {
   if (!list.length) return <span className="text-xs text-muted-foreground">{empty}</span>;
   return (
@@ -251,9 +257,22 @@ function DoctorCard({ doc, status, y, planner, editLabel, lang, selected, onRead
         <AvailabilityBadge doc={doc} status={status} planner={planner} />
       </span>
       {todayChips(doc, lang, y).length > 0 && <Chips list={todayChips(doc, lang, y)} />}
-      <span className="flex items-end justify-between gap-3">
-        <span className={cn("truncate text-xs", status.free ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{status.label}</span>
-        {fee && <span className="shrink-0 text-base font-semibold tabular-nums">{fee}</span>}
+      {/* when they're next free (a label, the time large), the fee the same way; View schedule on hover */}
+      <span className="group/next flex items-end gap-6">
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-xs text-muted-foreground">{freeParts(status, y).label}</span>
+          <span className={cn("truncate text-[15px] font-semibold tabular-nums", status.free && "text-emerald-600 dark:text-emerald-400")}>{freeParts(status, y).value}</span>
+        </span>
+        {fee && (
+          <span className="flex shrink-0 flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground">{y.fee}</span>
+            <span className="text-[15px] font-semibold tabular-nums">{fee}</span>
+          </span>
+        )}
+        <span className="ms-auto flex shrink-0 items-center gap-1 text-xs font-medium text-action opacity-0 transition-opacity group-hover/next:opacity-100 group-focus-visible/next:opacity-100">
+          {y.viewSchedule}
+          <ChevronRight className="size-3.5 rtl:rotate-180" />
+        </span>
       </span>
     </button>
       <div className="flex gap-2">

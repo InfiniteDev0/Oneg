@@ -2,7 +2,8 @@
 
 // Lara's panel, opened from Lara's face (or Ctrl+J). Laid out like Notion's AI
 // chat: a header with the chat's name (click it for previous chats), New chat,
-// "…" (copy link, and Sidebar / Floating / Full screen), and Hide. Then the
+// "…" (copy link, Delete this chat, and Sidebar / Floating / Full screen), and Hide. Beside New
+// chat, Temporary chat: one that isn't saved or listed, gone once you leave it. Then the
 // conversation, and beUI's Prompt Input with Milo's glowing border, where "+"
 // adds a photo or a PDF. Lara is Claude, through /api/lara (see that route).
 // In Sidebar and Full screen the rest of the app blurs behind the panel; the
@@ -28,6 +29,7 @@ import {
   Link2,
   Maximize2,
   MessageCircle,
+  MessageCircleDashed,
   MessageSquarePlus,
   MoreHorizontal,
   PanelRight,
@@ -42,6 +44,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { GlowingEffect } from "@/components/ui/glowing-effect";
 import { PromptInput } from "@/components/agents/prompt-input";
 import { MorphPopover, MorphPopoverContent, MorphPopoverTrigger } from "@/components/motion/popover-morph";
+import { gooeyToast } from "goey-toast";
 import { cn } from "@/lib/utils";
 import { EyeTracker } from "./eye-tracker";
 import LaraButton from "./lara-button";
@@ -347,6 +350,12 @@ export default function LaraChat({ label, t, lang, button = true, inlineTarget =
     setAttachError(null);
   };
 
+  // a chat deleted from the list, with Undo
+  const deleteWithUndo = (id) => {
+    const gone = lara.deleteChat(id);
+    if (gone) gooeyToast(t.history.deleted, { description: gone.title || t.history.untitled, action: { label: t.history.undo, successLabel: t.history.restored, onClick: () => lara.restoreChat(gone) } });
+  };
+
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#lara`);
@@ -432,7 +441,7 @@ export default function LaraChat({ label, t, lang, button = true, inlineTarget =
           <MorphPopover open={historyOpen} onOpenChange={setHistoryOpen}>
             <MorphPopoverTrigger>
               <button type="button" className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-muted">
-                <span className="truncate text-[15px] font-medium">{chat?.title || t.title}</span>
+                <span className="truncate text-[15px] font-medium">{chat?.temp ? chat.title || t.temp.title : chat?.title || t.title}</span>
                 <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
               </button>
             </MorphPopoverTrigger>
@@ -447,7 +456,7 @@ export default function LaraChat({ label, t, lang, button = true, inlineTarget =
                   lara.openChat(id);
                   setHistoryOpen(false);
                 }}
-                onDelete={lara.deleteChat}
+                onDelete={deleteWithUndo}
               />
             </MorphPopoverContent>
           </MorphPopover>
@@ -455,8 +464,15 @@ export default function LaraChat({ label, t, lang, button = true, inlineTarget =
           <span className="flex-1" />
 
           <TooltipProvider delay={300}>
-            <HeaderButton label={t.newChat} keys={t.newChatKeys} render={<button type="button" onClick={lara.newChat} />}>
+            <HeaderButton label={t.newChat} keys={t.newChatKeys} render={<button type="button" onClick={() => lara.newChat()} />}>
               <MessageSquarePlus className="size-[18px]" />
+            </HeaderButton>
+            {/* a temporary chat: not saved, not in your chats; pressed again, back to a kept one */}
+            <HeaderButton
+              label={chat?.temp ? t.temp.leave : t.temp.start}
+              render={<button type="button" aria-pressed={!!chat?.temp} onClick={() => lara.newChat({ temporary: !chat?.temp })} />}
+            >
+              <MessageCircleDashed className={cn("size-[18px]", chat?.temp && "text-action")} />
             </HeaderButton>
           </TooltipProvider>
 
@@ -471,6 +487,22 @@ export default function LaraChat({ label, t, lang, button = true, inlineTarget =
                 {linkCopied ? <Check className="size-4 text-muted-foreground" /> : <Link2 className="size-4 text-muted-foreground" />}
                 {linkCopied ? t.menu.linkCopied : t.menu.copyLink}
               </button>
+              {chat && chat.ui.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    const gone = lara.deleteChat(chat.id);
+                    if (gone && !gone.temp) {
+                      gooeyToast(t.history.deleted, { description: gone.title || t.history.untitled, action: { label: t.history.undo, successLabel: t.history.restored, onClick: () => lara.restoreChat(gone) } });
+                    }
+                  }}
+                  className={cn(MENU_ROW, "text-red-600 dark:text-red-400")}
+                >
+                  <Trash2 className="size-4" />
+                  {t.menu.deleteChat}
+                </button>
+              )}
               <div className="mx-2.5 my-1 h-px bg-border" />
               {[
                 { key: "sidebar", icon: PanelRight, label: t.menu.sidebar },
@@ -497,6 +529,13 @@ export default function LaraChat({ label, t, lang, button = true, inlineTarget =
           </TooltipProvider>
         </div>
 
+        {chat?.temp && (
+          <p className="mx-3 mb-1 flex items-center gap-2 rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs text-muted-foreground">
+            <MessageCircleDashed className="size-3.5 shrink-0" />
+            {t.temp.note}
+          </p>
+        )}
+
         {/* ── Conversation ── */}
         {empty && full ? (
           // Full screen, nothing asked yet: Lara, the box, and your recent chats
@@ -521,7 +560,7 @@ export default function LaraChat({ label, t, lang, button = true, inlineTarget =
             {history.length > 0 && (
               <div className="mt-10 w-full max-w-3xl px-1.5">
                 <p className="mb-2 px-2.5 text-sm text-muted-foreground">{t.history.recent}</p>
-                <ChatList history={history} activeId={chat?.id} t={t} onOpen={lara.openChat} onDelete={lara.deleteChat} />
+                <ChatList history={history} activeId={chat?.id} t={t} onOpen={lara.openChat} onDelete={deleteWithUndo} />
               </div>
             )}
           </div>

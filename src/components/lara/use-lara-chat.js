@@ -20,7 +20,8 @@ const MAX_SAVED_CHATS = 30;
 export const GUEST_FREE_QUESTIONS = 10;
 
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
-const emptyChat = () => ({ id: newId(), title: "", createdAt: Date.now(), updatedAt: Date.now(), api: [], ui: [] });
+// temp: a temporary chat, never saved, never in your chats, gone once you leave it
+const emptyChat = (temp = false) => ({ id: newId(), title: "", createdAt: Date.now(), updatedAt: Date.now(), api: [], ui: [], ...(temp ? { temp: true } : {}) });
 
 // What gets saved: attachments become a short note (they're too big for the browser's storage)
 const SHARED_NOTE = {
@@ -50,7 +51,7 @@ function loadChats() {
 
 function saveChats(chats) {
   const keep = chats
-    .filter((c) => c.ui.length > 0)
+    .filter((c) => c.ui.length > 0 && !c.temp)
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, MAX_SAVED_CHATS)
     .map(forStorage);
@@ -265,26 +266,41 @@ export function useLaraChat({ lang, signedIn = false }) {
     [active, updateMessage]
   );
 
-  const newChat = useCallback(() => {
-    if (busy) abortRef.current?.abort();
-    // reuse an empty chat instead of piling them up
-    const empty = chats.find((c) => c.ui.length === 0);
-    if (empty) return setActiveId(empty.id);
-    const chat = emptyChat();
-    setChats((list) => [chat, ...list]);
-    setActiveId(chat.id);
-  }, [busy, chats]);
+  /** a new chat; { temporary: true } for one that isn't kept. Leaving a temporary chat ends it. */
+  const newChat = useCallback(
+    (opts) => {
+      if (busy) abortRef.current?.abort();
+      const temporary = opts?.temporary === true;
+      // reuse an empty kept chat instead of piling them up
+      const empty = temporary ? null : chats.find((c) => c.ui.length === 0 && !c.temp);
+      const chat = empty ?? emptyChat(temporary);
+      setChats((list) => [...(empty ? [] : [chat]), ...list.filter((c) => !c.temp || c.id === chat.id)]);
+      setActiveId(chat.id);
+    },
+    [busy, chats]
+  );
 
   const openChat = useCallback(
     (id) => {
       if (busy) abortRef.current?.abort();
+      // a temporary chat left behind is gone
+      setChats((list) => list.filter((c) => !c.temp || c.id === id));
       setActiveId(id);
     },
     [busy]
   );
 
+  /** a deleted chat back where it was (Undo) */
+  const restoreChat = useCallback((chat) => {
+    setChats((list) => [chat, ...list.filter((c) => c.id !== chat.id)]);
+    setActiveId(chat.id);
+  }, []);
+
+  /** deletes a chat; returns it (for Undo) */
   const deleteChat = useCallback(
     (id) => {
+      const gone = chats.find((c) => c.id === id) ?? null;
+      if (id === activeId && busy) abortRef.current?.abort();
       setChats((list) => {
         const rest = list.filter((c) => c.id !== id);
         if (id === activeId) {
@@ -294,11 +310,13 @@ export function useLaraChat({ lang, signedIn = false }) {
         }
         return rest;
       });
+      return gone;
     },
-    [activeId]
+    [activeId, busy, chats]
   );
 
-  const history = chats.filter((c) => c.ui.length > 0).sort((a, b) => b.updatedAt - a.updatedAt);
+  // your chats: the kept ones with something in them (a temporary chat is never listed)
+  const history = chats.filter((c) => c.ui.length > 0 && !c.temp).sort((a, b) => b.updatedAt - a.updatedAt);
 
-  return { chat: active, history, busy, pendingAsk, send, retry, edit, stop, setFeedback, newChat, openChat, deleteChat };
+  return { chat: active, history, busy, pendingAsk, send, retry, edit, stop, setFeedback, newChat, openChat, deleteChat, restoreChat };
 }

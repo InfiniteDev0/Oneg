@@ -599,7 +599,9 @@
         "where": "Halkee",
         "bookAppointment": "Ballan qabso",
         "noHours": "Wali saacado lama gelin.",
-        "showMap": "Tus khariidadda"
+        "showMap": "Tus khariidadda",
+        "viewSchedule": "Eeg jadwalka",
+        "nextLabel": "Marka xigta ee bannaan"
       }
     },
     "rail": {

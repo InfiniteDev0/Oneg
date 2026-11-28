@@ -599,7 +599,9 @@
         "where": "المكان",
         "bookAppointment": "احجز موعدًا",
         "noHours": "لم تُضف ساعات بعد.",
-        "showMap": "عرض الخريطة"
+        "showMap": "عرض الخريطة",
+        "viewSchedule": "عرض الجدول",
+        "nextLabel": "المتاح التالي"
       }
     },
     "rail": {

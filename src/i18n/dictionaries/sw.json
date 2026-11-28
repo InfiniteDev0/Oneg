@@ -599,7 +599,9 @@
         "where": "Wapi",
         "bookAppointment": "Weka miadi",
         "noHours": "Bado hakuna saa zilizoongezwa.",
-        "showMap": "Onyesha ramani"
+        "showMap": "Onyesha ramani",
+        "viewSchedule": "Tazama ratiba",
+        "nextLabel": "Anapatikana tena"
       }
     },
     "rail": {

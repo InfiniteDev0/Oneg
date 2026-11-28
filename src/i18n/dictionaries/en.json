@@ -599,7 +599,9 @@
         "where": "Where",
         "bookAppointment": "Book an appointment",
         "noHours": "No hours added yet.",
-        "showMap": "Show map"
+        "showMap": "Show map",
+        "viewSchedule": "View schedule",
+        "nextLabel": "Next free"
       }
     },
     "rail": {
