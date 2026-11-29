@@ -55,7 +55,11 @@ export function AppShell({ t, lara, lang, children }) {
 
   // Search lives in the address (?search, and what you typed as &q=), so a
   // refresh brings it back as it was; closing it tidies the address again.
+  // leaving: search shut because a sidebar link was clicked. The address is left alone then:
+  // the page you're going to has no ?search, and rewriting the old page's address mid-click
+  // (history.replaceState) makes Next take you back to it (Home landed you on the Planner)
   const urlRead = useRef(false);
+  const leaving = useRef(false);
   useEffect(() => {
     if (!urlRead.current) {
       urlRead.current = true;
@@ -63,6 +67,10 @@ export function AppShell({ t, lara, lang, children }) {
         setSearchOpen(true);
         return;
       }
+    }
+    if (leaving.current) {
+      leaving.current = false;
+      return;
     }
     const url = new URL(window.location.href);
     if (url.searchParams.has("search") === searchOpen) return;
@@ -104,8 +112,10 @@ export function AppShell({ t, lara, lang, children }) {
             covered={searchOpen}
             // a click in the sidebar takes you there: search goes, and Lara too unless it's AI
             onNavigate={(to) => {
+              if (searchOpen && to !== "lara") leaving.current = true;
               setSearchOpen(false);
-              if (to !== "lara") window.dispatchEvent(new CustomEvent(UNDOCK_LARA));
+              // leaving: she goes without touching the address (see "leaving" above)
+              if (to !== "lara") window.dispatchEvent(new CustomEvent(UNDOCK_LARA, { detail: { leaving: true } }));
             }}
           />
 

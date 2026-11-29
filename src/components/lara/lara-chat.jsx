@@ -154,9 +154,16 @@ export default function LaraChat({ label, t, lang, button = true, inlineTarget =
 
   // Full screen in the app lives in the address (?lara), so a refresh brings
   // her back; the app hears of it too (its sidebar lights AI)
+  // leaving: put away by a click to another page, whose address has no ?lara; rewriting the old
+  // page's address then (history.replaceState) would make Next take you back to it
   const urlRead = useRef(false);
+  const leaving = useRef(false);
   useEffect(() => {
     if (!inlineTarget) return;
+    if (leaving.current) {
+      leaving.current = false;
+      return;
+    }
     if (!urlRead.current) {
       urlRead.current = true;
       if (new URLSearchParams(window.location.search).has("lara")) {
@@ -243,7 +250,8 @@ export default function LaraChat({ label, t, lang, button = true, inlineTarget =
       if (ask) window.setTimeout(() => sendRef.current(ask), 0);
     };
     // her place is going: put away, no one to tell
-    const onUndock = () => {
+    const onUndock = (e) => {
+      if (e.detail?.leaving) leaving.current = true;
       dockClose.current = null;
       setDock(null);
       setOpen(false);

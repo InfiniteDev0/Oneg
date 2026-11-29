@@ -5,7 +5,7 @@
 // edge to edge:
 //   left    a small month, Meet with…, the calendars (you and your family), Export (PlannerSide)
 //   middle  Today ‹ › at the start of the top bar (as Milo's views), Week ▾ and New plan at the end;
-//           the month large (in Day view the day, its weekday red when it's today), then the calendar (grids.jsx)
+//           the month large (in Day view the day, or just Today in red), then the calendar (grids.jsx)
 //   right   Search events, Getting started, Coming up, Lara, Shortcuts (PlannerRight)
 // Both sides fold (and stay folded). The day and the view are in the address
 // (?date=YYYY-MM-DD&view=week), so a refresh stays. Keys: C add, T today, ← → move, D W M views, / find.
@@ -111,9 +111,11 @@ function Planner({ t, search, lang }) {
 
   // the month (or months) shown, large
   const title =
-    view === "day" ? (
+    view === "day" && sameDay(anchor, new Date()) ? (
+      <span className="text-red-500">{t.today}</span>
+    ) : view === "day" ? (
       <>
-        <span className={sameDay(anchor, new Date()) ? "text-red-500" : undefined}>{anchor.toLocaleDateString(lang, { weekday: "long" })}</span>{" "}
+        <span>{anchor.toLocaleDateString(lang, { weekday: "long" })}</span>{" "}
         <span className="text-muted-foreground">{anchor.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" })}</span>
       </>
     ) : view === "month" || days[0].getMonth() === days.at(-1).getMonth()
@@ -296,17 +298,17 @@ function Planner({ t, search, lang }) {
                 <PanelLeft className="size-4.5 rtl:-scale-x-100" />
               </button>
             )}
-            {/* Today rests (greyed) while today is on screen, so it lights up only when there's
-                somewhere to go back from */}
-            <button
-              type="button"
-              onClick={() => go(new Date())}
-              disabled={away === 0}
-              title={away === 0 ? undefined : `${t.backToday} (T)`}
-              className="me-1 h-8 rounded-lg border border-foreground/20 px-3 text-[13px] font-semibold transition-colors enabled:cursor-pointer enabled:hover:bg-foreground/[0.05] disabled:border-border disabled:text-muted-foreground/60 dark:border-border dark:enabled:border-foreground/25"
-            >
-              {t.today}
-            </button>
+            {/* Today shows only when today isn't on screen: there's somewhere to go back to */}
+            {away !== 0 && (
+              <button
+                type="button"
+                onClick={() => go(new Date())}
+                title={`${t.backToday} (T)`}
+                className="me-1 h-8 cursor-pointer rounded-lg border border-foreground/20 px-3 text-[13px] font-semibold transition-colors hover:bg-foreground/[0.05] dark:border-foreground/25"
+              >
+                {t.today}
+              </button>
+            )}
             {/* ‹ › moves by the view; in Month, ˄ ˅ as the months run down */}
             <span className="flex">
               <button type="button" onClick={() => move(-1)} aria-label={t.prev} className={ICON_BUTTON}>
