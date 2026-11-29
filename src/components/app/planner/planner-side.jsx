@@ -48,7 +48,7 @@ export function statusTone(doc, status, t, now = new Date()) {
   return { key, dot, label: t?.doctors?.tone?.[key] };
 }
 
-export function PlannerSide({ t, lang, anchor, events, people, doctors, hidden, onPick, onAdd, onDoctor, onEditDoctor, onAddDoctor, onFind, onFold, onExport }) {
+export function PlannerSide({ t, lang, anchor, view, events, people, doctors, hidden, onPick, onAdd, onDoctor, onEditDoctor, onAddDoctor, onFind, onFold, onExport }) {
   const s = t.side;
   const [naming, setNaming] = useState(null);
   const [meet, setMeet] = useState("");
@@ -79,7 +79,7 @@ export function PlannerSide({ t, lang, anchor, events, people, doctors, hidden, 
       </div>
 
       <div className="scrollbar-pill flex min-h-0 flex-1 flex-col overflow-y-auto pb-4">
-        <MonthPicker value={anchor} lang={lang} busy={busy} labels={s} onPick={onPick} />
+        <MonthPicker value={anchor} view={view} lang={lang} busy={busy} labels={s} onPick={onPick} />
 
         {/* Meet with…: someone to plan something with */}
         <div className="mt-5 flex flex-col gap-1.5 border-t border-border px-2 pt-4">

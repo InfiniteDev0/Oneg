@@ -163,12 +163,20 @@ export function TimeGrid({ days, events, people, doctors = [], kinds, lang, nowM
           <div
             key={dayKey(day)}
             className={cn(
-              "flex flex-1 items-center justify-center gap-1 border-s border-border py-3 text-sm select-none",
-              isToday(day) ? "bg-foreground/[0.04] font-semibold text-red-500" : "text-muted-foreground"
+              "flex flex-1 items-center justify-center gap-2 border-s border-border py-2 select-none",
+              isToday(day) && "bg-foreground/[0.04]"
             )}
           >
-            <span>{day.toLocaleDateString(lang, { weekday: "short" })}</span>
-            <span className="tabular-nums">{day.getDate()}</span>
+            {/* "Tue" and a big 17 in a circle: red for today, filled in Day view so the day is plain */}
+            <span className={cn("text-[13px] font-medium", isToday(day) ? "text-red-500" : "text-muted-foreground")}>{day.toLocaleDateString(lang, { weekday: "short" })}</span>
+            <span
+              className={cn(
+                "grid size-9 place-items-center rounded-full text-lg font-semibold tabular-nums",
+                isToday(day) ? "bg-red-500 text-white" : days.length === 1 ? "bg-foreground text-background" : "text-foreground"
+              )}
+            >
+              {day.getDate()}
+            </span>
           </div>
         ))}
       </div>

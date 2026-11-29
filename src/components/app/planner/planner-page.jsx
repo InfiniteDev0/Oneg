@@ -111,8 +111,10 @@ function Planner({ t, search, lang }) {
 
   // the month (or months) shown, large
   const title =
-    view === "month" || view === "day" || days[0].getMonth() === days.at(-1).getMonth()
-      ? (view === "month" || view === "day" ? anchor : days[0]).toLocaleDateString(lang, { month: "long", year: "numeric" })
+    view === "day"
+      ? anchor.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      : view === "month" || days[0].getMonth() === days.at(-1).getMonth()
+      ? (view === "month" ? anchor : days[0]).toLocaleDateString(lang, { month: "long", year: "numeric" })
       : `${days[0].toLocaleDateString(lang, { month: "short" })} – ${days.at(-1).toLocaleDateString(lang, { month: "short", year: "numeric" })}`;
 
   // the span shown (the month, or the days) and the one before it, for the counts above the calendar
@@ -260,6 +262,7 @@ function Planner({ t, search, lang }) {
             t={t}
             lang={lang}
             anchor={anchor}
+            view={view}
             events={events}
             people={people}
             doctors={doctors}

@@ -1,7 +1,8 @@
 "use client";
 
 // The small month at the top of the planner's left side: ˄ ˅ to move a month, the weekdays, six
-// weeks of days (the other months' days dimmed), the week being looked at shaded, today in red.
+// weeks of days (the other months' days dimmed), the week being looked at shaded, today in red,
+// the day picked (in Day and Week) filled so it's clear which day the calendar is on.
 // A dot under a day that has plans. Picking a day moves the calendar there.
 
 import { useState } from "react";
@@ -11,7 +12,7 @@ import { addDays, dayKey, sameDay } from "@/lib/planner";
 
 const ARROW = "grid size-7 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
 
-export function MonthPicker({ value, lang, busy, labels, onPick }) {
+export function MonthPicker({ value, view, lang, busy, labels, onPick }) {
   // the month shown; it follows the calendar when that moves to another month
   const [shown, setShown] = useState(() => new Date(value.getFullYear(), value.getMonth(), 1));
   const [last, setLast] = useState(dayKey(value));
@@ -23,7 +24,9 @@ export function MonthPicker({ value, lang, busy, labels, onPick }) {
   const start = addDays(shown, -shown.getDay());
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
   const weekOf = (d) => dayKey(addDays(d, -d.getDay()));
-  const lookingAt = weekOf(value);
+  // Week and N days shade the week; Day shows just the day; Month neither
+  const lookingAt = view === "week" || view === "days" ? weekOf(value) : null;
+  const marksDay = view !== "month";
   const today = new Date();
 
   return (
@@ -53,24 +56,28 @@ export function MonthPicker({ value, lang, busy, labels, onPick }) {
             {week.map((d) => {
               const outside = d.getMonth() !== shown.getMonth();
               const isToday = sameDay(d, today);
+              const picked = marksDay && sameDay(d, value);
               return (
                 <button
                   key={dayKey(d)}
                   type="button"
                   onClick={() => onPick(d)}
                   aria-label={d.toLocaleDateString(lang, { dateStyle: "full" })}
-                  aria-current={isToday ? "date" : undefined}
+                  aria-current={picked ? "date" : undefined}
+                  aria-pressed={picked}
                   className="relative grid h-8 cursor-pointer place-items-center"
                 >
                   <span
                     className={cn(
                       "grid size-7 place-items-center rounded-md text-[13px] tabular-nums transition-colors",
-                      isToday ? "bg-red-500 font-semibold text-white" : cn("hover:bg-foreground/[0.08]", outside ? "text-muted-foreground/50" : "font-medium")
+                      isToday ? cn("bg-red-500 font-semibold text-white", picked && "ring-2 ring-red-500/35 ring-offset-1 ring-offset-background")
+                        : picked ? "bg-foreground font-semibold text-background"
+                        : cn("hover:bg-foreground/[0.08]", outside ? "text-muted-foreground/50" : "font-medium")
                     )}
                   >
                     {d.getDate()}
                   </span>
-                  {busy.has(dayKey(d)) && !isToday && <span className="absolute bottom-0.5 size-1 rounded-full bg-muted-foreground/70" />}
+                  {busy.has(dayKey(d)) && !isToday && !picked && <span className="absolute bottom-0.5 size-1 rounded-full bg-muted-foreground/70" />}
                 </button>
               );
             })}
