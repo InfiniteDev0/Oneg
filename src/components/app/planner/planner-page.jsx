@@ -4,8 +4,8 @@
 // you and your family. Lenzro's calendar, laid out as Notion Calendar, in the main panel from
 // edge to edge:
 //   left    a small month, Meet with…, the calendars (you and your family), Export (PlannerSide)
-//   middle  Week ▾ · ‹ › along the top, the month large (with "Back to today" beside it when you're
-//           away from today), then the calendar (grids.jsx)
+//   middle  Today ‹ › at the start of the top bar (as Milo's views), Week ▾ and New plan at the end;
+//           the month large (in Day view the day, its weekday red when it's today), then the calendar (grids.jsx)
 //   right   Search events, Getting started, Coming up, Lara, Shortcuts (PlannerRight)
 // Both sides fold (and stay folded). The day and the view are in the address
 // (?date=YYYY-MM-DD&view=week), so a refresh stays. Keys: C add, T today, ← → move, D W M views, / find.
@@ -13,13 +13,13 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { gooeyToast } from "goey-toast";
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, PanelLeft, PanelRight, Plus } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, PanelLeft, PanelRight, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePref, useProfile } from "@/lib/account";
 import { createPreference } from "@/lib/preference";
 import { downloadCalendar } from "@/lib/ics";
 import { holidaysFor } from "@/lib/holidays";
-import { addDays, dayKey, fromDayKey, isoWeek, people as peopleOf, removeEvent, saveEvent, useEvents, useFamily, useHidden } from "@/lib/planner";
+import { addDays, dayKey, fromDayKey, sameDay, isoWeek, people as peopleOf, removeEvent, saveEvent, useEvents, useFamily, useHidden } from "@/lib/planner";
 import { BLANK, EventDialog } from "./event-dialog";
 import { MonthGrid, TimeGrid } from "./grids";
 import { PlanStats, planCount } from "./plan-stats";
@@ -111,9 +111,12 @@ function Planner({ t, search, lang }) {
 
   // the month (or months) shown, large
   const title =
-    view === "day"
-      ? anchor.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-      : view === "month" || days[0].getMonth() === days.at(-1).getMonth()
+    view === "day" ? (
+      <>
+        <span className={sameDay(anchor, new Date()) ? "text-red-500" : undefined}>{anchor.toLocaleDateString(lang, { weekday: "long" })}</span>{" "}
+        <span className="text-muted-foreground">{anchor.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" })}</span>
+      </>
+    ) : view === "month" || days[0].getMonth() === days.at(-1).getMonth()
       ? (view === "month" ? anchor : days[0]).toLocaleDateString(lang, { month: "long", year: "numeric" })
       : `${days[0].toLocaleDateString(lang, { month: "short" })} – ${days.at(-1).toLocaleDateString(lang, { month: "short", year: "numeric" })}`;
 
@@ -122,6 +125,7 @@ function Planner({ t, search, lang }) {
   const spanTo = view === "month" ? new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0) : days.at(-1);
   const spanDays = Math.round((spanTo - spanFrom) / 86400000) + 1;
   const todayKey = dayKey(new Date());
+  // 0 while today is on screen
   const away = todayKey < dayKey(spanFrom) ? -1 : todayKey > dayKey(spanTo) ? 1 : 0;
   const before =
     view === "month"
@@ -283,16 +287,36 @@ function Planner({ t, search, lang }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Week ▾ · Today · ‹ › on the right; the folded sides' buttons at the ends (clear of the
-            right side, which floats over the calendar below) */}
+        {/* Today ‹ › at the start, Week ▾ and New plan at the end; the folded sides' buttons at the
+            ends (clear of the right side, which floats over the calendar below) */}
         <div className={cn("flex h-12 shrink-0 items-center justify-between gap-2 px-3", right && "xl:pe-[20.75rem]")}>
-          <span>
+          <div className="flex items-center gap-1">
             {!left && (
-              <button type="button" onClick={() => LEFT.set("open")} aria-label={t.side.unfold} title={t.side.unfold} className={cn(ICON_BUTTON, "hidden lg:grid")}>
+              <button type="button" onClick={() => LEFT.set("open")} aria-label={t.side.unfold} title={t.side.unfold} className={cn(ICON_BUTTON, "me-1 hidden lg:grid")}>
                 <PanelLeft className="size-4.5 rtl:-scale-x-100" />
               </button>
             )}
-          </span>
+            {/* Today rests (greyed) while today is on screen, so it lights up only when there's
+                somewhere to go back from */}
+            <button
+              type="button"
+              onClick={() => go(new Date())}
+              disabled={away === 0}
+              title={away === 0 ? undefined : `${t.backToday} (T)`}
+              className="me-1 h-8 rounded-lg border border-foreground/20 px-3 text-[13px] font-semibold transition-colors enabled:cursor-pointer enabled:hover:bg-foreground/[0.05] disabled:border-border disabled:text-muted-foreground/60 dark:border-border dark:enabled:border-foreground/25"
+            >
+              {t.today}
+            </button>
+            {/* ‹ › moves by the view; in Month, ˄ ˅ as the months run down */}
+            <span className="flex">
+              <button type="button" onClick={() => move(-1)} aria-label={t.prev} className={ICON_BUTTON}>
+                {view === "month" ? <ChevronUp className="size-4.5" /> : <ChevronLeft className="size-4.5 rtl:rotate-180" />}
+              </button>
+              <button type="button" onClick={() => move(1)} aria-label={t.next} className={ICON_BUTTON}>
+                {view === "month" ? <ChevronDown className="size-4.5" /> : <ChevronRight className="size-4.5 rtl:rotate-180" />}
+              </button>
+            </span>
+          </div>
           <div className="flex items-center gap-2">
             <ViewMenu
               t={t}
@@ -305,15 +329,6 @@ function Planner({ t, search, lang }) {
               onWeekNumbers={() => WEEK_NUMBERS.set(weekNumbers ? "off" : "on")}
               onSettings={() => router.push(`/${lang}/app/settings`)}
             />
-            {/* ‹ › moves by the view; in Month, ˄ ˅ as the months run down */}
-            <span className="flex">
-              <button type="button" onClick={() => move(-1)} aria-label={t.prev} className={ICON_BUTTON}>
-                {view === "month" ? <ChevronUp className="size-4.5" /> : <ChevronLeft className="size-4.5 rtl:rotate-180" />}
-              </button>
-              <button type="button" onClick={() => move(1)} aria-label={t.next} className={ICON_BUTTON}>
-                {view === "month" ? <ChevronDown className="size-4.5" /> : <ChevronRight className="size-4.5 rtl:rotate-180" />}
-              </button>
-            </span>
             <button
               type="button"
               onClick={() => openAdd()}
@@ -334,27 +349,7 @@ function Planner({ t, search, lang }) {
         {/* the title, how many plans it holds, and the four counts */}
         <div className="flex shrink-0 flex-col gap-4 px-6 pt-1 pb-4">
           <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-[1.75rem] leading-tight font-bold tracking-tight">{title}</h2>
-              {/* on today: a quiet red "Today"; away from it: a button back, its arrow pointing the way */}
-              {away === 0 ? (
-                <span className="flex h-7 items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 text-[12px] font-semibold text-red-500 select-none">
-                  <span className="size-1.5 rounded-full bg-red-500" />
-                  {t.today}
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => go(new Date())}
-                  title={`${t.backToday} (T)`}
-                  className="flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-3 text-[12px] font-semibold text-background transition-opacity hover:opacity-90"
-                >
-                  {away < 0 && <ArrowLeft className="size-3.5 rtl:rotate-180" />}
-                  {t.backToday}
-                  {away > 0 && <ArrowRight className="size-3.5 rtl:rotate-180" />}
-                </button>
-              )}
-            </div>
+            <h2 className="text-[1.75rem] leading-tight font-bold tracking-tight">{title}</h2>
             <p className="text-sm text-muted-foreground">{planCount(inSpan, t.stats, view)}</p>
           </div>
           <PlanStats events={shown} from={spanFrom} to={spanTo} before={before} view={view} t={t.stats} />
