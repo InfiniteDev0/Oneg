@@ -1420,7 +1420,8 @@
         "nothingLeft": "Wax kale ma soo socdaan",
         "doneCaption": "Dhammaaday {scope}",
         "familyCaption": "Qoyskaaga {scope}"
-      }
+      },
+      "backToday": "Ku noqo maanta"
     },
     "collections": {
       "title": "Ururinta",

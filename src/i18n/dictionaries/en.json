@@ -1420,7 +1420,8 @@
         "nothingLeft": "Nothing else to come",
         "doneCaption": "Done {scope}",
         "familyCaption": "For your family {scope}"
-      }
+      },
+      "backToday": "Back to today"
     },
     "collections": {
       "title": "Collections",

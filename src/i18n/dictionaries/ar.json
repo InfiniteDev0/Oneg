@@ -1420,7 +1420,8 @@
         "nothingLeft": "لا شيء آخر قادم",
         "doneCaption": "اكتملت {scope}",
         "familyCaption": "لعائلتك {scope}"
-      }
+      },
+      "backToday": "العودة إلى اليوم"
     },
     "collections": {
       "title": "المجموعات",

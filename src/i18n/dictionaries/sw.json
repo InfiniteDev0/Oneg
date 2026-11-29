@@ -1420,7 +1420,8 @@
         "nothingLeft": "Hakuna kingine kinachokuja",
         "doneCaption": "Imekamilika {scope}",
         "familyCaption": "Kwa familia yako {scope}"
-      }
+      },
+      "backToday": "Rudi leo"
     },
     "collections": {
       "title": "Mikusanyiko",
