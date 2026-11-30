@@ -14,7 +14,9 @@
 // for now, commented out below, not deleted.
 // Each pane scrolls on its own; Home fills the main panel exactly. A pick in the
 // side column (a source, a topic) narrows the feed until it's cleared. The view
-// you chose is kept in this browser.
+// you chose is kept in a cookie (oneg-home-view), which the page reads on the server and
+// passes in as initialView, so a refresh draws it straight away; it used to be only in
+// localStorage, read after the first paint, and a refresh flashed For You first.
 
 import { useEffect, useState } from "react";
 import { Check, ChevronDown, GraduationCap, Sparkles, Users } from "lucide-react";
@@ -35,14 +37,24 @@ const VIEWS = ["forYou", "following", "education"]; // with Your Health: ["healt
 const VIEW_ROW =
   "flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-start text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground";
 
-export function HomeView({ t, lang }) {
+// the view, remembered: the cookie the server reads, and localStorage as before
+function remember(key) {
+  document.cookie = `oneg-home-view=${key}; path=/; max-age=31536000; samesite=lax`;
+  try {
+    localStorage.setItem(VIEW_KEY, key);
+  } catch {
+    // not remembered here; the cookie still is
+  }
+}
+
+export function HomeView({ t, lang, initialView }) {
   const views = [
     // { key: "health", icon: HeartPulse, label: t.views.health },
     { key: "forYou", icon: Sparkles, label: t.views.forYou },
     { key: "following", icon: Users, label: t.views.following },
     { key: "education", icon: GraduationCap, label: t.views.education },
   ];
-  const [view, setView] = useState("forYou");
+  const [view, setView] = useState(VIEWS.includes(initialView) ? initialView : "forYou");
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState(null);
   const { follows, toggle } = useFollows();
@@ -57,30 +69,29 @@ export function HomeView({ t, lang }) {
       setView(asked);
       url.searchParams.delete("view");
       window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-      try {
-        localStorage.setItem(VIEW_KEY, asked);
-      } catch {
-        // not remembered
-      }
+      remember(asked);
       return;
     }
+    // chosen before the cookie existed: still only in localStorage, so it is used once and
+    // written to the cookie, and every refresh after this one is right from the start
+    if (VIEWS.includes(initialView)) return;
     try {
       const saved = localStorage.getItem(VIEW_KEY);
-      if (VIEWS.includes(saved)) setView(saved);
+      if (VIEWS.includes(saved)) {
+        setView(saved);
+        remember(saved);
+      }
     } catch {
       // storage blocked: For You
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const choose = (key) => {
     setView(key);
     setFilter(null);
     setOpen(false);
-    try {
-      localStorage.setItem(VIEW_KEY, key);
-    } catch {
-      // not remembered
-    }
+    remember(key);
   };
 
   const current = views.find((v) => v.key === view) ?? views[0];
