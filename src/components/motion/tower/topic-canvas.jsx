@@ -11,7 +11,7 @@
    ticking it here picks it there, and picking it there ticks it here. Cards never leave.
 
    Piles: beside the welcome in the middle (the [data-tower-clear] next to it, with some air),
-   two or three columns a side; the bricks are as wide as the room there allows (196px down
+   two or three columns a side (all the topics on a big screen, every other one below WIDE); the bricks are as wide as the room there allows (196px down
    to 120px) and as tall as the piles allow under the ceiling, so the canvas shows on a laptop
    as well as a wide screen. Only where even small bricks can't fit does it stay empty rather
    than pile cards over the welcome. */
@@ -34,6 +34,9 @@ const GAP = 8;
 const EDGE = 12;
 /* air between the welcome and the nearest pile */
 const AIR = 40;
+/* below this width (a laptop) half the topics are piled — every other one, so each section
+   still shows — because 46 bricks fill a laptop screen; a big screen gets them all */
+const WIDE = 1600;
 
 const GRAVITY = 900 + 0.5 * 3300;
 const FRICTION = 0.85 - 0.45 * 0.65;
@@ -54,7 +57,8 @@ const FLOOR = 1000, LEFT = 1001, RIGHT = 1002, ROOF = 1003;
    leaves (up to CW_MAX), and as tall as fits the rows under the ceiling. null: nothing fits. */
 function layoutFor(n, w, h, clear) {
   const side = (w - clear) / 2 - EDGE;
-  for (const cols of [3, 2]) {
+  /* few bricks: two columns a side, so the piles stand up as towers rather than lie low */
+  for (const cols of n <= 24 ? [2, 3] : [3, 2]) {
     const cw = Math.min(CW_MAX, Math.floor((side - (cols - 1) * GAP) / cols));
     if (cw < CW_MIN) continue;
     /* three columns only when they don't make the bricks much smaller than two would */
@@ -89,6 +93,8 @@ export function TopicCanvas({ items, picked, onToggle, label = "{name}" }) {
   const [hand, setHand] = useState(null);
   const wrap = useRef(null);
   const size = useRef({ w: 0, h: 0 });
+  /* which item each brick is (brick id → index in items) */
+  const order = useRef([]);
   /* the bricks' size now (it follows the room) */
   const dims = useRef({ cw: CW_MAX, ch: CH_MAX });
   const raf = useRef(0);
@@ -98,7 +104,7 @@ export function TopicCanvas({ items, picked, onToggle, label = "{name}" }) {
   const bound = useRef(null);
 
   const draw = useCallback(() => {
-    setPoses(W0.current.bodies.filter((b) => b.id < FLOOR).map((b) => ({ id: b.id, x: b.x, y: b.y, a: b.a, hw: b.hw, hh: b.hh })));
+    setPoses(W0.current.bodies.filter((b) => b.id < FLOOR).map((b) => ({ id: b.id, item: order.current[b.id], x: b.x, y: b.y, a: b.a, hw: b.hw, hh: b.hh })));
   }, []);
 
   /* the floor, walls and ceiling, moved in place (the contacts' memory is what holds a stack up) */
@@ -188,6 +194,7 @@ export function TopicCanvas({ items, picked, onToggle, label = "{name}" }) {
 
   /* stand the piles up for the page's size; again only when their shape has to change (a
      window resized a little just moves the walls and keeps the cards where you threw them) */
+  const count = items.length;
   const shape = useRef("");
   const build = useCallback(() => {
     const el = wrap.current;
@@ -195,7 +202,8 @@ export function TopicCanvas({ items, picked, onToggle, label = "{name}" }) {
     const w = el.clientWidth, h = el.clientHeight;
     size.current = { w, h };
     const clear = (el.parentElement?.querySelector("[data-tower-clear]")?.offsetWidth ?? 420) + AIR * 2;
-    const fit = layoutFor(items.length, w, h, clear);
+    const shown = Array.from({ length: count }, (_, i) => i).filter((i) => w >= WIDE || i % 2 === 0);
+    const fit = layoutFor(shown.length, w, h, clear);
     if (!fit) {
       if (shape.current !== "none") {
         cancelAnimationFrame(raf.current);
@@ -206,13 +214,14 @@ export function TopicCanvas({ items, picked, onToggle, label = "{name}" }) {
       }
       return;
     }
-    const key = `${fit.cols}:${fit.cw}:${fit.ch}`;
+    const key = `${shown.length}:${fit.cols}:${fit.cw}:${fit.ch}`;
     if (key !== shape.current) {
       cancelAnimationFrame(raf.current);
       running.current = false;
       dims.current = { cw: fit.cw, ch: fit.ch };
       const T = world(GRAVITY, 0);
-      T.bodies = piles(items.length, w, fit);
+      order.current = shown;
+      T.bodies = piles(shown.length, w, fit);
       W0.current = T;
       shape.current = key;
       walls();
@@ -221,7 +230,7 @@ export function TopicCanvas({ items, picked, onToggle, label = "{name}" }) {
       return;
     }
     if (walls()) go();
-  }, [items.length, walls, draw, go]);
+  }, [count, walls, draw, go]);
 
   useLayoutEffect(() => {
     const el = wrap.current;
@@ -348,7 +357,7 @@ export function TopicCanvas({ items, picked, onToggle, label = "{name}" }) {
         {[...poses]
           .sort((a, b) => a.id - b.id)
           .map((p) => {
-            const item = items[p.id];
+            const item = items[p.item];
             if (!item) return null;
             const on = picked.has(item.key);
             const small = p.hw * 2 < 170;
