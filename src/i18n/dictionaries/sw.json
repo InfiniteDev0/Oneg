@@ -931,6 +931,23 @@
           "new": "Dokezo jipya",
           "count": "Madokezo {n}",
           "empty": "Bado hakuna madokezo ya {topic}. Andika unaposoma — yanahifadhiwa pamoja na madokezo yako."
+        },
+        "welcome": {
+          "hello": "Habari {name}",
+          "helloAlone": "Habari",
+          "title": "Karibu kwenye Maktaba ya Oneg",
+          "start": "Anza kujifunza",
+          "choose": "Chagua mada zako",
+          "chooseSub": "Chagua nyingi upendavyo. Ndizo utakazoona hapa.",
+          "search": "Tafuta mada",
+          "none": "Hakuna mada inayolingana",
+          "close": "Funga",
+          "eyebrow": "Mada {n} za afya · jifunze kwa kasi yako",
+          "startCount": "Anza kujifunza · {n}",
+          "yours": "Mada zako",
+          "edit": "Badilisha mada",
+          "pickAll": "Chagua zote",
+          "clearAll": "Futa"
         }
       },
       "health": {

@@ -931,6 +931,23 @@
           "new": "Qoraal cusub",
           "count": "{n} qoraal",
           "empty": "Weli qoraallo {topic} ah ma jiraan. Qor inta aad wax baranayso — waxay la kaydsan yihiin qoraalladaada."
+        },
+        "welcome": {
+          "hello": "Salaan {name}",
+          "helloAlone": "Salaan",
+          "title": "Ku soo dhawoow Maktabadda Oneg",
+          "start": "Bilow barashada",
+          "choose": "Dooro mawduucyadaada",
+          "chooseSub": "Dooro inta aad rabto. Iyaga ayaad halkan ku arki doontaa.",
+          "search": "Raadi mawduucyo",
+          "none": "Mawduuc ku habboon ma jiro",
+          "close": "Xir",
+          "eyebrow": "{n} mawduuc caafimaad · baro xawaarahaaga",
+          "startCount": "Bilow barashada · {n}",
+          "yours": "Mawduucyadaada",
+          "edit": "Wax ka beddel mawduucyada",
+          "pickAll": "Dooro dhammaan",
+          "clearAll": "Tirtir"
         }
       },
       "health": {

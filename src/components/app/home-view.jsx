@@ -7,8 +7,9 @@
 //               Twitter's side column on the right: who to follow, trending
 //   Following   the same, with only the sources you follow — before you follow
 //               anyone, the whole list of who to follow in their place
-//   Educational the health sciences to learn, as Spotify's Browse (edu-browse.jsx);
-//               one page, no drag line
+//   Educational The Oneg Library (edu-welcome.jsx): a welcome until you choose topics, then
+//               the browse of just your topics; one page, no drag line. The browse of every
+//               topic (edu-browse.jsx on its own) is set aside, commented out below
 // Your Health (today's appointment, my appointments, my family: your-health.jsx) is set aside
 // for now, commented out below, not deleted.
 // Each pane scrolls on its own; Home fills the main panel exactly. A pick in the
@@ -19,7 +20,8 @@ import { useEffect, useState } from "react";
 import { Check, ChevronDown, GraduationCap, Sparkles, Users } from "lucide-react";
 import { MorphPopover, MorphPopoverContent, MorphPopoverTrigger } from "@/components/motion/popover-morph";
 import { cn } from "@/lib/utils";
-import { EduBrowse } from "./edu-browse";
+// import { EduBrowse } from "./edu-browse";
+import { EduLibrary } from "./edu-welcome";
 import { FeedSidebar, FollowSuggestions, useFollows } from "./feed-sidebar";
 import { HealthFeed, useHealthFeed } from "./health-feed";
 import { SplitPane } from "./split-pane";
@@ -113,8 +115,9 @@ export function HomeView({ t, lang }) {
       {/* Your Health, set aside (pass kinds to HomeView again with it):
       {view === "health" && <YourHealth t={t.health} kinds={kinds} lang={lang} />} */}
       {!isFeed ? (
-        // Educational: one page, no drag line
-        <EduBrowse t={t.edu} lang={lang} />
+        // Educational: one page, no drag line (the browse of every topic, set aside:
+        // <EduBrowse t={t.edu} lang={lang} />)
+        <EduLibrary t={t.edu} lang={lang} />
       ) : (
       <SplitPane
         storageKey="oneg.app.home-split"

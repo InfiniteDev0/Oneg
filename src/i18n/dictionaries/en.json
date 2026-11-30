@@ -931,6 +931,23 @@
           "new": "New note",
           "count": "{n} notes",
           "empty": "No notes on {topic} yet. Write while you study — they're kept with your notes."
+        },
+        "welcome": {
+          "hello": "Hello {name}",
+          "helloAlone": "Hello",
+          "title": "Welcome to The Oneg Library",
+          "start": "Start learning",
+          "choose": "Choose your topics",
+          "chooseSub": "Pick as many as you like. They're what you'll see here.",
+          "search": "Search topics",
+          "none": "No topics match",
+          "close": "Close",
+          "eyebrow": "{n} health topics · learn at your own pace",
+          "startCount": "Start learning · {n}",
+          "yours": "Your topics",
+          "edit": "Edit topics",
+          "pickAll": "Pick all",
+          "clearAll": "Clear"
         }
       },
       "health": {

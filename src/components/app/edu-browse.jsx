@@ -8,7 +8,8 @@
 // Study health is drawn apart, as Spotify's shortcut tiles: the colour square
 // with its icon on the left, the name and a line about it, an arrow on hover.
 // A card or tile opens the topic's own page (/app/learn/<topic>, learn-page.jsx).
-// The sections, icons and colours are in learn-data.js.
+// The sections, icons and colours are in learn-data.js. Given only (topic keys), just those
+// topics show, in their sections, and sections with none of them go; top sits above it all.
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -51,10 +52,13 @@ function StudyTile({ href, name, line, icon: Icon, colour }) {
   );
 }
 
-export function EduBrowse({ t, lang }) {
+export function EduBrowse({ t, lang, only, top }) {
+  const keep = only ? new Set(only) : null;
+  const sections = SECTIONS.map((s) => ({ ...s, topics: keep ? s.topics.filter(([key]) => keep.has(key)) : s.topics })).filter((s) => s.topics.length > 0);
   return (
     <div className="scrollbar-pill min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-10 lg:px-6">
-      {SECTIONS.map((section) => (
+      {top}
+      {sections.map((section) => (
         <section key={section.key} className="mb-9">
           <h2 className="mb-3 text-lg font-bold">{t.sections[section.key]}</h2>
           {section.key === "study" ? (
