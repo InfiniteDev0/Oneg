@@ -71,6 +71,40 @@ function layoutFor(n, w, h, clear) {
   return null;
 }
 
+/* ── the deal ─────────────────────────────────────────────
+   Which brick goes where. In the topics' own order the colours run in a cycle, and dealt round
+   the columns each pile got the same two colours turn about. So the topics are shuffled — by a
+   fixed seed, so it is the same piles every visit — and then laid so that no brick is the
+   colour of the one under it or the one beside it, wherever another can take its place. */
+function shuffled(list, seed = 7) {
+  const out = [...list];
+  let t = seed;
+  const rand = () => {
+    t = (t + 0x6d2b79f5) | 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+function deal(shown, colourOf, total) {
+  const pool = shuffled(shown);
+  const out = [];
+  for (let i = 0; pool.length; i++) {
+    const below = i >= total ? colourOf(out[i - total]) : null;
+    const beside = i % total !== 0 ? colourOf(out[i - 1]) : null;
+    let k = pool.findIndex((x) => colourOf(x) !== below && colourOf(x) !== beside);
+    if (k < 0) k = pool.findIndex((x) => colourOf(x) !== below);
+    if (k < 0) k = 0;
+    out.push(pool.splice(k, 1)[0]);
+  }
+  return out;
+}
+
 /* the piles: column c of 2·cols (the left side's from the edge in, then the right side's),
    card i in column i % (2·cols), stacked up from the floor */
 function piles(n, w, { cols, cw, ch }) {
@@ -195,6 +229,9 @@ export function TopicCanvas({ items, picked, onToggle, label = "{name}" }) {
   /* stand the piles up for the page's size; again only when their shape has to change (a
      window resized a little just moves the walls and keeps the cards where you threw them) */
   const count = items.length;
+  /* a brick's colour, by its index in items (read by the deal) */
+  const colours = items.map((x) => x.colour).join(" ");
+  const colourOf = useCallback((i) => colours.split(" ")[i], [colours]);
   const shape = useRef("");
   const build = useCallback(() => {
     const el = wrap.current;
@@ -220,7 +257,7 @@ export function TopicCanvas({ items, picked, onToggle, label = "{name}" }) {
       running.current = false;
       dims.current = { cw: fit.cw, ch: fit.ch };
       const T = world(GRAVITY, 0);
-      order.current = shown;
+      order.current = deal(shown, colourOf, fit.cols * 2);
       T.bodies = piles(shown.length, w, fit);
       W0.current = T;
       shape.current = key;
@@ -230,7 +267,7 @@ export function TopicCanvas({ items, picked, onToggle, label = "{name}" }) {
       return;
     }
     if (walls()) go();
-  }, [count, walls, draw, go]);
+  }, [count, colourOf, walls, draw, go]);
 
   useLayoutEffect(() => {
     const el = wrap.current;
