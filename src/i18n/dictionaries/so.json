@@ -942,12 +942,14 @@
           "search": "Raadi mawduucyo",
           "none": "Mawduuc ku habboon ma jiro",
           "close": "Xir",
-          "eyebrow": "{n} mawduuc caafimaad · baro xawaarahaaga",
           "startCount": "Bilow barashada · {n}",
           "yours": "Mawduucyadaada",
           "edit": "Wax ka beddel mawduucyada",
           "pickAll": "Dooro dhammaan",
-          "clearAll": "Tirtir"
+          "clearAll": "Tirtir",
+          "lara": "Wax kasta ka baro Lara",
+          "laraAsk": "I bar wax ku saabsan caafimaadka oo mudan in la ogaado, erayo fudud, kadibna i weydii waxaan jeclaan lahaa inaan barto marka xigta.",
+          "brick": "Dooro {name}"
         }
       },
       "health": {

@@ -942,12 +942,14 @@
           "search": "Tafuta mada",
           "none": "Hakuna mada inayolingana",
           "close": "Funga",
-          "eyebrow": "Mada {n} za afya · jifunze kwa kasi yako",
           "startCount": "Anza kujifunza · {n}",
           "yours": "Mada zako",
           "edit": "Badilisha mada",
           "pickAll": "Chagua zote",
-          "clearAll": "Futa"
+          "clearAll": "Futa",
+          "lara": "Jifunze chochote na Lara",
+          "laraAsk": "Nifundishe jambo moja kuhusu afya linalofaa kujua, kwa maneno rahisi, kisha uniulize ningependa kujifunza nini baadaye.",
+          "brick": "Chagua {name}"
         }
       },
       "health": {
