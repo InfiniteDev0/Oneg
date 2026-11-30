@@ -146,7 +146,7 @@ function Welcome({ t, picked, onToggle, onStart }) {
     <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden px-4 py-10 text-center">
       {/* the welcome sits over the bricks, so a fallen one slides behind it and never covers a
           button; only the buttons take clicks, so a brick behind the words can still be picked up */}
-      <div className="pointer-events-none relative z-10 flex flex-col items-center">
+      <div data-tower-clear className="pointer-events-none relative z-10 flex flex-col items-center">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           {first ? w.hello.replace("{name}", first) : w.helloAlone}
         </h1>
